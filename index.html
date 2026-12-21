@@ -831,25 +831,47 @@
       color: #f7df96;
       cursor: help;
     }
+    @keyframes twFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes twAura {
+      0%, 100% { box-shadow: 0 0 14px rgba(244, 185, 66, 0.35), inset 0 0 12px rgba(244, 185, 66, 0.14); }
+      50% { box-shadow: 0 0 24px rgba(255, 110, 90, 0.65), inset 0 0 18px rgba(255, 180, 70, 0.25); }
+    }
     .tw-arena {
       position: relative;
-      border-radius: 12px;
-      border: 2px solid #594a6e;
-      padding: 14px 16px;
-      min-height: 235px;
+      border-radius: 14px;
+      border: 2px solid #8a6c3a;
+      padding: 16px 18px 18px;
+      min-height: 265px;
       background-size: cover;
       background-position: center;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
+      box-shadow: inset 0 0 48px rgba(0, 0, 0, 0.85), 0 8px 28px rgba(0, 0, 0, 0.55);
     }
     .tw-arena::before {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(10, 9, 18, 0.56) 0%, rgba(12, 10, 20, 0.72) 100%);
+      background:
+        radial-gradient(ellipse at 50% 100%, rgba(244, 185, 66, 0.14) 0%, transparent 62%),
+        linear-gradient(180deg, rgba(10, 8, 18, 0.50) 0%, rgba(16, 11, 24, 0.68) 65%, rgba(8, 6, 14, 0.88) 100%);
+      pointer-events: none;
+    }
+    .tw-arena.act-1 { border-color: #a8424b; }
+    .tw-arena.act-2 { border-color: #3a9670; }
+    .tw-arena.act-3 { border-color: #8b5cf6; }
+    .tw-arena::after {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(244, 185, 66, 0.26);
+      border-radius: 10px;
       pointer-events: none;
     }
     .tw-arena > * { position: relative; z-index: 1; }
@@ -859,13 +881,18 @@
       align-items: flex-end;
       gap: 16px;
       flex-wrap: wrap;
+      padding-top: 6px;
     }
     .tw-hero-box {
-      width: 215px;
-      background: rgba(14, 18, 26, 0.86);
-      border: 1.5px solid #3dd598;
-      border-radius: 10px;
-      padding: 9px 10px;
+      width: 268px;
+      background: linear-gradient(155deg, rgba(14, 28, 34, 0.94), rgba(10, 14, 22, 0.95));
+      border: 2px solid #3dd598;
+      border-radius: 13px;
+      padding: 10px 12px;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(126, 245, 138, 0.35);
+      display: flex;
+      gap: 10px;
+      align-items: center;
     }
     .tw-enemies-wrap {
       display: flex;
@@ -875,50 +902,88 @@
       flex: 1;
     }
     .tw-enemy-card {
-      width: 205px;
-      background: rgba(26, 14, 22, 0.9);
-      border: 2px solid #6b3346;
-      border-radius: 11px;
-      padding: 8px 10px;
+      width: 238px;
+      background: linear-gradient(160deg, rgba(36, 16, 26, 0.94), rgba(18, 10, 18, 0.96));
+      border: 2px solid #75394d;
+      border-radius: 13px;
+      padding: 9px 11px;
       cursor: pointer;
-      transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+      transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 180, 160, 0.18);
+      position: relative;
+    }
+    .tw-enemy-card.is-elite {
+      border-color: #b78bfa;
+      background: linear-gradient(160deg, rgba(38, 18, 52, 0.95), rgba(18, 10, 26, 0.96));
+    }
+    .tw-enemy-card.is-boss {
+      width: 272px;
+      border-color: #f4b942;
+      background: linear-gradient(160deg, rgba(56, 16, 24, 0.96), rgba(22, 10, 16, 0.97));
+      animation: twAura 2.4s infinite ease-in-out;
     }
     .tw-enemy-card.targeted {
       border-color: #ff6b6b;
-      box-shadow: 0 0 18px rgba(255, 85, 85, 0.55);
-      transform: translateY(-3px);
+      box-shadow: 0 0 22px rgba(255, 85, 85, 0.65), inset 0 0 14px rgba(255, 85, 85, 0.18);
+      transform: translateY(-4px);
     }
-    .tw-enemy-card.dead { opacity: 0.28; pointer-events: none; filter: grayscale(1); }
+    .tw-enemy-card.dead { opacity: 0.28; pointer-events: none; filter: grayscale(1); animation: none; }
     .tw-portrait {
-      width: 82px;
-      height: 82px;
-      border-radius: 9px;
-      border: 2px solid #c79238;
+      width: 86px;
+      height: 86px;
+      border-radius: 11px;
+      border: 2px solid #d49c3d;
       background-size: 200% 200%;
       background-repeat: no-repeat;
       flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.72), inset 0 0 14px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      position: relative;
+    }
+    .tw-portrait.svg-port {
+      background-size: cover !important;
+      background-position: center !important;
+      animation: twFloat 2.8s ease-in-out infinite;
+    }
+    .tw-portrait.boss-port {
+      width: 96px;
+      height: 96px;
+      border: 2.5px solid #ffe066;
+      box-shadow: 0 0 16px rgba(244, 185, 66, 0.55), 0 6px 18px rgba(0, 0, 0, 0.8);
+      animation: twFloat 3.1s ease-in-out infinite;
     }
     .tw-intent-badge {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 2px 8px;
+      padding: 2.5px 9px;
       border-radius: 99px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 900;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
     }
     .tw-hp-track {
-      height: 15px;
-      background: #141219;
-      border: 1px solid #443b52;
-      border-radius: 6px;
+      height: 16px;
+      background: #100e16;
+      border: 1px solid #4d4261;
+      border-radius: 7px;
       overflow: hidden;
       position: relative;
       margin: 5px 0;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.75);
     }
-    .tw-hp-fill { height: 100%; transition: width 0.2s; }
+    .tw-hp-fill {
+      height: 100%;
+      transition: width 0.22s ease;
+      position: relative;
+    }
+    .tw-hp-fill::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; top: 0; height: 45%;
+      background: rgba(255, 255, 255, 0.22);
+    }
     .tw-hp-txt {
       position: absolute;
       inset: 0;
@@ -934,9 +999,10 @@
     .tw-buff {
       font-size: 10px;
       font-weight: 800;
-      padding: 1px 5px;
-      border-radius: 4px;
-      background: rgba(255, 255, 255, 0.12);
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
     .tw-hand-bar {
       display: flex;
@@ -944,87 +1010,102 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      padding: 6px 10px;
-      background: #191824;
-      border: 1px solid #3c3650;
-      border-radius: 9px;
+      padding: 8px 12px;
+      background: linear-gradient(90deg, #1d1a2c, #171522);
+      border: 1.5px solid #4c4266;
+      border-radius: 11px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
     .tw-energy-orb {
-      width: 48px;
-      height: 48px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #ffe680, #d4891c 68%, #6b3b07);
-      border: 2.5px solid #fff3bd;
+      background: radial-gradient(circle at 35% 30%, #fff2a6, #e59924 62%, #6e3c06);
+      border: 2.5px solid #fff7cf;
       color: #1c1205;
       font-weight: 900;
-      font-size: 16px;
+      font-size: 16.5px;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 16px rgba(244, 185, 66, 0.55);
+      box-shadow: 0 0 18px rgba(244, 185, 66, 0.65), inset 0 -4px 8px rgba(92, 42, 0, 0.45);
       flex-shrink: 0;
     }
     .tw-hand {
       display: flex;
-      gap: 9px;
+      gap: 10px;
       overflow-x: auto;
-      padding: 10px 4px 8px;
-      min-height: 196px;
+      padding: 12px 6px 10px;
+      min-height: 210px;
       align-items: flex-end;
     }
     .tw-card {
-      width: 138px;
-      min-width: 138px;
-      background: linear-gradient(180deg, #252236, #171522);
-      border: 2px solid #63587d;
-      border-radius: 10px;
-      padding: 6px;
+      width: 144px;
+      min-width: 144px;
+      background: linear-gradient(175deg, #2b2640 0%, #191626 60%, #13111d 100%);
+      border: 2px solid #6b5f8a;
+      border-radius: 12px;
+      padding: 6px 6px 8px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
       cursor: pointer;
       position: relative;
-      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+      transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
       user-select: none;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
     }
+    .tw-card.sch-sword { background: linear-gradient(175deg, #1b2f45 0%, #141c2b 60%, #101420 100%); }
+    .tw-card.sch-wall { background: linear-gradient(175deg, #3b2d1b 0%, #241b13 60%, #17120d 100%); }
+    .tw-card.sch-poison { background: linear-gradient(175deg, #17332a 0%, #11211c 60%, #0d1614 100%); }
+    .tw-card.sch-qi { background: linear-gradient(175deg, #321f4a 0%, #1e142e 60%, #140e1f 100%); }
     .tw-card:hover {
-      transform: translateY(-10px) scale(1.03);
+      transform: translateY(-13px) scale(1.045);
       border-color: #ffe07d;
-      box-shadow: 0 10px 24px rgba(244, 185, 66, 0.35);
-      z-index: 5;
+      box-shadow: 0 14px 28px rgba(244, 185, 66, 0.42), 0 0 14px rgba(255, 224, 125, 0.35);
+      z-index: 6;
     }
-    .tw-card.unplayable { opacity: 0.45; cursor: not-allowed; }
+    .tw-card.unplayable { opacity: 0.44; cursor: not-allowed; filter: saturate(0.5); }
     .tw-card.unplayable:hover { transform: none; box-shadow: none; }
-    .tw-card.rar-r { border-color: #5cc8ff; }
-    .tw-card.rar-e { border-color: #b78bfa; }
-    .tw-card.rar-l { border-color: #f4b942; box-shadow: 0 0 12px rgba(244, 185, 66, 0.25); }
-    .tw-card.upgraded .tw-card-name { color: #7ef58a; }
+    .tw-card.rar-r { border-color: #5cc8ff; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), 0 0 10px rgba(92, 200, 255, 0.22); }
+    .tw-card.rar-e { border-color: #c084fc; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), 0 0 12px rgba(192, 132, 252, 0.28); }
+    .tw-card.rar-l { border-color: #f4b942; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), 0 0 16px rgba(244, 185, 66, 0.38); }
+    .tw-card.upgraded .tw-card-name { color: #7ef58a; text-shadow: 0 0 8px rgba(126, 245, 138, 0.4); }
     .tw-card-cost {
       position: absolute;
-      top: -8px;
-      left: -8px;
-      width: 26px;
-      height: 26px;
+      top: -9px;
+      left: -9px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      background: radial-gradient(circle, #ffe478, #c77b16);
-      border: 2px solid #fff5c4;
+      background: radial-gradient(circle at 35% 30%, #fff3a8, #d48216 70%, #7a4206);
+      border: 2px solid #fff7cf;
       color: #1f1404;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.65);
+      z-index: 2;
     }
     .tw-card-art {
       width: 100%;
-      height: 70px;
-      border-radius: 6px;
+      height: 76px;
+      border-radius: 7px;
       background-size: 200% 200%;
       background-repeat: no-repeat;
-      border: 1px solid rgba(255,255,255,0.18);
+      border: 1.5px solid rgba(255, 224, 140, 0.35);
       position: relative;
       overflow: hidden;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.5);
+    }
+    .tw-card-art::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.18) 0%, transparent 42%, rgba(0,0,0,0.28) 100%);
+      pointer-events: none;
     }
     .tw-card-tag {
       position: absolute;
@@ -1032,37 +1113,81 @@
       bottom: 3px;
       font-size: 9.5px;
       font-weight: 900;
-      padding: 1px 4px;
+      padding: 1.5px 5px;
       border-radius: 4px;
-      background: rgba(12, 10, 18, 0.82);
-      color: #f0ebe0;
+      background: rgba(12, 10, 18, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f7df96;
+      z-index: 1;
     }
-    .tw-card-name { font-size: 12px; font-weight: 900; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tw-card-desc { font-size: 10.5px; line-height: 1.38; color: #cfc9dc; text-align: center; min-height: 44px; }
+    .tw-card-name {
+      font-size: 12.5px;
+      font-weight: 900;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 1px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .tw-card-desc {
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: #d8d2e8;
+      text-align: center;
+      min-height: 46px;
+      padding: 2px 2px 0;
+    }
+    .tw-floor-track {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+      margin: 8px 0 4px;
+    }
+    .tw-floor-step {
+      text-align: center;
+      padding: 4px 2px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 900;
+      background: #14121f;
+      border: 1px solid #352e4a;
+      color: #7d7594;
+    }
+    .tw-floor-step.done { background: rgba(61, 213, 152, 0.18); border-color: #3dd598; color: #7ef58a; }
+    .tw-floor-step.now { background: rgba(244, 185, 66, 0.25); border-color: #f4b942; color: #ffe07d; box-shadow: 0 0 10px rgba(244, 185, 66, 0.35); }
+    .tw-floor-step.boss-step { border-color: #a8424b; color: #ff8a80; }
     .tw-node-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 11px;
     }
     .tw-node-btn {
-      background: linear-gradient(180deg, #242136, #191726);
-      border: 2px solid #594e73;
-      border-radius: 11px;
-      padding: 14px 12px;
+      background: linear-gradient(165deg, #27233d, #171526);
+      border: 2px solid #5c507a;
+      border-radius: 13px;
+      padding: 15px 13px;
       color: #f0ebe0;
       cursor: pointer;
       text-align: left;
-      transition: transform 0.14s, border-color 0.14s;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
-    .tw-node-btn:hover { transform: translateY(-3px); border-color: #f4b942; }
+    .tw-node-btn:hover { transform: translateY(-4px); border-color: #f4b942; box-shadow: 0 10px 24px rgba(244, 185, 66, 0.26); }
+    .tw-node-btn.nt-boss { border-color: #e05252; background: linear-gradient(165deg, #421824, #1e0e14); }
+    .tw-node-btn.nt-elite { border-color: #d49c3d; background: linear-gradient(165deg, #38271a, #1d1510); }
+    .tw-node-btn.nt-camp { border-color: #ff944d; background: linear-gradient(165deg, #3b2218, #1c120e); }
+    .tw-node-btn.nt-shop { border-color: #5cc8ff; background: linear-gradient(165deg, #182d3d, #101a24); }
+    .tw-node-btn.nt-event { border-color: #b78bfa; background: linear-gradient(165deg, #2d1e47, #171124); }
     .tw-log {
       font-size: 11.5px;
-      color: #d6cee8;
-      background: rgba(14, 12, 22, 0.72);
-      border: 1px solid #3c3452;
-      border-radius: 7px;
-      padding: 5px 9px;
-      min-height: 26px;
+      color: #ebe4fa;
+      background: rgba(14, 11, 24, 0.80);
+      border: 1px solid rgba(244, 185, 66, 0.3);
+      border-radius: 8px;
+      padding: 6px 11px;
+      min-height: 28px;
+      backdrop-filter: blur(2px);
     }
 
     @media (max-width: 920px) {
@@ -1967,7 +2092,7 @@
         }
       });
 
-      // 普通小妖（16x16）
+      // 普通小妖（16x16，用于宗门攻城小怪）
       for (let f = 0; f < 2; f++) {
         const { c, ctx } = mkCanvas(16, 16);
         px(ctx, 3, 13, 10, 2, 'rgba(0,0,0,0.4)');
@@ -1979,27 +2104,138 @@
         SPRITES[`mob_${f}`] = c;
       }
 
-      // 巨型攻城妖王 Boss（32x32，双角披甲赤瞳巨魔！）
+      // === 秘境 6 大专属精细妖魔精灵（24x24 / 28x28，双帧动作，每种外观迥异！） ===
       for (let f = 0; f < 2; f++) {
-        const { c, ctx } = mkCanvas(32, 32);
-        px(ctx, 4, 26, 24, 4, 'rgba(0,0,0,0.5)');
-        // 巨大双角
-        px(ctx, 5, 2, 4, 7, '#e8d8b0'); px(ctx, 23, 2, 4, 7, '#e8d8b0');
-        px(ctx, 7, 5, 3, 4, '#c4a870'); px(ctx, 22, 5, 3, 4, '#c4a870');
+        // 1) 红雾尸卒 (grunt): 破旧官袍僵尸 + 额头黄符 + 血瞳 + 锈蚀鬼头刀
+        { const { c, ctx } = mkCanvas(24, 24);
+          px(ctx, 5, 21, 14, 2, 'rgba(0,0,0,0.45)');
+          px(ctx, 7, 2, 10, 3, '#1e1626'); px(ctx, 9, 1, 6, 2, '#9e2a2b'); // 乌纱官帽
+          px(ctx, 8, 5, 8, 6, '#9eb3a2'); px(ctx, 9, 7, 2, 2, '#ff2e2e'); px(ctx, 13, 7, 2, 2, '#ff2e2e'); // 苍白尸面+赤瞳
+          px(ctx, 11, 4, 2, 5, '#ffe066'); px(ctx, 11, 5, 1, 2, '#d92626'); // 镇尸黄符
+          px(ctx, 6, 11, 12, 9, '#3d1522'); px(ctx, 8, 12, 8, 7, '#5c1f33'); px(ctx, 11, 12, 2, 7, '#c79238'); // 暗红官袍+金纹
+          // 手持鬼头大刀（双帧挥动）
+          px(ctx, 2, f === 0 ? 9 : 11, 5, 2, '#b8c4cc'); px(ctx, 1, f === 0 ? 7 : 10, 3, 5, '#dce5eb'); px(ctx, 2, f === 0 ? 8 : 11, 1, 3, '#ff4d4d');
+          px(ctx, f === 0 ? 7 : 8, 20, 3, 2, '#1a141c'); px(ctx, f === 0 ? 14 : 13, 20, 3, 2, '#1a141c');
+          SPRITES[`mob_grunt_${f}`] = c;
+        }
+        // 2) 邪修箭妖 (archer): 暗橙兜帽刺客 + 发光琥珀目 + 拉满弯弓与赤炎灵箭
+        { const { c, ctx } = mkCanvas(24, 24);
+          px(ctx, 5, 21, 14, 2, 'rgba(0,0,0,0.45)');
+          px(ctx, 8, 2, 9, 8, '#3d1d14'); px(ctx, 9, 4, 7, 5, '#1c0f12'); // 深兜帽
+          px(ctx, 10, 6, 2, 2, '#ffbe3d'); px(ctx, 13, 6, 2, 2, '#ffbe3d'); // 锐利金眸
+          px(ctx, 7, 10, 10, 9, '#5e2716'); px(ctx, 9, 11, 6, 7, '#8c3b1e'); px(ctx, 15, 10, 3, 7, '#c79238'); // 斗篷与箭袋
+          // 弯弓与拉弦发光箭（双帧蓄力）
+          px(ctx, 3, 5, 2, 12, '#d49a42'); px(ctx, 4, 4, 2, 2, '#ffe07d'); px(ctx, 4, 16, 2, 2, '#ffe07d');
+          px(ctx, 5, 6, 1, 10, '#e5e7eb');
+          px(ctx, f === 0 ? 1 : 2, 10, 9, 2, '#ff5c33'); px(ctx, f === 0 ? 0 : 1, 9, 3, 4, '#ffe066');
+          px(ctx, f === 0 ? 8 : 9, 19, 3, 3, '#241412'); px(ctx, f === 0 ? 13 : 12, 19, 3, 3, '#241412');
+          SPRITES[`mob_archer_${f}`] = c;
+        }
+        // 3) 噬灵血蝠 (bat): 巨型紫黑蝠翼双帧上下扑扇 + 发光血瞳獠牙
+        { const { c, ctx } = mkCanvas(24, 24);
+          const wy = f === 0 ? 4 : 11;
+          // 展开双翼
+          px(ctx, 1, wy, 7, 5, '#3b154f'); px(ctx, 2, wy + 1, 5, 4, '#6b237a'); px(ctx, 1, wy + 4, 2, 2, '#ff4d6d');
+          px(ctx, 16, wy, 7, 5, '#3b154f'); px(ctx, 17, wy + 1, 5, 4, '#6b237a'); px(ctx, 21, wy + 4, 2, 2, '#ff4d6d');
+          // 蝠身与双耳
+          px(ctx, 8, 7, 8, 9, '#2b0d38'); px(ctx, 9, 8, 6, 7, '#521963');
+          px(ctx, 8, 4, 2, 4, '#521963'); px(ctx, 14, 4, 2, 4, '#521963');
+          // 血瞳与尖牙
+          px(ctx, 10, 10, 2, 2, '#ff3355'); px(ctx, 13, 10, 2, 2, '#ff3355');
+          px(ctx, 10, 13, 1, 2, '#fff'); px(ctx, 13, 13, 1, 2, '#fff');
+          px(ctx, 11, 16, 2, 3, '#b78bfa');
+          SPRITES[`mob_bat_${f}`] = c;
+        }
+        // 4) 玄铁盾傀 (shielder): 28x28 重甲青铜铁傀 + 发光符文巨盾 + 胸口灵核
+        { const { c, ctx } = mkCanvas(28, 28);
+          px(ctx, 4, 25, 20, 2, 'rgba(0,0,0,0.5)');
+          // 重铠身躯与双角铁盔
+          px(ctx, 9, 2, 12, 7, '#2d3a4b'); px(ctx, 8, 1, 3, 4, '#c79238'); px(ctx, 19, 1, 3, 4, '#c79238');
+          px(ctx, 11, 5, 8, 2, '#5cc8ff'); // 蓝光独眼面甲
+          px(ctx, 8, 9, 14, 12, '#3b4d63'); px(ctx, 10, 10, 10, 10, '#506782');
+          px(ctx, 13, 12, 4, 4, '#38bdf8'); px(ctx, 14, 13, 2, 2, '#e0faff'); // 胸口聚灵核
+          // 正面玄铁符文塔盾
+          px(ctx, 2, f === 0 ? 7 : 8, 7, 15, '#1e293b'); px(ctx, 3, f === 0 ? 8 : 9, 5, 13, '#3b82f6');
+          px(ctx, 4, f === 0 ? 10 : 11, 3, 9, '#93c5fd'); px(ctx, 2, f === 0 ? 7 : 8, 7, 2, '#f4b942');
+          // 战靴踏地
+          px(ctx, f === 0 ? 9 : 10, 21, 4, 4, '#1e293b'); px(ctx, f === 0 ? 17 : 16, 21, 4, 4, '#1e293b');
+          SPRITES[`mob_shielder_${f}`] = c;
+        }
+        // 5) 炼火自爆丹灵 (bomber): 烈焰沸腾的裂纹丹炉精怪 + 跳动火冠
+        { const { c, ctx } = mkCanvas(24, 24);
+          px(ctx, 6, 21, 12, 2, 'rgba(0,0,0,0.45)');
+          // 跳动烈焰冠
+          px(ctx, 8, f === 0 ? 1 : 2, 8, 5, '#ff4d2e'); px(ctx, 10, f === 0 ? 0 : 1, 4, 4, '#ffe066');
+          // 滚圆高温炼火丹体
+          px(ctx, 5, 6, 14, 13, '#8f1d14'); px(ctx, 6, 7, 12, 11, '#d9381e'); px(ctx, 8, 8, 8, 8, '#ff7b29');
+          // 灼热裂纹与狂笑金眼
+          px(ctx, 8, 10, 3, 3, '#fff7a8'); px(ctx, 13, 10, 3, 3, '#fff7a8');
+          px(ctx, 9, 15, 6, 2, '#ffe066'); px(ctx, 6, 13, 2, 3, '#ffe066'); px(ctx, 16, 12, 2, 3, '#ffe066');
+          SPRITES[`mob_bomber_${f}`] = c;
+        }
+        // 6) 幽冥邪修 (mage): 悬浮紫袍道魔 + 骷髅法杖 + 环绕双鬼火
+        { const { c, ctx } = mkCanvas(24, 24);
+          const bob = f === 0 ? 0 : 1;
+          px(ctx, 6, 22, 12, 2, 'rgba(183,139,250,0.35)');
+          // 悬浮鬼火
+          px(ctx, 2, 5 + bob, 3, 3, '#e879f9'); px(ctx, 3, 6 + bob, 1, 1, '#fff');
+          px(ctx, 19, 8 - bob, 3, 3, '#5cc8ff'); px(ctx, 20, 9 - bob, 1, 1, '#fff');
+          // 尖顶邪道冠 + 暗紫面容
+          px(ctx, 9, 1 + bob, 6, 4, '#2e104d'); px(ctx, 11, 0 + bob, 2, 3, '#f4b942');
+          px(ctx, 8, 5 + bob, 8, 5, '#1e102e'); px(ctx, 9, 7 + bob, 2, 2, '#f0abfc'); px(ctx, 13, 7 + bob, 2, 2, '#f0abfc');
+          // 飘逸暗紫法袍
+          px(ctx, 6, 10 + bob, 12, 10, '#3b155e'); px(ctx, 8, 11 + bob, 8, 9, '#6b21a8'); px(ctx, 11, 11 + bob, 2, 9, '#f4b942');
+          // 邪灵法杖
+          px(ctx, 18, 4 + bob, 2, 16, '#854d0e'); px(ctx, 17, 2 + bob, 4, 4, '#e879f9'); px(ctx, 18, 3 + bob, 2, 2, '#fff');
+          SPRITES[`mob_mage_${f}`] = c;
+        }
+      }
+
+      // 中途镇关小Boss：👑 血甲尸王（36x36，翠金古甲+帝王冠+方天玉戟！）
+      for (let f = 0; f < 2; f++) {
+        const { c, ctx } = mkCanvas(36, 36);
+        px(ctx, 5, 31, 26, 4, 'rgba(0,0,0,0.55)');
+        // 帝王金冠与血色披风
+        px(ctx, 12, 2, 12, 4, '#f4b942'); px(ctx, 14, 0, 2, 3, '#ffe066'); px(ctx, 20, 0, 2, 3, '#ffe066');
+        px(ctx, 6, 11, 24, 18, '#4a1220'); px(ctx, 8, 12, 20, 16, '#6e192f');
+        // 幽绿重甲躯干与护心翡翠玉印
+        px(ctx, 11, 6, 14, 8, '#364d44'); px(ctx, 13, 9, 3, 2, '#3dd598'); px(ctx, 20, 9, 3, 2, '#3dd598');
+        px(ctx, 9, 14, 18, 13, '#1f3b32'); px(ctx, 11, 15, 14, 11, '#2c594a');
+        px(ctx, 15, 17, 6, 5, '#3dd598'); px(ctx, 16, 18, 4, 3, '#b8ffe2');
+        // 金色肩甲
+        px(ctx, 6, 13, 5, 6, '#c79238'); px(ctx, 25, 13, 5, 6, '#c79238');
+        // 手持方天画戟
+        px(ctx, 3, f === 0 ? 4 : 6, 2, 26, '#d4a24c');
+        px(ctx, 1, f === 0 ? 2 : 4, 6, 6, '#3dd598'); px(ctx, 2, f === 0 ? 3 : 5, 4, 3, '#e0fff2');
+        // 战靴
+        px(ctx, f === 0 ? 11 : 9, 27, 5, 5, '#182420'); px(ctx, f === 0 ? 20 : 22, 27, 5, 5, '#182420');
+        SPRITES[`midboss_${f}`] = c;
+      }
+
+      // 巨型攻城/终极妖王 Boss（36x36，双角披甲三赤瞳 + 火焰魔披风 + 焚天巨剑！）
+      for (let f = 0; f < 2; f++) {
+        const { c, ctx } = mkCanvas(36, 36);
+        px(ctx, 4, 31, 28, 4, 'rgba(0,0,0,0.55)');
+        // 巨大弯曲骨角
+        px(ctx, 5, 2, 5, 8, '#f0e2c0'); px(ctx, 26, 2, 5, 8, '#f0e2c0');
+        px(ctx, 8, 6, 4, 4, '#c4a870'); px(ctx, 24, 6, 4, 4, '#c4a870');
+        // 烈焰魔袍披风
+        px(ctx, 4, 13, 28, 16, '#2b0914'); px(ctx, 6, 14, 24, 14, '#541224');
         // 披甲躯干与头颅
-        px(ctx, 7, 7, 18, 17, '#380e1a');
-        px(ctx, 9, 9, 14, 13, '#63172b');
+        px(ctx, 9, 7, 18, 19, '#380e1a'); px(ctx, 11, 9, 14, 15, '#701830');
         // 肩甲金刺
-        px(ctx, 4, 12, 5, 6, '#8f253e'); px(ctx, 23, 12, 5, 6, '#8f253e');
-        px(ctx, 5, 13, 3, 2, '#f4b942'); px(ctx, 24, 13, 3, 2, '#f4b942');
-        // 三只发光血瞳
-        px(ctx, 11, 11, 3, 3, '#ff2e2e'); px(ctx, 18, 11, 3, 3, '#ff2e2e');
-        px(ctx, 15, 9, 2, 2, '#ffda47');
-        // 獠牙
-        px(ctx, 12, 17, 2, 3, '#fff'); px(ctx, 18, 17, 2, 3, '#fff');
+        px(ctx, 4, 12, 6, 7, '#992642'); px(ctx, 26, 12, 6, 7, '#992642');
+        px(ctx, 5, 13, 4, 2, '#f4b942'); px(ctx, 27, 13, 4, 2, '#f4b942');
+        // 三只发光血瞳 + 獠牙
+        px(ctx, 13, 12, 3, 3, '#ff2e2e'); px(ctx, 20, 12, 3, 3, '#ff2e2e');
+        px(ctx, 17, 9, 2, 3, '#ffe066');
+        px(ctx, 14, 18, 2, 3, '#fff'); px(ctx, 20, 18, 2, 3, '#fff');
+        // 右手焚天魔剑
+        px(ctx, 31, f === 0 ? 5 : 8, 3, 18, '#ff4d4d'); px(ctx, 32, f === 0 ? 6 : 9, 1, 15, '#ffe066');
+        px(ctx, 29, f === 0 ? 21 : 24, 7, 2, '#f4b942');
         // 巨足踏步
-        px(ctx, f === 0 ? 8 : 6, 24, 5, 4, '#240910');
-        px(ctx, f === 0 ? 19 : 21, 24, 5, 4, '#240910');
+        px(ctx, f === 0 ? 10 : 8, 26, 6, 6, '#240910');
+        px(ctx, f === 0 ? 20 : 22, 26, 6, 6, '#240910');
         SPRITES[`boss_${f}`] = c;
       }
     }
@@ -4004,12 +4240,17 @@
           <div class="card" style="background:rgba(242,100,87,0.12);border-color:#f26457;font-size:12px;">
             👹 <b>第 ${fl} 层 (${df.name}) 妖魔兵种实时数值情报</b>（基础护甲 <b class="mono">${fmt(flArm)}</b>｜按玩家六维破甲与护甲公式结算！）
           </div>` + Object.values(MONSTER_ARCHETYPES).map(ar => `
-            <div class="card">
-              <div class="card-top">
-                <div class="card-name" style="color:${ar.col};">${ar.emoji} ${ar.name} <span style="font-size:10.5px;color:var(--text-sub);">[${ar.role}]</span></div>
-                <span class="mono" style="font-size:10.5px;color:#f4b942;">血 ${fmt(Math.floor(hpBase * ar.hpM))} · 攻 ${fmt(Math.floor(atkBase * ar.atkM))} · 甲 ${fmt(Math.floor(flArm * ar.armM))}</span>
+            <div class="card" style="border-color:${ar.col}66;">
+              <div class="card-row">
+                <img class="sprite-preview" style="width:46px;height:46px;border-color:${ar.col};background:#18101c;" src="${spriteURL('mob_' + ar.id + '_0')}" alt="${ar.name}" />
+                <div class="card-main">
+                  <div class="card-top">
+                    <div class="card-name" style="color:${ar.col};">${ar.emoji} ${ar.name} <span style="font-size:10.5px;color:var(--text-sub);">[${ar.role}]</span></div>
+                    <span class="mono" style="font-size:10.5px;color:#f4b942;">血 ${fmt(Math.floor(hpBase * ar.hpM))} · 攻 ${fmt(Math.floor(atkBase * ar.atkM))} · 甲 ${fmt(Math.floor(flArm * ar.armM))}</span>
+                  </div>
+                  <div class="card-desc">${ar.desc}</div>
+                </div>
               </div>
-              <div class="card-desc">${ar.desc}</div>
             </div>`).join('');
       } else {
         const swCost = 40 + (state.dgSwordLv || 0) * 35;
@@ -5185,7 +5426,7 @@
       if (!dgActive || !dg) return;
       const vw = window.innerWidth, vh = window.innerHeight;
       dgCtx.clearRect(0, 0, vw, vh);
-      dgCtx.fillStyle = '#090812';
+      dgCtx.fillStyle = '#07060f';
       dgCtx.fillRect(0, 0, vw, vh);
 
       const tf = getDgViewTransform();
@@ -5194,104 +5435,207 @@
       dgCtx.scale(tf.sc, tf.sc);
       dgCtx.beginPath(); dgCtx.rect(0, 0, DG_VIEW_W, DG_VIEW_H); dgCtx.clip();
 
-      // 1) 视差仙侠夜景（越往后战区色调越血红肃杀！）
+      const isDeep = dg.zone >= 4 || dg.bossEnraged;
+      const isMid = dg.zone === 2 || dg.zone === 3;
+
+      // 1) 精美 4 层视差仙侠夜景（星海 + 血月/金月光晕 + 水墨远峰古塔 + 红漆长廊灯笼 + 漂浮灵火！）
       const sky = dgCtx.createLinearGradient(0, 0, 0, DG_VIEW_H);
-      sky.addColorStop(0, dg.zone >= 4 ? '#1f0b18' : '#120d24');
-      sky.addColorStop(0.62, dg.zone >= 4 ? '#361326' : '#241838');
-      sky.addColorStop(1, '#1a1226');
+      sky.addColorStop(0, isDeep ? '#1a0714' : (isMid ? '#0f1028' : '#0b0c1e'));
+      sky.addColorStop(0.55, isDeep ? '#3a1126' : (isMid ? '#231942' : '#1b1a3a'));
+      sky.addColorStop(1, isDeep ? '#210c19' : '#141126');
       dgCtx.fillStyle = sky; dgCtx.fillRect(0, 0, DG_VIEW_W, DG_VIEW_H);
 
-      dgCtx.fillStyle = (dg.zone >= 4 || dg.bossEnraged) ? '#ff5c5c' : '#f7df96';
-      dgCtx.beginPath(); dgCtx.arc(760 - dg.camX * 0.035, 96, 42, 0, Math.PI * 2); dgCtx.fill();
-
-      dgCtx.fillStyle = '#18112b';
-      for (let i = 0; i < 8; i++) {
-        const mx = i * 240 - (dg.camX * 0.2) % 240;
-        dgCtx.beginPath(); dgCtx.moveTo(mx - 60, DG_GROUND_Y); dgCtx.lineTo(mx + 95, 190 + (i % 3) * 32); dgCtx.lineTo(mx + 250, DG_GROUND_Y); dgCtx.fill();
+      // 闪烁星辰
+      for (let i = 0; i < 36; i++) {
+        const sx = ((i * 197 + 43) - dg.camX * 0.02) % DG_VIEW_W;
+        const sy = 18 + ((i * 89) % 175);
+        const tw = 0.35 + 0.55 * Math.abs(Math.sin(dg.elapsed * 1.8 + i));
+        dgCtx.fillStyle = isDeep ? `rgba(255,180,180,${tw})` : `rgba(240,235,255,${tw})`;
+        dgCtx.fillRect(sx < 0 ? sx + DG_VIEW_W : sx, sy, i % 4 === 0 ? 2.5 : 1.5, i % 4 === 0 ? 2.5 : 1.5);
       }
+
+      // 巨月与柔和月晕
+      const moonX = 760 - dg.camX * 0.032, moonY = 92;
+      const halo = dgCtx.createRadialGradient(moonX, moonY, 16, moonX, moonY, 130);
+      halo.addColorStop(0, isDeep ? 'rgba(255,75,75,0.48)' : 'rgba(255,224,140,0.38)');
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      dgCtx.fillStyle = halo; dgCtx.beginPath(); dgCtx.arc(moonX, moonY, 130, 0, Math.PI * 2); dgCtx.fill();
+      dgCtx.fillStyle = isDeep ? '#ff595e' : '#fae19c';
+      dgCtx.beginPath(); dgCtx.arc(moonX, moonY, 40, 0, Math.PI * 2); dgCtx.fill();
+      dgCtx.fillStyle = isDeep ? 'rgba(130,15,28,0.22)' : 'rgba(190,150,70,0.18)';
+      dgCtx.beginPath(); dgCtx.arc(moonX - 11, moonY - 7, 11, 0, Math.PI * 2); dgCtx.arc(moonX + 12, moonY + 10, 7, 0, Math.PI * 2); dgCtx.fill();
+
+      // 远景水墨山峦 + 剪影仙塔
+      dgCtx.fillStyle = isDeep ? '#210b1c' : '#14122b';
+      for (let i = 0; i < 8; i++) {
+        const mx = i * 230 - ((dg.camX * 0.16) % 230);
+        const pkY = 175 + (i % 3) * 34;
+        dgCtx.beginPath(); dgCtx.moveTo(mx - 80, DG_GROUND_Y); dgCtx.lineTo(mx + 95, pkY); dgCtx.lineTo(mx + 260, DG_GROUND_Y); dgCtx.fill();
+        if (i % 2 === 0) {
+          // 远山飞檐古塔剪影
+          const tx = mx + 86, ty = pkY - 26;
+          dgCtx.fillStyle = isDeep ? '#2e1026' : '#1d1a3d';
+          dgCtx.fillRect(tx, ty + 8, 18, 28);
+          dgCtx.fillRect(tx - 6, ty + 14, 30, 4);
+          dgCtx.fillRect(tx - 4, ty + 4, 26, 4);
+          dgCtx.fillStyle = isDeep ? '#ff6b6b' : '#ffe07d';
+          dgCtx.fillRect(tx + 7, ty + 19, 4, 5);
+          dgCtx.fillStyle = isDeep ? '#210b1c' : '#14122b';
+        }
+      }
+
+      // 中景古殿红漆廊柱 + 摇曳发光灯笼
       for (let i = 0; i < 10; i++) {
-        const pxX = i * 220 - (dg.camX * 0.5) % 220;
-        dgCtx.fillStyle = '#261e38'; dgCtx.fillRect(pxX, 240, 26, DG_GROUND_Y - 240);
-        dgCtx.fillStyle = '#e63946'; dgCtx.fillRect(pxX + 6, 262, 14, 20);
-        dgCtx.fillStyle = '#ffe07d'; dgCtx.fillRect(pxX + 10, 266, 6, 12);
+        const pxX = i * 210 - ((dg.camX * 0.45) % 210);
+        dgCtx.fillStyle = isDeep ? '#2e1324' : '#211936';
+        dgCtx.fillRect(pxX, 224, 28, DG_GROUND_Y - 224);
+        dgCtx.fillStyle = isDeep ? '#5c1f33' : '#3a2b59';
+        dgCtx.fillRect(pxX + 4, 224, 6, DG_GROUND_Y - 224);
+        // 顶部金饰柱头与飞檐横梁
+        dgCtx.fillStyle = '#a37224'; dgCtx.fillRect(pxX - 5, 222, 38, 7);
+        dgCtx.fillStyle = '#3b2442'; dgCtx.fillRect(pxX - 10, 214, 48, 8);
+        // 暖光灯笼与光晕
+        const lx = pxX + 14 + Math.sin(dg.elapsed * 2.2 + i) * 2.5, ly = 264;
+        const lg = dgCtx.createRadialGradient(lx, ly, 3, lx, ly, 38);
+        lg.addColorStop(0, isDeep ? 'rgba(255,75,75,0.45)' : 'rgba(255,190,80,0.42)');
+        lg.addColorStop(1, 'rgba(0,0,0,0)');
+        dgCtx.fillStyle = lg; dgCtx.beginPath(); dgCtx.arc(lx, ly, 38, 0, Math.PI * 2); dgCtx.fill();
+        dgCtx.fillStyle = '#d9381e'; dgCtx.fillRect(lx - 7, ly - 10, 14, 19);
+        dgCtx.fillStyle = '#ffe58f'; dgCtx.fillRect(lx - 3, ly - 6, 6, 11);
+        dgCtx.fillStyle = '#f4b942'; dgCtx.fillRect(lx - 5, ly - 12, 10, 2); dgCtx.fillRect(lx - 5, ly + 9, 10, 2);
+      }
+
+      // 飘浮灵气微尘 / 烬火粒子
+      for (let i = 0; i < 20; i++) {
+        const fx = ((i * 113 + dg.elapsed * (16 + (i % 4) * 6)) - dg.camX * 0.65) % DG_VIEW_W;
+        const fy = 120 + ((i * 53 + Math.sin(dg.elapsed * 2 + i) * 28) % 270);
+        dgCtx.fillStyle = isDeep ? 'rgba(255,110,90,0.65)' : 'rgba(130,235,255,0.55)';
+        dgCtx.fillRect(fx < 0 ? fx + DG_VIEW_W : fx, fy, 2.5, 2.5);
       }
 
       // 世界卷轴坐标平移
       dgCtx.save();
       dgCtx.translate(-dg.camX, 0);
 
-      // 2) 青石地面与 13 座浮空平台
-      dgCtx.fillStyle = '#252136'; dgCtx.fillRect(0, DG_GROUND_Y, DG_LEVEL_W, DG_VIEW_H - DG_GROUND_Y);
-      dgCtx.fillStyle = '#483e63'; dgCtx.fillRect(0, DG_GROUND_Y, DG_LEVEL_W, 7);
-      for (let gx = Math.floor(dg.camX / 48) * 48; gx < dg.camX + DG_VIEW_W + 48; gx += 48) {
-        dgCtx.strokeStyle = '#181424'; dgCtx.lineWidth = 2; dgCtx.strokeRect(gx, DG_GROUND_Y + 7, 48, 32);
+      // 2) 精雕青石古道 + 13 座金边悬空仙桥平台
+      const gGrad = dgCtx.createLinearGradient(0, DG_GROUND_Y, 0, DG_VIEW_H);
+      gGrad.addColorStop(0, isDeep ? '#331c2b' : '#2a2440');
+      gGrad.addColorStop(1, '#120f1c');
+      dgCtx.fillStyle = gGrad; dgCtx.fillRect(0, DG_GROUND_Y, DG_LEVEL_W, DG_VIEW_H - DG_GROUND_Y);
+      dgCtx.fillStyle = isDeep ? '#6e3447' : '#56497a'; dgCtx.fillRect(0, DG_GROUND_Y, DG_LEVEL_W, 6);
+      dgCtx.fillStyle = isDeep ? '#ff8a80' : '#9c89c9'; dgCtx.fillRect(0, DG_GROUND_Y, DG_LEVEL_W, 2);
+      for (let gx = Math.floor(dg.camX / 54) * 54; gx < dg.camX + DG_VIEW_W + 54; gx += 54) {
+        dgCtx.strokeStyle = 'rgba(12,10,20,0.65)'; dgCtx.lineWidth = 2; dgCtx.strokeRect(gx, DG_GROUND_Y + 6, 54, 24);
+        dgCtx.strokeRect(gx + 27, DG_GROUND_Y + 30, 54, 24);
       }
       for (const pl of dg.platforms) {
         if (pl.x + pl.w < dg.camX - 40 || pl.x > dg.camX + DG_VIEW_W + 40) continue;
-        dgCtx.fillStyle = '#3c3154'; dgCtx.fillRect(pl.x, pl.y, pl.w, 14);
-        dgCtx.fillStyle = '#c79238'; dgCtx.fillRect(pl.x - 4, pl.y, pl.w + 8, 4);
+        dgCtx.fillStyle = 'rgba(0,0,0,0.35)'; dgCtx.fillRect(pl.x + 4, pl.y + 14, pl.w - 8, 5);
+        dgCtx.fillStyle = '#33284a'; dgCtx.fillRect(pl.x, pl.y, pl.w, 15);
+        dgCtx.fillStyle = '#4e3e70'; dgCtx.fillRect(pl.x + 2, pl.y + 4, pl.w - 4, 6);
+        dgCtx.fillStyle = '#d99e36'; dgCtx.fillRect(pl.x - 5, pl.y, pl.w + 10, 4);
+        dgCtx.fillStyle = '#ffe58f'; dgCtx.fillRect(pl.x - 3, pl.y, pl.w + 6, 1.5);
+        // 平台两端挂红穗符结
+        dgCtx.fillStyle = '#e63946'; dgCtx.fillRect(pl.x + 4, pl.y + 15, 3, 10); dgCtx.fillRect(pl.x + pl.w - 7, pl.y + 15, 3, 10);
       }
 
-      // 3) 死亡细胞风地形机关（地刺 / 毒池 / 旋转飞锯！）
+      // 3) 死亡细胞风地形机关（金属地刺 / 冒泡毒潭 / 血光飞锯）
       for (const tr of dg.traps) {
         if (tr.x + (tr.w || 40) < dg.camX - 60 || tr.x - 60 > dg.camX + DG_VIEW_W + 60) continue;
         if (tr.kind === 'spike') {
-          dgCtx.fillStyle = '#3b242c'; dgCtx.fillRect(tr.x, DG_GROUND_Y - 3, tr.w, 8);
-          const h = tr.active ? 22 : 5;
-          dgCtx.fillStyle = tr.active ? '#ff5e7e' : '#8a7a85';
-          for (let sx = tr.x + 6; sx < tr.x + tr.w - 6; sx += 14) {
+          dgCtx.fillStyle = '#2d1c26'; dgCtx.fillRect(tr.x, DG_GROUND_Y - 4, tr.w, 9);
+          dgCtx.fillStyle = '#6e4959'; dgCtx.fillRect(tr.x, DG_GROUND_Y - 4, tr.w, 2);
+          const h = tr.active ? 24 : 5;
+          for (let sx = tr.x + 7; sx < tr.x + tr.w - 5; sx += 14) {
+            dgCtx.fillStyle = tr.active ? '#e5e7eb' : '#736578';
             dgCtx.beginPath(); dgCtx.moveTo(sx - 5, DG_GROUND_Y); dgCtx.lineTo(sx, DG_GROUND_Y - h); dgCtx.lineTo(sx + 5, DG_GROUND_Y); dgCtx.fill();
+            if (tr.active) {
+              dgCtx.fillStyle = '#ff4d6d';
+              dgCtx.beginPath(); dgCtx.moveTo(sx - 2, DG_GROUND_Y - h + 7); dgCtx.lineTo(sx, DG_GROUND_Y - h); dgCtx.lineTo(sx + 2, DG_GROUND_Y - h + 7); dgCtx.fill();
+            }
           }
         } else if (tr.kind === 'poison') {
-          dgCtx.fillStyle = 'rgba(46, 204, 113, 0.72)'; dgCtx.fillRect(tr.x, DG_GROUND_Y - 4, tr.w, 10);
-          dgCtx.fillStyle = '#a8ffb8';
-          const bx = tr.x + ((dg.elapsed * 45) % tr.w);
-          dgCtx.fillRect(bx, DG_GROUND_Y - 8, 5, 5);
+          dgCtx.fillStyle = 'rgba(22, 163, 74, 0.78)'; dgCtx.fillRect(tr.x, DG_GROUND_Y - 5, tr.w, 12);
+          dgCtx.fillStyle = '#86efac'; dgCtx.fillRect(tr.x, DG_GROUND_Y - 5, tr.w, 2.5);
+          for (let b = 0; b < 3; b++) {
+            const bx = tr.x + ((dg.elapsed * (35 + b * 14) + b * 37) % tr.w);
+            const by = DG_GROUND_Y - 6 - ((dg.elapsed * 20 + b * 7) % 10);
+            dgCtx.beginPath(); dgCtx.arc(bx, by, 3, 0, Math.PI * 2); dgCtx.fill();
+          }
         } else if (tr.kind === 'saw') {
-          dgCtx.save(); dgCtx.translate(tr.x, tr.y); dgCtx.rotate(dg.elapsed * 10);
-          dgCtx.fillStyle = '#d1d5db'; dgCtx.beginPath(); dgCtx.arc(0, 0, tr.r, 0, Math.PI * 2); dgCtx.fill();
+          dgCtx.save(); dgCtx.translate(tr.x, tr.y); dgCtx.rotate(dg.elapsed * 11);
+          dgCtx.fillStyle = 'rgba(255,77,77,0.22)'; dgCtx.beginPath(); dgCtx.arc(0, 0, tr.r + 6, 0, Math.PI * 2); dgCtx.fill();
+          dgCtx.fillStyle = '#cbd5e1'; dgCtx.beginPath(); dgCtx.arc(0, 0, tr.r, 0, Math.PI * 2); dgCtx.fill();
           dgCtx.strokeStyle = '#ff4d4d'; dgCtx.lineWidth = 4; dgCtx.setLineDash([7, 5]);
           dgCtx.beginPath(); dgCtx.arc(0, 0, tr.r, 0, Math.PI * 2); dgCtx.stroke();
           dgCtx.setLineDash([]);
-          dgCtx.fillStyle = '#374151'; dgCtx.beginPath(); dgCtx.arc(0, 0, 7, 0, Math.PI * 2); dgCtx.fill();
+          dgCtx.fillStyle = '#f4b942'; dgCtx.beginPath(); dgCtx.arc(0, 0, 7, 0, Math.PI * 2); dgCtx.fill();
           dgCtx.restore();
         }
       }
 
-      // 战区结界墙
-      if (dg.lockMaxX < DG_LEVEL_W) { dgCtx.fillStyle = 'rgba(242,100,87,0.26)'; dgCtx.fillRect(dg.lockMaxX - 10, 70, 12, DG_GROUND_Y - 70); }
-      if (dg.lockMinX > 0) { dgCtx.fillStyle = 'rgba(92,200,255,0.20)'; dgCtx.fillRect(dg.lockMinX, 70, 10, DG_GROUND_Y - 70); }
+      // 仙阵结界幕墙（带符文光条）
+      if (dg.lockMaxX < DG_LEVEL_W) {
+        const bg = dgCtx.createLinearGradient(dg.lockMaxX - 18, 0, dg.lockMaxX + 4, 0);
+        bg.addColorStop(0, 'rgba(255,77,77,0)'); bg.addColorStop(0.7, 'rgba(255,77,77,0.35)'); bg.addColorStop(1, 'rgba(255,220,120,0.7)');
+        dgCtx.fillStyle = bg; dgCtx.fillRect(dg.lockMaxX - 18, 65, 20, DG_GROUND_Y - 65);
+      }
+      if (dg.lockMinX > 0) {
+        dgCtx.fillStyle = 'rgba(92,200,255,0.20)'; dgCtx.fillRect(dg.lockMinX, 65, 8, DG_GROUND_Y - 65);
+      }
 
-      // 宝箱 / 预警 / 冲击波 / 掉落
+      // 精雕封印宝箱 / 预警 / 冲击波 / 发光掉落珠
       for (const ch of dg.chests) {
-        dgCtx.fillStyle = ch.opened ? '#4b5563' : '#f4b942'; dgCtx.fillRect(ch.x - 16, ch.y - 12, 32, 24);
-        dgCtx.strokeStyle = '#fff'; dgCtx.lineWidth = 2; dgCtx.strokeRect(ch.x - 16, ch.y - 12, 32, 24);
+        if (!ch.opened) {
+          const glow = dgCtx.createRadialGradient(ch.x, ch.y, 4, ch.x, ch.y, 30);
+          glow.addColorStop(0, 'rgba(255,215,90,0.45)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
+          dgCtx.fillStyle = glow; dgCtx.beginPath(); dgCtx.arc(ch.x, ch.y, 30, 0, Math.PI * 2); dgCtx.fill();
+        }
+        dgCtx.fillStyle = ch.opened ? '#374151' : '#78350f'; dgCtx.fillRect(ch.x - 18, ch.y - 12, 36, 24);
+        dgCtx.fillStyle = ch.opened ? '#4b5563' : '#b45309'; dgCtx.fillRect(ch.x - 16, ch.y - 10, 32, 9);
+        dgCtx.strokeStyle = ch.opened ? '#6b7280' : '#f4b942'; dgCtx.lineWidth = 2.5; dgCtx.strokeRect(ch.x - 18, ch.y - 12, 36, 24);
+        if (!ch.opened) {
+          dgCtx.fillStyle = '#ffe066'; dgCtx.fillRect(ch.x - 4, ch.y - 4, 8, 9);
+          dgCtx.fillStyle = '#ef4444'; dgCtx.fillRect(ch.x - 2, ch.y - 10, 4, 6); // 封印红符
+        }
       }
       for (const tg of dg.telegraphs) {
         const ratio = 1 - Math.max(0, tg.t / tg.maxT);
         if (tg.kind === 'player_rain') {
-          dgCtx.fillStyle = 'rgba(244,185,66,0.25)'; dgCtx.fillRect(tg.x - tg.w / 2, 0, tg.w, DG_GROUND_Y);
-          dgCtx.fillStyle = '#ffe07d'; dgCtx.fillRect(tg.x - 3, DG_GROUND_Y * ratio - 50, 6, 56);
+          dgCtx.fillStyle = 'rgba(244,185,66,0.22)'; dgCtx.fillRect(tg.x - tg.w / 2, 0, tg.w, DG_GROUND_Y);
+          const sy = DG_GROUND_Y * ratio - 52;
+          dgCtx.fillStyle = '#5cc8ff'; dgCtx.fillRect(tg.x - 3, sy, 6, 52);
+          dgCtx.fillStyle = '#fff'; dgCtx.fillRect(tg.x - 1, sy + 4, 2, 46);
+          dgCtx.fillStyle = '#ffe066'; dgCtx.fillRect(tg.x - 9, sy + 10, 18, 4);
         } else if (tg.kind === 'pillar') {
-          dgCtx.fillStyle = `rgba(239,68,68,${0.18 + ratio * 0.35})`; dgCtx.fillRect(tg.x - tg.w / 2, 0, tg.w, DG_GROUND_Y);
+          dgCtx.fillStyle = `rgba(239,68,68,${0.16 + ratio * 0.38})`; dgCtx.fillRect(tg.x - tg.w / 2, 0, tg.w, DG_GROUND_Y);
           dgCtx.strokeStyle = '#ff4d4d'; dgCtx.lineWidth = 2; dgCtx.strokeRect(tg.x - tg.w / 2, 0, tg.w, DG_GROUND_Y);
         } else if (tg.kind === 'charge_line') {
           const sx = tg.dir > 0 ? tg.x : tg.x - tg.len;
-          dgCtx.fillStyle = `rgba(255,59,48,${0.2 + ratio * 0.35})`; dgCtx.fillRect(sx, tg.y - 24, tg.len, 48);
+          dgCtx.fillStyle = `rgba(255,59,48,${0.18 + ratio * 0.36})`; dgCtx.fillRect(sx, tg.y - 24, tg.len, 48);
           dgCtx.strokeStyle = '#ff3b30'; dgCtx.lineWidth = 2; dgCtx.strokeRect(sx, tg.y - 24, tg.len, 48);
         }
       }
       for (const w of dg.waves) {
-        dgCtx.fillStyle = '#ff4d4d'; dgCtx.beginPath(); dgCtx.arc(w.x, DG_GROUND_Y - 14, 18, Math.PI, 0); dgCtx.fill();
-        dgCtx.fillStyle = '#ffe07d'; dgCtx.fillRect(w.x - 8, DG_GROUND_Y - 16, 16, 8);
+        dgCtx.fillStyle = 'rgba(255,60,60,0.35)'; dgCtx.beginPath(); dgCtx.arc(w.x, DG_GROUND_Y - 12, 24, Math.PI, 0); dgCtx.fill();
+        dgCtx.fillStyle = '#ff4d4d'; dgCtx.beginPath(); dgCtx.arc(w.x, DG_GROUND_Y - 14, 17, Math.PI, 0); dgCtx.fill();
+        dgCtx.fillStyle = '#ffe07d'; dgCtx.fillRect(w.x - 9, DG_GROUND_Y - 16, 18, 7);
       }
       for (const pk of dg.pickups) {
-        dgCtx.fillStyle = pk.kind === 'manual' ? '#b78bfa' : (pk.kind === 'res' ? '#f4b942' : (pk.kind === 'hp' ? '#3dd598' : '#5cc8ff'));
-        dgCtx.fillRect(pk.x - 7, pk.y - 7, 14, 14);
-        dgCtx.strokeStyle = '#fff'; dgCtx.lineWidth = 1.5; dgCtx.strokeRect(pk.x - 7, pk.y - 7, 14, 14);
+        const py = pk.y + Math.sin(dg.elapsed * 6 + pk.x) * 3;
+        const pCol = pk.kind === 'manual' ? '#c084fc' : (pk.kind === 'res' ? '#f4b942' : (pk.kind === 'hp' ? '#3dd598' : '#5cc8ff'));
+        dgCtx.fillStyle = pCol + '44'; dgCtx.beginPath(); dgCtx.arc(pk.x, py, 14, 0, Math.PI * 2); dgCtx.fill();
+        if (pk.kind === 'manual') {
+          dgCtx.fillStyle = '#581c87'; dgCtx.fillRect(pk.x - 8, py - 9, 16, 18);
+          dgCtx.strokeStyle = '#f4b942'; dgCtx.lineWidth = 1.5; dgCtx.strokeRect(pk.x - 8, py - 9, 16, 18);
+          dgCtx.fillStyle = '#e9d5ff'; dgCtx.fillRect(pk.x - 4, py - 4, 8, 8);
+        } else {
+          dgCtx.fillStyle = pCol; dgCtx.beginPath(); dgCtx.arc(pk.x, py, 7.5, 0, Math.PI * 2); dgCtx.fill();
+          dgCtx.fillStyle = '#fff'; dgCtx.beginPath(); dgCtx.arc(pk.x - 2, py - 2, 2.5, 0, Math.PI * 2); dgCtx.fill();
+        }
       }
 
-      // 结阵弟子 + 玩家 + 刀光
+      // 结阵弟子 + 执剑主角 + 炫酷月牙刀光
       const p = dg.p, fr = Math.floor(dg.elapsed * 8) % 2;
       for (const fu of (dg.formUnits || [])) {
         dgCtx.strokeStyle = 'rgba(183,139,250,0.45)'; dgCtx.lineWidth = 1.5;
@@ -5300,71 +5644,115 @@
       }
       for (const ai of p.afterimages) {
         dgCtx.globalAlpha = ai.life * 2.2;
-        dgCtx.drawImage(SPRITES[`disc_${dg.hero.robe}_0`], ai.x - 18, ai.y - 20, 36, 40);
+        dgCtx.drawImage(SPRITES[`disc_${dg.hero.robe}_0`], ai.x - 19, ai.y - 21, 38, 42);
       }
       dgCtx.globalAlpha = 1;
       if (p.parryT > 0) {
         dgCtx.strokeStyle = '#ffe066'; dgCtx.lineWidth = 4;
-        dgCtx.beginPath(); dgCtx.arc(p.x, p.y, 32, 0, Math.PI * 2); dgCtx.stroke();
-        dgCtx.fillStyle = 'rgba(255,224,102,0.22)'; dgCtx.fill();
+        dgCtx.beginPath(); dgCtx.arc(p.x, p.y, 33, 0, Math.PI * 2); dgCtx.stroke();
+        dgCtx.fillStyle = 'rgba(255,224,102,0.20)'; dgCtx.fill();
       } else if (p.shield > 0) {
-        dgCtx.strokeStyle = 'rgba(56,189,248,0.8)'; dgCtx.lineWidth = 2.5;
-        dgCtx.beginPath(); dgCtx.arc(p.x, p.y, 26, 0, Math.PI * 2); dgCtx.stroke();
+        dgCtx.strokeStyle = 'rgba(56,189,248,0.85)'; dgCtx.lineWidth = 2.5;
+        dgCtx.beginPath(); dgCtx.arc(p.x, p.y, 27, 0, Math.PI * 2); dgCtx.stroke();
       }
+      // 主角脚底阴影与灵剑手持渲染
+      dgCtx.fillStyle = 'rgba(0,0,0,0.45)'; dgCtx.fillRect(p.x - 14, p.y + 16, 28, 5);
       dgCtx.save();
       dgCtx.translate(p.x, p.y); dgCtx.scale(p.facing, 1);
       dgCtx.globalAlpha = p.invuln > 0 && Math.floor(dg.elapsed * 20) % 2 === 0 ? 0.45 : 1;
-      dgCtx.drawImage(SPRITES[`disc_${dg.hero.robe}_${fr}`], -19, -20, 38, 40);
+      dgCtx.drawImage(SPRITES[`disc_${dg.hero.robe}_${fr}`], -20, -21, 40, 42);
+      // 手持发光飞剑（挥砍时动态前劈！）
+      dgCtx.save();
+      dgCtx.translate(10, 2);
+      dgCtx.rotate(p.atkAnim > 0 ? 0.85 : -0.45);
+      dgCtx.fillStyle = p.projCol || '#5cc8ff'; dgCtx.fillRect(0, -22, 4, 24);
+      dgCtx.fillStyle = '#fff'; dgCtx.fillRect(1, -20, 2, 20);
+      dgCtx.fillStyle = '#f4b942'; dgCtx.fillRect(-4, 0, 12, 3);
+      dgCtx.restore();
       dgCtx.restore();
       dgCtx.globalAlpha = 1;
 
       for (const sl of dg.slashes) {
         const a = sl.life / sl.maxLife;
-        dgCtx.save(); dgCtx.globalAlpha = a * 0.9;
-        dgCtx.strokeStyle = sl.col; dgCtx.lineWidth = sl.step === 2 ? 9 : 6;
+        dgCtx.save(); dgCtx.globalAlpha = a * 0.92;
+        dgCtx.strokeStyle = sl.col; dgCtx.lineWidth = sl.step === 2 ? 11 : 7;
         dgCtx.beginPath();
-        if (sl.step === 3) dgCtx.arc(sl.x, sl.y, sl.r * 0.85, 0, Math.PI * 2);
-        else dgCtx.arc(sl.x, sl.y, sl.r * 0.72, sl.dir > 0 ? -1.1 : Math.PI - 1.1, sl.dir > 0 ? 1.1 : Math.PI + 1.1);
-        dgCtx.stroke(); dgCtx.restore();
+        if (sl.step === 3) dgCtx.arc(sl.x, sl.y, sl.r * 0.86, 0, Math.PI * 2);
+        else dgCtx.arc(sl.x, sl.y, sl.r * 0.74, sl.dir > 0 ? -1.15 : Math.PI - 1.15, sl.dir > 0 ? 1.15 : Math.PI + 1.15);
+        dgCtx.stroke();
+        dgCtx.strokeStyle = '#ffffff'; dgCtx.lineWidth = 2.5; dgCtx.stroke();
+        dgCtx.restore();
       }
 
-      // 6大兵种小怪与 Boss 渲染
+      // 6大专属外观兵种小怪 + 中途血甲尸王 + 终极妖王精细渲染！
       for (const mob of dg.mobs) {
-        const sz = mob.isElite ? 44 : 34;
-        dgCtx.drawImage(SPRITES[`mob_${fr}`], mob.x - sz / 2, mob.y - sz / 2, sz, sz);
+        const sz = mob.isElite ? 52 : (mob.flying ? 40 : 42);
+        const sp = SPRITES[`mob_${mob.arch}_${fr}`] || SPRITES[`mob_${fr}`];
+        if (!mob.flying) {
+          dgCtx.fillStyle = 'rgba(0,0,0,0.45)'; dgCtx.fillRect(mob.x - sz * 0.34, mob.y + sz * 0.40, sz * 0.68, 5);
+        }
+        dgCtx.save();
+        dgCtx.translate(mob.x, mob.y);
+        if (mob.facing > 0) dgCtx.scale(-1, 1); // 精灵默认朝左，向右时自动镜像翻转！
+        dgCtx.drawImage(sp, -sz / 2, -sz / 2, sz, sz);
+        dgCtx.restore();
+
+        // 精英/特殊兵种机制光效
         if (mob.shieldFront && mob.stunT <= 0 && mob.vulnT <= 0) {
-          dgCtx.fillStyle = '#5cc8ff';
-          dgCtx.fillRect(mob.x + (mob.facing > 0 ? sz * 0.42 : -sz * 0.42 - 6), mob.y - 16, 6, 32);
+          const sx = mob.x + (mob.facing > 0 ? sz * 0.44 : -sz * 0.44 - 7);
+          dgCtx.fillStyle = 'rgba(92,200,255,0.82)'; dgCtx.fillRect(sx, mob.y - 20, 7, 40);
+          dgCtx.fillStyle = '#e0faff'; dgCtx.fillRect(sx + 2, mob.y - 16, 2, 32);
         }
         if (mob.mage) {
-          dgCtx.strokeStyle = '#e879f9'; dgCtx.lineWidth = 2;
-          dgCtx.beginPath(); dgCtx.arc(mob.x, mob.y - 4, 21, 0, Math.PI * 2); dgCtx.stroke();
+          dgCtx.strokeStyle = 'rgba(232,121,249,0.75)'; dgCtx.lineWidth = 2;
+          dgCtx.beginPath(); dgCtx.arc(mob.x, mob.y - 2, 24, dg.elapsed * 3, dg.elapsed * 3 + Math.PI * 1.4); dgCtx.stroke();
         }
         if (mob.bomber && mob.fuseT > 0) {
-          dgCtx.strokeStyle = '#ff4d4d'; dgCtx.lineWidth = 2.5;
-          dgCtx.beginPath(); dgCtx.arc(mob.x, mob.y, 94 * (1 - mob.fuseT / 0.80), 0, Math.PI * 2); dgCtx.stroke();
+          dgCtx.fillStyle = 'rgba(255,77,77,0.16)'; dgCtx.beginPath(); dgCtx.arc(mob.x, mob.y, 94 * (1 - mob.fuseT / 0.80), 0, Math.PI * 2); dgCtx.fill();
+          dgCtx.strokeStyle = '#ff4d4d'; dgCtx.lineWidth = 2.5; dgCtx.stroke();
         }
-        if (mob.hitFlash > 0) { dgCtx.fillStyle = 'rgba(255,255,255,0.65)'; dgCtx.fillRect(mob.x - sz / 2, mob.y - sz / 2, sz, sz); }
-        dgCtx.fillStyle = '#111'; dgCtx.fillRect(mob.x - 18, mob.y - sz / 2 - 8, 36, 5);
+        if (mob.hitFlash > 0) { dgCtx.fillStyle = 'rgba(255,255,255,0.6)'; dgCtx.fillRect(mob.x - sz / 2, mob.y - sz / 2, sz, sz); }
+        // 精致血条（含精英金框）
+        const bw = mob.isElite ? 44 : 36;
+        dgCtx.fillStyle = '#0e0c14'; dgCtx.fillRect(mob.x - bw / 2, mob.y - sz / 2 - 9, bw, 6);
         dgCtx.fillStyle = mob.col || '#f26457';
-        dgCtx.fillRect(mob.x - 18, mob.y - sz / 2 - 8, 36 * Math.max(0, mob.hp / mob.maxHp), 5);
+        dgCtx.fillRect(mob.x - bw / 2 + 1, mob.y - sz / 2 - 8, (bw - 2) * Math.max(0, mob.hp / mob.maxHp), 4);
+        if (mob.isElite) { dgCtx.strokeStyle = '#f4b942'; dgCtx.lineWidth = 1; dgCtx.strokeRect(mob.x - bw / 2, mob.y - sz / 2 - 9, bw, 6); }
       }
       for (const b of dg.bosses) {
-        const bsz = b.isMidBoss ? 72 : 88;
-        dgCtx.drawImage(SPRITES[`boss_${fr}`], b.x - bsz / 2, b.y - bsz / 2, bsz, bsz);
-        if (b.isMidBoss) { dgCtx.strokeStyle = '#3dd598'; dgCtx.lineWidth = 2.5; dgCtx.strokeRect(b.x - bsz / 2, b.y - bsz / 2, bsz, bsz); }
-        if (b.hitFlash > 0) { dgCtx.fillStyle = 'rgba(255,255,255,0.65)'; dgCtx.fillRect(b.x - bsz / 2, b.y - bsz / 2, bsz, bsz); }
+        const bsz = b.isMidBoss ? 86 : 104;
+        const bSp = b.isMidBoss ? SPRITES[`midboss_${fr}`] : SPRITES[`boss_${fr}`];
+        // Boss 霸气脚底魔阵光环
+        const auraR = bsz * 0.56;
+        const aCol = b.isMidBoss ? 'rgba(61,213,152,0.38)' : (b.phase >= 2 ? 'rgba(255,59,48,0.48)' : 'rgba(244,185,66,0.34)');
+        const bg = dgCtx.createRadialGradient(b.x, b.y + 8, 10, b.x, b.y + 8, auraR);
+        bg.addColorStop(0, aCol); bg.addColorStop(1, 'rgba(0,0,0,0)');
+        dgCtx.fillStyle = bg; dgCtx.beginPath(); dgCtx.arc(b.x, b.y + 8, auraR, 0, Math.PI * 2); dgCtx.fill();
+        dgCtx.save();
+        dgCtx.translate(b.x, b.y);
+        if (b.facing > 0) dgCtx.scale(-1, 1);
+        dgCtx.drawImage(bSp, -bsz / 2, -bsz / 2, bsz, bsz);
+        dgCtx.restore();
+        if (b.hitFlash > 0) { dgCtx.fillStyle = 'rgba(255,255,255,0.58)'; dgCtx.fillRect(b.x - bsz / 2, b.y - bsz / 2, bsz, bsz); }
         if (b.stunT > 0) {
           dgCtx.fillStyle = '#ffe066'; dgCtx.font = 'bold 14px sans-serif'; dgCtx.textAlign = 'center';
-          dgCtx.fillText('💫破甲眩晕', b.x, b.y - bsz / 2 - 10);
+          dgCtx.fillText('💫破甲眩晕', b.x, b.y - bsz / 2 - 12);
         }
       }
 
+      // 玩家飞剑弹幕（尖锐剑气尾迹）与敌方魔弹
       for (const b of dg.pBullets) {
-        dgCtx.fillStyle = b.col; dgCtx.fillRect(b.x - b.r, b.y - b.r * 0.6, b.r * 2.2, b.r * 1.2);
-        dgCtx.fillStyle = '#fff'; dgCtx.fillRect(b.x - 2, b.y - 2, 5, 4);
+        dgCtx.save();
+        dgCtx.translate(b.x, b.y);
+        dgCtx.rotate(Math.atan2(b.vy, b.vx));
+        dgCtx.fillStyle = b.col + '55'; dgCtx.fillRect(-b.r * 2.2, -b.r * 0.55, b.r * 2.6, b.r * 1.1);
+        dgCtx.fillStyle = b.col;
+        dgCtx.beginPath(); dgCtx.moveTo(b.r * 1.6, 0); dgCtx.lineTo(-b.r, -b.r * 0.7); dgCtx.lineTo(-b.r * 0.5, 0); dgCtx.lineTo(-b.r, b.r * 0.7); dgCtx.closePath(); dgCtx.fill();
+        dgCtx.fillStyle = '#fff'; dgCtx.fillRect(-b.r * 0.4, -1.5, b.r * 1.5, 3);
+        dgCtx.restore();
       }
       for (const b of dg.eBullets) {
+        dgCtx.fillStyle = 'rgba(255,59,48,0.35)'; dgCtx.beginPath(); dgCtx.arc(b.x, b.y, b.r + 4, 0, Math.PI * 2); dgCtx.fill();
         dgCtx.fillStyle = '#ff3b30'; dgCtx.beginPath(); dgCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2); dgCtx.fill();
         dgCtx.fillStyle = '#ffe07d'; dgCtx.beginPath(); dgCtx.arc(b.x, b.y, b.r * 0.45, 0, Math.PI * 2); dgCtx.fill();
       }
@@ -5377,17 +5765,17 @@
       dgCtx.globalAlpha = 1;
       dgCtx.restore(); // end camX
 
-      // DNF 风格顶部 6 战区小地图进度条（一眼看清 1~6 区、小Boss与终极Boss！）
+      // DNF 风格顶部 6 战区小地图进度条（金边节点 + 清晰 Boss 徽记）
       if (dg.mission.type === 'boss' || dg.mission.type === 'boss2') {
-        const startX = DG_VIEW_W / 2 - 126, my = 66;
+        const startX = DG_VIEW_W / 2 - 132, my = 66;
         for (let r = 0; r < 6; r++) {
-          const rx = startX + r * 44;
-          if (r > 0) { dgCtx.strokeStyle = r <= dg.zone ? '#3dd598' : '#4a4260'; dgCtx.lineWidth = 2; dgCtx.beginPath(); dgCtx.moveTo(rx - 14, my); dgCtx.lineTo(rx, my); dgCtx.stroke(); }
-          dgCtx.fillStyle = r < dg.zone ? '#2b9348' : (r === dg.zone ? '#f4b942' : '#1f1c2e');
-          dgCtx.fillRect(rx, my - 10, 28, 20);
-          dgCtx.strokeStyle = r === dg.zone ? '#fff' : '#63587d'; dgCtx.lineWidth = 1.5; dgCtx.strokeRect(rx, my - 10, 28, 20);
-          dgCtx.fillStyle = r === dg.zone ? '#111' : '#e0d8f0'; dgCtx.font = 'bold 10px monospace'; dgCtx.textAlign = 'center';
-          dgCtx.fillText(r === 2 ? '👑3' : (r === 5 ? '👹6' : String(r + 1)), rx + 14, my + 4);
+          const rx = startX + r * 46;
+          if (r > 0) { dgCtx.strokeStyle = r <= dg.zone ? '#3dd598' : '#4a4260'; dgCtx.lineWidth = 2.5; dgCtx.beginPath(); dgCtx.moveTo(rx - 16, my); dgCtx.lineTo(rx, my); dgCtx.stroke(); }
+          dgCtx.fillStyle = r < dg.zone ? '#1f7a43' : (r === dg.zone ? '#f4b942' : '#181526');
+          dgCtx.fillRect(rx, my - 11, 30, 22);
+          dgCtx.strokeStyle = r === dg.zone ? '#fff5c4' : (r === 5 ? '#ff6b6b' : '#63587d'); dgCtx.lineWidth = 1.8; dgCtx.strokeRect(rx, my - 11, 30, 22);
+          dgCtx.fillStyle = r === dg.zone ? '#111' : '#e8e0f5'; dgCtx.font = 'bold 10.5px monospace'; dgCtx.textAlign = 'center';
+          dgCtx.fillText(r === 2 ? '👑3' : (r === 5 ? '👹6' : String(r + 1)), rx + 15, my + 4);
         }
       }
 
@@ -7720,12 +8108,38 @@
       renderTowerUI();
     }
 
+    // 通天塔精绘仙侠人物与妖魔立绘库（零敷衍 Emoji！全角色专属分层光影矢量立绘）
+    const _mkSvgUri = s => 'data:image/svg+xml;utf8,' + encodeURIComponent(s);
+    const TW_PORTRAITS = {
+      hero: _mkSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><radialGradient id="hg" cx="50%" cy="38%" r="65%"><stop offset="0%" stop-color="#1e4d5c"/><stop offset="100%" stop-color="#0b131e"/></radialGradient><linearGradient id="hs" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0ffff"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs><rect width="96" height="96" fill="url(#hg)"/><circle cx="48" cy="40" r="30" fill="none" stroke="#f4b942" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.65"/><path d="M74 12 L24 72 L29 76 L79 16 Z" fill="url(#hs)" opacity="0.9"/><path d="M22 92 Q26 60 48 56 Q70 60 74 92 Z" fill="#185c52" stroke="#7ef58a" stroke-width="1.5"/><path d="M38 58 L48 86 L58 58 Z" fill="#f0ebe0"/><path d="M40 24 Q48 16 56 24 L59 42 Q48 50 37 42 Z" fill="#f7d5b5"/><path d="M35 28 Q48 12 61 28 L63 40 Q57 26 48 26 Q39 26 33 40 Z" fill="#161b26"/><rect x="43" y="14" width="10" height="7" rx="2" fill="#f4b942"/><circle cx="43" cy="36" r="2" fill="#111"/><circle cx="53" cy="36" r="2" fill="#111"/><path d="M44 43 Q48 45 52 43" stroke="#9c5a44" stroke-width="1.5" fill="none"/></svg>`),
+      corpse: _mkSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><radialGradient id="cg" cx="50%" cy="40%" r="65%"><stop offset="0%" stop-color="#591727"/><stop offset="100%" stop-color="#14070d"/></radialGradient></defs><rect width="96" height="96" fill="url(#cg)"/><path d="M20 92 Q26 58 48 56 Q70 58 76 92 Z" fill="#2e101c" stroke="#c79238" stroke-width="1.6"/><path d="M32 24 L64 24 L60 15 L36 15 Z" fill="#14111c" stroke="#c79238" stroke-width="1.4"/><circle cx="48" cy="14" r="4" fill="#ef4444"/><ellipse cx="48" cy="40" rx="15" ry="16" fill="#9fb5a3"/><circle cx="42" cy="39" r="3.2" fill="#ff2e2e"/><circle cx="54" cy="39" r="3.2" fill="#ff2e2e"/><rect x="44" y="21" width="8" height="22" rx="1" fill="#ffe066" stroke="#b45309" stroke-width="1"/><path d="M46 25 L50 25 M48 27 L48 39 M45 33 L51 33" stroke="#dc2626" stroke-width="1.5"/><path d="M41 49 L44 53 L47 49 L50 53 L55 49" stroke="#f8fafc" stroke-width="1.5" fill="none"/></svg>`),
+      wraith: _mkSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><radialGradient id="wg" cx="50%" cy="40%" r="65%"><stop offset="0%" stop-color="#2b1e54"/><stop offset="100%" stop-color="#0b0818"/></radialGradient></defs><rect width="96" height="96" fill="url(#wg)"/><path d="M26 88 Q20 42 48 16 Q76 42 70 88 Q58 76 48 86 Q38 76 26 88 Z" fill="#3b2667" stroke="#a78bfa" stroke-width="1.8"/><ellipse cx="48" cy="40" rx="13" ry="15" fill="#120c24"/><path d="M39 38 L45 41 L39 43 Z M57 38 L51 41 L57 43 Z" fill="#38bdf8"/><path d="M16 74 L78 18 L82 22 L20 78 Z" fill="#7dd3fc" opacity="0.88"/><circle cx="24" cy="28" r="5" fill="#c084fc" opacity="0.7"/><circle cx="74" cy="62" r="4" fill="#38bdf8" opacity="0.7"/></svg>`),
+      bat: _mkSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><radialGradient id="bg" cx="50%" cy="40%" r="65%"><stop offset="0%" stop-color="#69142c"/><stop offset="100%" stop-color="#170712"/></radialGradient></defs><rect width="96" height="96" fill="url(#bg)"/><circle cx="48" cy="44" r="28" fill="#ff4d6d" opacity="0.24"/><path d="M48 48 L12 22 Q16 48 8 64 Q26 58 38 66 Z" fill="#3b0d42" stroke="#f472b6" stroke-width="1.5"/><path d="M48 48 L84 22 Q80 48 88 64 Q70 58 58 66 Z" fill="#3b0d42" stroke="#f472b6" stroke-width="1.5"/><ellipse cx="48" cy="48" rx="14" ry="18" fill="#24082e" stroke="#c084fc" stroke-width="1.4"/><path d="M38 34 L34 18 L44 30 Z M58 34 L62 18 L52 30 Z" fill="#3b0d42"/><circle cx="43" cy="45" r="3" fill="#ff2e4c"/><circle cx="53" cy="45" r="3" fill="#ff2e4c"/><path d="M43 54 L45 60 L47 54 M49 54 L51 60 L53 54" fill="#fff"/></svg>`),
+      puppet: _mkSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><radialGradient id="pg" cx="50%" cy="40%" r="65%"><stop offset="0%" stop-color="#2c3e55"/><stop offset="100%" stop-color="#0d121c"/></radialGradient></defs><rect width="96" height="96" fill="url(#pg)"/><path d="M22 90 L26 52 L70 52 L74 90 Z" fill="#2b384c" stroke="#f4b942" stroke-width="2"/><polygon points="48,58 58,70 48,82 38,70" fill="#38bdf8" stroke="#e0faff" stroke-width="1.5"/><rect x="30" y="20" width="36" height="30" rx="6" fill="#384a63" stroke="#f4b942" stroke-width="2"/><path d="M26 24 L18 10 L32 18 Z M70 24 L78 10 L64 18 Z" fill="#d49c3d"/><rect x="36" y="31" width="24" height="6" rx="2" fill="#0f172a"/><rect x="39" y="32.5" width="18" height="3" fill="#5cc8ff"/></svg>`),
+      thunder: _mkSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><radialGradient id="tg" cx="50%" cy="42%" r="62%"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#090d1f"/></radialGradient></defs><rect width="96" height="96" fill="url(#tg)"/><circle cx="48" cy="46" r="26" fill="#38bdf8" opacity="0.22"/><path d="M52 10 L34 46 L48 46 L40 84 L66 40 L50 40 Z" fill="#ffe066" stroke="#ffffff" stroke-width="1.8"/><circle cx="48" cy="44" r="14" fill="#1d4ed8" stroke="#7dd3fc" stroke-width="2"/><circle cx="43" cy="42" r="2.6" fill="#fff"/><circle cx="53" cy="42" r="2.6" fill="#fff"/><path d="M18 28 L30 34 M78 28 L66 34 M20 68 L32 60 M76 68 L64 60" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round"/></svg>`)
+    };
+
+    function getTowerEnemyPortrait(e) {
+      if (e.portIdx >= 0) {
+        return { isBossSheet: true, style: `background-image:url('${ART_BOSSES}');background-position:${BOSS_PORT_POS[e.portIdx]};` };
+      }
+      const n = e.name || '';
+      let key = 'corpse';
+      if (n.includes('蝠')) key = 'bat';
+      else if (n.includes('魂') || n.includes('影')) key = 'wraith';
+      else if (n.includes('傀') || n.includes('偶')) key = 'puppet';
+      else if (n.includes('雷')) key = 'thunder';
+      else if (e.patternType === 'caster') key = 'wraith';
+      return { isBossSheet: false, style: `background-image:url('${TW_PORTRAITS[key]}');` };
+    }
+
     function renderTowerCardHtml(cardInst, onclickJs, playable = true) {
       const def = TOWER_CARDS[cardInst.id];
       const cost = cardInst.up ? def.upCost : def.cost;
       const rarCls = def.rar === 'l' ? 'rar-l' : (def.rar === 'e' ? 'rar-e' : (def.rar === 'r' ? 'rar-r' : ''));
+      const schCls = def.school === '剑意' ? 'sch-sword' : (def.school === '铁壁' ? 'sch-wall' : (def.school === '丹毒' ? 'sch-poison' : (def.school === '聚灵' ? 'sch-qi' : '')));
       return `
-        <div class="tw-card ${rarCls} ${cardInst.up ? 'upgraded' : ''} ${playable ? '' : 'unplayable'}" onclick="${playable ? onclickJs : ''}">
+        <div class="tw-card ${schCls} ${rarCls} ${cardInst.up ? 'upgraded' : ''} ${playable ? '' : 'unplayable'}" onclick="${playable ? onclickJs : ''}">
           <div class="tw-card-cost mono">${cost}</div>
           <div class="tw-card-art" style="background-image:url('${ART_CARDS}');background-position:${CARD_ART_POS[def.art]};">
             <span class="tw-card-tag">${def.school}·${def.type}</span>
@@ -7749,9 +8163,9 @@
         sub.textContent = `当前最高通关：${state.towerBestAct || 0}/3 幕 ｜ 印记：${seal.name}`;
         const bestRealm = getBestDiscipleRealm();
         body.innerHTML = `
-          <div class="tw-arena" style="background-image:url('${ART_ARENA}');min-height:190px;justify-content:center;text-align:center;">
-            <div style="font-size:24px;font-weight:900;color:#ffe699;text-shadow:0 3px 14px #000;">🗼 通天试炼塔 · 三幕三十层肉鸽爬塔</div>
-            <div style="font-size:13px;color:#e4dcf2;max-width:680px;margin:4px auto 0;line-height:1.6;">
+          <div class="tw-arena act-3" style="background-image:url('${ART_ARENA}');min-height:195px;justify-content:center;text-align:center;">
+            <div style="font-size:25px;font-weight:900;color:#ffe699;text-shadow:0 3px 16px #000;letter-spacing:1px;">🗼 通天试炼塔 · 三幕三十层肉鸽爬塔</div>
+            <div style="font-size:13px;color:#ebe4fa;max-width:680px;margin:4px auto 0;line-height:1.65;">
               构筑你的修仙牌组（<b>35 张仙诀卡牌</b> × <b>14 件仙家遗物</b> × <b>四大流派</b>），自选分支路线、淬炼强化、精简卡组，迎战四大镇塔妖王！<br>
               通关各幕即可点亮<b>永久通天塔印记</b>，大幅加速主宗门发育（熟练构筑可将 3 天通关压缩至 1.5 天）！
             </div>
@@ -7762,13 +8176,13 @@
             </div>
           </div>
 
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;">
             ${TOWER_ACTS.map(a => {
               const done = (state.towerBestAct || 0) >= a.act;
               return `
-                <div class="card" style="border-color:${done ? '#3dd598' : '#4a4260'};background:${done ? 'rgba(61,213,152,0.1)' : '#1a1826'};">
+                <div class="card" style="border-color:${done ? '#3dd598' : '#63537d'};background:${done ? 'rgba(61,213,152,0.12)' : 'linear-gradient(160deg,#201b30,#14111f)'};">
                   <div style="display:flex;gap:10px;align-items:center;">
-                    <div class="tw-portrait" style="width:62px;height:62px;background-image:url('${ART_BOSSES}');background-position:${BOSS_PORT_POS[a.bossPort]};"></div>
+                    <div class="tw-portrait" style="width:66px;height:66px;background-image:url('${ART_BOSSES}');background-position:${BOSS_PORT_POS[a.bossPort]};"></div>
                     <div>
                       <div class="card-name">${done ? '✅' : '🔒'} ${a.name}</div>
                       <div style="font-size:11px;color:#f4b942;font-weight:800;">${a.range} · Boss：${a.bossName}</div>
@@ -7780,22 +8194,22 @@
           </div>
 
           <div style="font-size:13px;font-weight:900;color:var(--gold);margin-top:4px;">👇 选择本局起手仙家遗物与流派引导牌，立刻开爬！</div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;">
-            <button class="tw-node-btn" onclick="startNewTowerRun('r_sword_heart')">
-              <div style="font-weight:900;color:#5cc8ff;">🗡️ 剑意连击起手（太白剑心）</div>
-              <div style="font-size:11px;color:#cfc9dc;margin-top:4px;">遗物：每战开局 +2 力量<br>赠牌：0费【飞剑连刺】(伤4抽1)</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;">
+            <button class="tw-node-btn nt-shop" onclick="startNewTowerRun('r_sword_heart')">
+              <div style="font-weight:900;color:#5cc8ff;font-size:13.5px;">🗡️ 剑意连击起手（太白剑心）</div>
+              <div style="font-size:11px;color:#d6d0e6;margin-top:5px;">遗物：每战开局 +2 力量<br>赠牌：0费【飞剑连刺】(伤4抽1)</div>
             </button>
-            <button class="tw-node-btn" onclick="startNewTowerRun('r_turtle')">
-              <div style="font-weight:900;color:#f4b942;">🛡️ 铁壁反伤起手（玄武镇印）</div>
-              <div style="font-size:11px;color:#cfc9dc;margin-top:4px;">遗物：每回合自动 +5 护盾<br>赠牌：【荆棘护体阵】(6盾+3荆棘)</div>
+            <button class="tw-node-btn nt-elite" onclick="startNewTowerRun('r_turtle')">
+              <div style="font-weight:900;color:#f4b942;font-size:13.5px;">🛡️ 铁壁反伤起手（玄武镇印）</div>
+              <div style="font-size:11px;color:#d6d0e6;margin-top:5px;">遗物：每回合自动 +5 护盾<br>赠牌：【荆棘护体阵】(6盾+3荆棘)</div>
             </button>
-            <button class="tw-node-btn" onclick="startNewTowerRun('r_poison_gourd')">
-              <div style="font-weight:900;color:#3dd598;">☠️ 丹毒秽息起手（碧磷毒葫）</div>
-              <div style="font-size:11px;color:#cfc9dc;margin-top:4px;">遗物：开局全体敌人中 4 层毒<br>赠牌：【腐骨毒针】(4伤+5毒)</div>
+            <button class="tw-node-btn" style="border-color:#3dd598;background:linear-gradient(165deg,#17332a,#0f1c18);" onclick="startNewTowerRun('r_poison_gourd')">
+              <div style="font-weight:900;color:#3dd598;font-size:13.5px;">☠️ 丹毒秽息起手（碧磷毒葫）</div>
+              <div style="font-size:11px;color:#d6d0e6;margin-top:5px;">遗物：开局全体敌人中 4 层毒<br>赠牌：【腐骨毒针】(4伤+5毒)</div>
             </button>
-            <button class="tw-node-btn" onclick="startNewTowerRun('r_lotus')">
-              <div style="font-weight:900;color:#b78bfa;">🔥 聚灵续航起手（青莲玉佩）</div>
-              <div style="font-size:11px;color:#cfc9dc;margin-top:4px;">遗物：每场战斗胜利回复 8 血<br>赠牌：【天雷引】(22雷伤+2力量)</div>
+            <button class="tw-node-btn nt-event" onclick="startNewTowerRun('r_lotus')">
+              <div style="font-weight:900;color:#c084fc;font-size:13.5px;">🔥 聚灵续航起手（青莲玉佩）</div>
+              <div style="font-size:11px;color:#d6d0e6;margin-top:5px;">遗物：每场战斗胜利回复 8 血<br>赠牌：【天雷引】(22雷伤+2力量)</div>
             </button>
           </div>`;
         return;
@@ -7825,40 +8239,57 @@
       if (towerDeckOpen) {
         body.innerHTML = relicsBar + `
           <div style="font-size:13px;font-weight:900;color:var(--gold);">🃏 当前爬塔卡组（共 ${r.deck.length} 张）</div>
-          <div style="display:flex;flex-wrap:wrap;gap:9px;">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
             ${r.deck.map(c => renderTowerCardHtml(c, '', true)).join('')}
           </div>`;
         return;
       }
 
-      // 1) 分支地图抉择界面
+      // 1) 分支地图抉择界面（含 10 层古塔阶梯可视化轨道 + 精致分支节点卡！）
       if (r.phase === 'map') {
         const nextF = r.floor + 1;
+        const fInAct = ((nextF - 1) % 10) + 1;
         const pct = Math.min(100, Math.floor((r.floor / 30) * 100));
+        const floorTrackHtml = Array.from({ length: 10 }, (_, idx) => {
+          const stepNum = idx + 1;
+          const absF = (r.act - 1) * 10 + stepNum;
+          const isDone = stepNum < fInAct;
+          const isNow = stepNum === fInAct;
+          const isBoss = stepNum === 10;
+          const label = isBoss ? '👑Boss' : (stepNum === 9 ? '🔥休整' : (isDone ? `✓${absF}F` : `${absF}F`));
+          return `<div class="tw-floor-step ${isDone ? 'done' : ''} ${isNow ? 'now' : ''} ${isBoss ? 'boss-step' : ''}">${label}</div>`;
+        }).join('');
+
         body.innerHTML = relicsBar + `
-          <div class="card" style="background:#1a1826;border-color:#594a6e;">
-            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:900;margin-bottom:5px;">
-              <span style="color:#f4b942;">🗺️ ${actInfo.name}（即将踏入第 ${nextF} 层）</span>
-              <span class="mono" style="color:#3dd598;">总进度 ${r.floor}/30 层</span>
+          <div class="card" style="background:linear-gradient(160deg,#1f1a33,#131120);border-color:#6e5b8e;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+              <div style="display:flex;gap:10px;align-items:center;">
+                <div class="tw-portrait" style="width:54px;height:54px;background-image:url('${ART_BOSSES}');background-position:${BOSS_PORT_POS[actInfo.bossPort]};"></div>
+                <div>
+                  <div style="font-size:14px;font-weight:900;color:#ffe07d;">🗼 ${actInfo.name} · 即将踏入第 ${nextF} 层</div>
+                  <div style="font-size:11px;color:#cfc9dc;margin-top:2px;">本幕镇塔妖王：<b style="color:#ff8a80;">${actInfo.bossName}</b> ｜ 总进度 <b class="mono" style="color:#3dd598;">${r.floor}/30 层</b></div>
+                </div>
+              </div>
+              <div class="mono" style="font-size:12px;color:#f4b942;font-weight:900;">${pct}%</div>
             </div>
-            <div style="height:8px;background:#100f16;border-radius:99px;overflow:hidden;">
-              <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#7c4dff,#f4b942);"></div>
-            </div>
-            <div style="font-size:11px;color:var(--text-sub);margin-top:5px;">每 10 层为镇塔妖王 Boss 战（第10/20/30层）；挑战精英怪必掉仙家遗物，灵火营地可淬炼卡牌升级！</div>
+            <div class="tw-floor-track">${floorTrackHtml}</div>
+            <div style="font-size:10.5px;color:var(--text-sub);margin-top:3px;">第 10/20/30 层为镇塔妖王 Boss 战；精英房必掉仙家遗物，灵火营地可淬炼卡牌升级！</div>
           </div>
-          <div style="font-size:13px;font-weight:900;color:#ffe07d;">👇 请选择第 ${nextF} 层的前进路线：</div>
+          <div style="font-size:13.5px;font-weight:900;color:#ffe07d;">👇 请选择第 ${nextF} 层的前进路线：</div>
           <div class="tw-node-grid">
             ${r.nextChoices.map((n, i) => `
-              <button class="tw-node-btn" onclick="pickTowerNode(${i})">
-                <div style="font-size:24px;margin-bottom:4px;">${n.icon}</div>
-                <div style="font-size:14px;font-weight:900;color:${n.type === 'boss' ? '#ff6b6b' : (n.type === 'elite' ? '#f4b942' : '#7ef58a')};">${n.title}</div>
-                <div style="font-size:11.5px;color:#cfc9dc;margin-top:5px;line-height:1.5;">${n.desc}</div>
+              <button class="tw-node-btn nt-${n.type}" onclick="pickTowerNode(${i})">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                  <span style="font-size:26px;">${n.icon}</span>
+                  <div style="font-size:14.5px;font-weight:900;color:${n.type === 'boss' ? '#ff7b7b' : (n.type === 'elite' ? '#ffe066' : (n.type === 'camp' ? '#ffbe76' : (n.type === 'shop' ? '#7ce8ff' : (n.type === 'event' ? '#d8b4fe' : '#7ef58a'))))};">${n.title}</div>
+                </div>
+                <div style="font-size:11.5px;color:#d6d0e6;line-height:1.55;">${n.desc}</div>
               </button>`).join('')}
           </div>`;
         return;
       }
 
-      // 2) 回合制卡牌战斗界面（嵌入式像素古塔舞台 + Boss 立绘 + 卡牌立绘！）
+      // 2) 回合制卡牌战斗界面（精装古塔舞台 + 执剑长老立绘 + 全妖魔专属立绘 + 分色意图徽章！）
       if (r.phase === 'combat' && r.combat) {
         const c = r.combat;
         const pBuffs = [];
@@ -7879,21 +8310,28 @@
           if (e.vuln > 0) eBuffs.push(`🎯易伤 ${e.vuln}`);
           if (e.weak > 0) eBuffs.push(`💫虚弱 ${e.weak}`);
           if (e.str > 0) eBuffs.push(`🔥力量 +${e.str}`);
-          const portStyle = e.portIdx >= 0
-            ? `background-image:url('${ART_BOSSES}');background-position:${BOSS_PORT_POS[e.portIdx]};`
-            : `background:radial-gradient(circle,#4a2038,#1b0d17);display:flex;align-items:center;justify-content:center;font-size:34px;`;
+          const port = getTowerEnemyPortrait(e);
+          const intentType = e.intent?.type || 'atk';
+          const intentStyle = intentType === 'buff_blk'
+            ? 'background:rgba(56,189,248,0.22);color:#7ce8ff;border:1px solid #38bdf8;'
+            : (intentType === 'atk_debuff'
+              ? 'background:rgba(192,132,252,0.24);color:#e9d5ff;border:1px solid #c084fc;'
+              : 'background:rgba(242,100,87,0.26);color:#ffb3ab;border:1px solid #ff5c5c;');
+          const tierCls = e.kind === 'boss' ? 'is-boss' : (e.kind === 'elite' ? 'is-elite' : '');
+          const portCls = port.isBossSheet ? (e.kind === 'boss' ? 'boss-port' : '') : 'svg-port';
           return `
-            <div class="tw-enemy-card ${isTgt ? 'targeted' : ''} ${e.hp <= 0 ? 'dead' : ''}" onclick="selectTowerTarget(${i})">
+            <div class="tw-enemy-card ${tierCls} ${isTgt ? 'targeted' : ''} ${e.hp <= 0 ? 'dead' : ''}" onclick="selectTowerTarget(${i})">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-                <span class="tw-intent-badge" style="background:rgba(242,100,87,0.22);color:#ff9c94;border:1px solid #f26457;">${e.hp > 0 ? e.intent.label : '已斩灭'}</span>
-                ${isTgt ? '<span style="font-size:10px;color:#ffe07d;font-weight:900;">🎯目标</span>' : ''}
+                <span class="tw-intent-badge" style="${intentStyle}">${e.hp > 0 ? e.intent.label : '已斩灭'}</span>
+                ${isTgt ? '<span style="font-size:10.5px;color:#ffe07d;font-weight:900;">🎯锁定</span>' : ''}
               </div>
-              <div style="display:flex;gap:8px;align-items:center;">
-                <div class="tw-portrait" style="${portStyle}">${e.portIdx >= 0 ? '' : (e.patternType === 'caster' ? '👻' : '👹')}</div>
+              <div style="display:flex;gap:10px;align-items:center;">
+                <div class="tw-portrait ${portCls}" style="${port.style}"></div>
                 <div style="flex:1;min-width:0;">
-                  <div style="font-size:12.5px;font-weight:900;color:#ffe6d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${e.name}</div>
+                  <div style="font-size:13px;font-weight:900;color:${e.kind === 'boss' ? '#ffe066' : '#ffe6d6'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${e.name}</div>
+                  <div style="font-size:10px;color:#b8acc9;margin-top:1px;">${e.kind === 'boss' ? '👑 镇塔妖王' : (e.kind === 'elite' ? '👹 精英镇守' : '⚔️ 守塔妖祟')}</div>
                   <div class="tw-hp-track">
-                    <div class="tw-hp-fill" style="width:${hpPct}%;background:linear-gradient(90deg,#c92a2a,#ff6b6b);"></div>
+                    <div class="tw-hp-fill" style="width:${hpPct}%;background:linear-gradient(90deg,#b91c1c,#ff5c5c);"></div>
                     <div class="tw-hp-txt mono">${e.hp}/${e.maxHp}</div>
                   </div>
                   <div class="tw-buffs">${eBuffs.map(b => `<span class="tw-buff">${b}</span>`).join('')}</div>
@@ -7904,19 +8342,22 @@
 
         const heroPct = Math.max(0, Math.floor((r.hp / r.maxHp) * 100));
         body.innerHTML = relicsBar + `
-          <div class="tw-arena" style="background-image:url('${ART_ARENA}');">
+          <div class="tw-arena act-${r.act}" style="background-image:url('${ART_ARENA}');">
             <div class="tw-log">${towerLogText}</div>
             <div class="tw-fighters">
               <div class="tw-hero-box">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <span style="font-size:13px;font-weight:900;color:#7ef58a;">🧙 宗门执剑长老</span>
-                  ${c.block > 0 ? `<span class="mono" style="background:#1c4e80;color:#7ce8ff;padding:2px 7px;border-radius:99px;font-size:11.5px;font-weight:900;">🛡️ ${c.block}</span>` : ''}
+                <div class="tw-portrait svg-port" style="width:76px;height:76px;border-color:#3dd598;background-image:url('${TW_PORTRAITS.hero}');"></div>
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                    <span style="font-size:13px;font-weight:900;color:#7ef58a;">🧙 执剑长老</span>
+                    ${c.block > 0 ? `<span class="mono" style="background:#1c4e80;color:#7ce8ff;padding:2px 7px;border-radius:99px;font-size:11.5px;font-weight:900;border:1px solid #5cc8ff;">🛡️ ${c.block}</span>` : ''}
+                  </div>
+                  <div class="tw-hp-track">
+                    <div class="tw-hp-fill" style="width:${heroPct}%;background:linear-gradient(90deg,#1f8a4c,#4ade80);"></div>
+                    <div class="tw-hp-txt mono">HP ${r.hp}/${r.maxHp}</div>
+                  </div>
+                  <div class="tw-buffs">${pBuffs.length ? pBuffs.map(b => `<span class="tw-buff" style="color:#f7df96;">${b}</span>`).join('') : '<span style="font-size:10px;color:#999;">真元沉稳</span>'}</div>
                 </div>
-                <div class="tw-hp-track">
-                  <div class="tw-hp-fill" style="width:${heroPct}%;background:linear-gradient(90deg,#2b9348,#55d68a);"></div>
-                  <div class="tw-hp-txt mono">HP ${r.hp}/${r.maxHp}</div>
-                </div>
-                <div class="tw-buffs">${pBuffs.length ? pBuffs.map(b => `<span class="tw-buff" style="color:#f7df96;">${b}</span>`).join('') : '<span style="font-size:10px;color:#999;">无激活状态</span>'}</div>
               </div>
               <div class="tw-enemies-wrap">${enemiesHtml}</div>
             </div>
@@ -7925,12 +8366,12 @@
           <div class="tw-hand-bar">
             <div style="display:flex;align-items:center;gap:10px;">
               <div class="tw-energy-orb mono" title="当前灵力 / 回合上限">${c.energy}/${c.maxEnergy}</div>
-              <div style="font-size:11.5px;color:#cfc9dc;">
-                <div>第 <b>${c.turn}</b> 回合 · 抽牌堆 <b class="mono">${c.drawPile.length}</b> ｜ 弃牌堆 <b class="mono">${c.discardPile.length}</b> ｜ 消耗 <b class="mono">${c.exhaustPile.length}</b></div>
-                <div style="font-size:10.5px;color:var(--text-sub);">点击下方卡牌直接出牌；点击敌方立绘可切换主攻目标</div>
+              <div style="font-size:11.5px;color:#d6d0e6;">
+                <div>第 <b style="color:#ffe07d;">${c.turn}</b> 回合 · 抽牌堆 <b class="mono" style="color:#5cc8ff;">${c.drawPile.length}</b> ｜ 弃牌堆 <b class="mono" style="color:#b78bfa;">${c.discardPile.length}</b> ｜ 消耗 <b class="mono">${c.exhaustPile.length}</b></div>
+                <div style="font-size:10.5px;color:var(--text-sub);">点击下方仙诀卡牌出牌；点击敌方妖魔立绘可切换主攻目标</div>
               </div>
             </div>
-            <button class="btn btn-crimson" style="padding:9px 18px;font-size:13px;" onclick="endTowerTurn()">⏭️ 结束回合</button>
+            <button class="btn btn-crimson" style="padding:10px 20px;font-size:13.5px;" onclick="endTowerTurn()">⏭️ 结束回合</button>
           </div>
 
           <div class="tw-hand">
