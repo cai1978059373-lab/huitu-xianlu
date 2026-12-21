@@ -1585,14 +1585,19 @@
       { lv: 7, name: '太虚仙庭·终极飞升', cap: 28, cost: 65000000000, repReq: 3400, needMap3: true, towerReq: 3, floorReq: 10, spdBonus: 1.20, rateBonus: 3.10, reqDesc: '三图【无目仙渊】+通天塔3幕+秘境10层' }
     ];
 
-    // 阶梯式修仙境界体系（拒绝十几分钟满级！炼气/筑基/金丹/元婴/化神层层递进，匹配3天成长周期！）
+    // 完整十一重正统修仙境界体系（凡躯→炼气→筑基→金丹→元婴→化神→炼虚→合体→大乘→渡劫→真仙！）
     const REALMS = [
-      { name: '凡躯', exp: 180, tribPills: 2, pow: 28, rate: 0.06, color: '#a8b5a2' },
-      { name: '炼气', exp: 680, tribPills: 4, pow: 68, rate: 0.12, color: '#3dd598' },
-      { name: '筑基', exp: 2400, tribPills: 8, pow: 155, rate: 0.22, color: '#5cc8ff' },
-      { name: '金丹', exp: 8500, tribPills: 16, pow: 340, rate: 0.36, color: '#f4b942' },
-      { name: '元婴', exp: 28000, tribPills: 32, pow: 720, rate: 0.55, color: '#b78bfa' },
-      { name: '化神', exp: 999999, tribPills: 0, pow: 1550, rate: 0.85, color: '#ff6b6b' }
+      { name: '凡躯', exp: 180, tribPills: 2, pow: 28, rate: 0.05, color: '#a8b5a2' },
+      { name: '炼气', exp: 520, tribPills: 3, pow: 62, rate: 0.10, color: '#3dd598' },
+      { name: '筑基', exp: 1500, tribPills: 5, pow: 130, rate: 0.17, color: '#5cc8ff' },
+      { name: '金丹', exp: 4200, tribPills: 8, pow: 255, rate: 0.26, color: '#f4b942' },
+      { name: '元婴', exp: 11000, tribPills: 12, pow: 480, rate: 0.38, color: '#b78bfa' },
+      { name: '化神', exp: 26000, tribPills: 18, pow: 880, rate: 0.54, color: '#ff6b6b' },
+      { name: '炼虚', exp: 60000, tribPills: 26, pow: 1550, rate: 0.74, color: '#38bdf8' },
+      { name: '合体', exp: 135000, tribPills: 38, pow: 2650, rate: 0.98, color: '#fb923c' },
+      { name: '大乘', exp: 290000, tribPills: 52, pow: 4400, rate: 1.28, color: '#f472b6' },
+      { name: '渡劫', exp: 600000, tribPills: 72, pow: 7200, rate: 1.65, color: '#ffe066' },
+      { name: '真仙', exp: 9999999, tribPills: 0, pow: 11800, rate: 2.20, color: '#ff4d6d' }
     ];
 
     const TRAITS = [
@@ -1693,25 +1698,25 @@
       0: [
         { id: 'field', name: '青云灵田', cost: 25, rate: 2.0, herbRate: 1.1, ripeSec: 10.5, role: 'herb', collector: true, capByLv: [3, 5, 7, 9, 11, 13, 16], funcTag: '🌿主产灵草(满熟停产待收)', desc: '采集器：主产灵草与灵髓，成熟满仓后暂停产出，需像素弟子跑来收割！' },
         { id: 'woodshed', name: '松木柴房', cost: 140, rate: 7.5, herbRate: 0.35, ripeSec: 12.5, role: 'wood', herbCap: 260, capByLv: [2, 3, 4, 5, 6, 7, 8], funcTag: '📦灵草仓+修城降价6%', desc: '灵草仓库：按星级大幅扩容【🌿灵草上限】，每座降修城费 6%（最高45%）！' },
-        { id: 'well', name: '灵泉井台', cost: 650, rate: 24, ripeSec: 14.0, role: 'aura', auraCross: 0.45, capByLv: [1, 2, 3, 4, 5, 6, 7], funcTag: '💧十字+45%+守城回血/渡劫', desc: '功能光环：十字4格产速+45%，攻城全员回血+1.8%/s，渡劫率+3%，弟子血+5%！' },
-        { id: 'furnace', name: '废炉丹坪', cost: 2400, rate: 65, consumesHerb: 1.6, pillRate: 0.55, ripeSec: 15.5, role: 'pill', collector: true, pillCap: 65, capByLv: [1, 2, 3, 5, 6, 7, 9], funcTag: '⚗️炼丹坊+灵丹仓(满停产)', desc: '耗灵草炼灵丹并扩容【⚗️灵丹上限】，满炉后需弟子及时收取！' },
-        { id: 'market', name: '外门坊市', cost: 11000, rate: 210, sellsPill: 1.1, ripeSec: 16.5, role: 'sell', essCap: 18000, capByLv: [1, 2, 3, 4, 5, 6, 8], funcTag: '🏦灵髓宝库+自动售丹', desc: '宗门金库：按星级巨幅扩容【💎灵髓上限】，并自动高价售卖库存灵丹！' },
-        { id: 'library', name: '聚宝藏经阁', cost: 62000, rate: 820, ripeSec: 18.0, role: 'aura8', auraAll: 0.35, capByLv: [0, 1, 2, 3, 4, 5, 6], funcTag: '📚功法降价5%+修为加速', desc: '周围8格+35%！每座降【📜功法】升级灵髓费5%(最高35%)，弟子修为涨速+12%！' },
-        { id: 'tower', name: '青云镇魔塔', cost: 260000, rate: 2400, ripeSec: 16.0, role: 'defense', atk: 70, capByLv: [1, 2, 3, 4, 5, 7, 9], funcTag: '🏹城防雷塔+全建筑耐久+8%', desc: '高频符雷炮塔猛轰攻城妖王，每座永久提升全宗建筑耐久上限 +8%！' }
+        { id: 'well', name: '灵泉井台', cost: 650, rate: 24, ripeSec: 14.0, role: 'aura', auraCross: 0.45, capByLv: [2, 3, 4, 5, 6, 7, 8], funcTag: '💧十字+45%+守城回血/渡劫', desc: '功能光环：十字4格产速+45%，攻城全员回血+1.8%/s，渡劫率+3%，弟子血+5%！' },
+        { id: 'furnace', name: '废炉丹坪', cost: 2400, rate: 65, consumesHerb: 1.6, pillRate: 0.55, ripeSec: 15.5, role: 'pill', collector: true, pillCap: 65, capByLv: [2, 3, 4, 5, 6, 7, 9], funcTag: '⚗️炼丹坊+灵丹仓(满停产)', desc: '耗灵草炼灵丹并扩容【⚗️灵丹上限】，满炉后需弟子及时收取！' },
+        { id: 'market', name: '外门坊市', cost: 11000, rate: 210, sellsPill: 1.1, ripeSec: 16.5, role: 'sell', essCap: 18000, capByLv: [2, 3, 4, 5, 6, 7, 8], funcTag: '🏦灵髓宝库+自动售丹', desc: '宗门金库：按星级巨幅扩容【💎灵髓上限】，并自动高价售卖库存灵丹！' },
+        { id: 'library', name: '聚宝藏经阁', cost: 62000, rate: 820, ripeSec: 18.0, role: 'aura8', auraAll: 0.35, capByLv: [0, 2, 3, 4, 5, 6, 7], funcTag: '📚功法降价5%+修为加速', desc: '周围8格+35%！每座降【📜功法】升级灵髓费5%(最高35%)，弟子修为涨速+12%！' },
+        { id: 'tower', name: '青云镇魔塔', cost: 260000, rate: 2400, ripeSec: 16.0, role: 'defense', atk: 70, capByLv: [2, 3, 4, 5, 6, 7, 9], funcTag: '🏹城防雷塔+全建筑耐久+8%', desc: '高频符雷炮塔猛轰攻城妖王，每座永久提升全宗建筑耐久上限 +8%！' }
       ],
       1: [
         { id: 'elixir_lab', name: '玄晶丹房', cost: 600000, rate: 4000, pillRate: 1.6, ripeSec: 12.5, role: 'pill', collector: true, pillCap: 380, capByLv: [0, 0, 0, 3, 5, 7, 9], funcTag: '⚗️高阶丹炉+大型灵丹仓', desc: '内门仙房：高产灵丹并按星级巨幅扩容【⚗️灵丹上限】！' },
-        { id: 'mirror_eye', name: '悬镜阵眼', cost: 2800000, rate: 14000, ripeSec: 14.0, role: 'aura', auraCross: 0.60, atk: 210, capByLv: [0, 0, 0, 2, 3, 5, 6], funcTag: '🔮激光塔+十字60%+破甲5%', desc: '十字仙阵+60%、折射剑气守城，每座永久增加弟子破甲 +5%！' },
+        { id: 'mirror_eye', name: '悬镜阵眼', cost: 2800000, rate: 14000, ripeSec: 14.0, role: 'aura', auraCross: 0.60, atk: 210, capByLv: [0, 0, 0, 2, 4, 5, 7], funcTag: '🔮激光塔+十字60%+破甲5%', desc: '十字仙阵+60%、折射剑气守城，每座永久增加弟子破甲 +5%！' },
         { id: 'soul_kiln', name: '太虚炼魂炉', cost: 12000000, rate: 48000, pillRate: 3.8, ripeSec: 15.5, role: 'pill', collector: true, pillCap: 750, capByLv: [0, 0, 0, 2, 4, 6, 8], funcTag: '🔥极速生髓+渡劫+5%', desc: '高产灵髓灵丹，每座提升全宗弟子劈雷渡劫成功率 +5%！' },
-        { id: 'stele', name: '九霄灵脉碑', cost: 55000000, rate: 175000, ripeSec: 16.5, role: 'aura8', auraAll: 0.45, essCap: 8000000, capByLv: [0, 0, 0, 1, 2, 4, 6], funcTag: '🏦巨型灵髓宝库+8格45%', desc: '内门至高金库！周围8格+45%，按星级提供数千万至数亿【💎灵髓上限】！' },
-        { id: 'immortal_hall', name: '通天飞升殿', cost: 260000000, rate: 680000, ripeSec: 16.0, role: 'defense', atk: 1100, essCap: 50000000, capByLv: [0, 0, 0, 1, 2, 3, 5], funcTag: '🏛️重炮+全宗战力+6%', desc: '内门重型城防奇迹：镇压高阶妖王，每座为全宗提供 +6% 总战力光环！' }
+        { id: 'stele', name: '九霄灵脉碑', cost: 55000000, rate: 175000, ripeSec: 16.5, role: 'aura8', auraAll: 0.45, essCap: 8000000, capByLv: [0, 0, 0, 2, 3, 5, 6], funcTag: '🏦巨型灵髓宝库+8格45%', desc: '内门至高金库！周围8格+45%，按星级提供数千万至数亿【💎灵髓上限】！' },
+        { id: 'immortal_hall', name: '通天飞升殿', cost: 260000000, rate: 680000, ripeSec: 16.0, role: 'defense', atk: 1100, essCap: 50000000, capByLv: [0, 0, 0, 2, 3, 5, 6], funcTag: '🏛️重炮+全宗战力+6%', desc: '内门重型城防奇迹：镇压高阶妖王，每座为全宗提供 +6% 总战力光环！' }
       ],
       2: [
-        { id: 'star_well', name: '星辰聚灵井', cost: 180000000, rate: 420000, ripeSec: 13.5, role: 'aura', auraCross: 0.70, capByLv: [0, 0, 0, 0, 0, 3, 5], funcTag: '🌟十字70%+结界时长+15s', desc: '引星河灌注，十字+70%，每座使护山结界休整时间永久 +15 秒！' },
+        { id: 'star_well', name: '星辰聚灵井', cost: 180000000, rate: 420000, ripeSec: 13.5, role: 'aura', auraCross: 0.70, capByLv: [0, 0, 0, 0, 0, 3, 6], funcTag: '🌟十字70%+结界时长+15s', desc: '引星河灌注，十字+70%，每座使护山结界休整时间永久 +15 秒！' },
         { id: 'void_cauldron', name: '九幽炼神鼎', cost: 850000000, rate: 1650000, pillRate: 10, ripeSec: 15.0, role: 'pill', collector: true, pillCap: 4200, capByLv: [0, 0, 0, 0, 0, 3, 6], funcTag: '🏺终极丹炉+巨量丹仓', desc: '狂产灵髓与极品灵丹，按星级提供万级【⚗️灵丹上限】！' },
-        { id: 'tai_array', name: '太虚星阵盘', cost: 4200000000, rate: 6500000, ripeSec: 16.0, role: 'aura8', auraAll: 0.65, capByLv: [0, 0, 0, 0, 0, 2, 4], funcTag: '☯️8格65%+全员暴击+3%', desc: '三图摆阵核心！周围8格+65%，每座永久提升全员暴击率 +3%！' },
-        { id: 'abyss_stele', name: '万古镇渊碑', cost: 20000000000, rate: 24000000, ripeSec: 17.0, role: 'defense', atk: 4200, essCap: 2500000000, capByLv: [0, 0, 0, 0, 0, 2, 4], funcTag: '🏦星渊金库+超强雷塔', desc: '提供百亿级【💎灵髓上限】与毁灭级星渊守城天雷！' },
-        { id: 'hongmeng_palace', name: '鸿蒙飞升天宫', cost: 95000000000, rate: 85000000, ripeSec: 17.0, role: 'defense', atk: 9800, essCap: 18000000000, herbCap: 18000, pillCap: 15000, capByLv: [0, 0, 0, 0, 0, 1, 3], funcTag: '👑终极奇观+战力+12%+全库容', desc: '三图至高奇观！巨幅提升三资源库容，每座赋予全宗 +12% 终极战力光环！' }
+        { id: 'tai_array', name: '太虚星阵盘', cost: 4200000000, rate: 6500000, ripeSec: 16.0, role: 'aura8', auraAll: 0.65, capByLv: [0, 0, 0, 0, 0, 3, 5], funcTag: '☯️8格65%+全员暴击+3%', desc: '三图摆阵核心！周围8格+65%，每座永久提升全员暴击率 +3%！' },
+        { id: 'abyss_stele', name: '万古镇渊碑', cost: 20000000000, rate: 24000000, ripeSec: 17.0, role: 'defense', atk: 4200, essCap: 2500000000, capByLv: [0, 0, 0, 0, 0, 3, 5], funcTag: '🏦星渊金库+超强雷塔', desc: '提供百亿级【💎灵髓上限】与毁灭级星渊守城天雷！' },
+        { id: 'hongmeng_palace', name: '鸿蒙飞升天宫', cost: 95000000000, rate: 85000000, ripeSec: 17.0, role: 'defense', atk: 9800, essCap: 18000000000, herbCap: 18000, pillCap: 15000, capByLv: [0, 0, 0, 0, 0, 2, 5], funcTag: '👑终极奇观+战力+12%+全库容', desc: '三图至高奇观！巨幅提升三资源库容，每座赋予全宗 +12% 终极战力光环！' }
       ]
     };
     const ALL_BLDS = [...BUILDINGS[0], ...BUILDINGS[1], ...BUILDINGS[2]];
@@ -2280,6 +2285,7 @@
 
     function saveState() {
       state.lastTickAt = Date.now();
+      invalidatePerfCache();
       try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
@@ -2337,18 +2343,48 @@
     }
 
     /* =====================================================================
-       5. 宗门属性、法宝加成、产业链与相性计算
+       5. 宗门属性、法宝加成、产业链与相性计算（含高频 O(1) 缓存层，彻底杜绝卡顿！）
        ===================================================================== */
-    function getDef(id) { return ALL_BLDS.find(b => b.id === id); }
-    function countAllBuilding(id) {
-      let c = 0;
+    const ALL_BLDS_MAP = Object.fromEntries(ALL_BLDS.map(b => [b.id, b]));
+    const TRAITS_MAP = Object.fromEntries(TRAITS.map(t => [t.id, t]));
+    const ELEMS_MAP = Object.fromEntries(ELEMENTS.map(e => [e.id, e]));
+    let _artMapCache = null, _artMapSig = '';
+    let _bldgCountsCache = null, _bldgCountsAt = 0;
+    let _rateCache = null, _rateCacheAt = 0;
+    function invalidatePerfCache() {
+      _artMapCache = null; _artMapSig = '';
+      _bldgCountsCache = null; _bldgCountsAt = 0;
+      _rateCache = null; _rateCacheAt = 0;
+    }
+    function getArtMap() {
+      const arr = state.artifacts || [];
+      const sig = `${arr.length}:${arr[0]?.id || ''}:${arr[arr.length - 1]?.id || ''}`;
+      if (_artMapCache && _artMapSig === sig) return _artMapCache;
+      const m = new Map();
+      for (let i = 0; i < arr.length; i++) m.set(arr[i].id, arr[i]);
+      _artMapCache = m; _artMapSig = sig;
+      return m;
+    }
+    function getDef(id) { return ALL_BLDS_MAP[id]; }
+    function getAllBldgCounts() {
+      const now = performance.now();
+      if (_bldgCountsCache && now - _bldgCountsAt < 120) return _bldgCountsCache;
+      const counts = {};
       for (let m = 0; m < 3; m++) {
         if (m === 1 && !state.map2Unlocked) continue;
         if (m === 2 && !state.map3Unlocked) continue;
-        if (!state.maps[m]) continue;
-        for (const t of state.maps[m]) if (t.buildingId === id) c++;
+        const tiles = state.maps[m];
+        if (!tiles) continue;
+        for (let i = 0; i < tiles.length; i++) {
+          const bid = tiles[i].buildingId;
+          if (bid) counts[bid] = (counts[bid] || 0) + 1;
+        }
       }
-      return c;
+      _bldgCountsCache = counts; _bldgCountsAt = now;
+      return counts;
+    }
+    function countAllBuilding(id) {
+      return getAllBldgCounts()[id] || 0;
     }
     function getBuildingCap(id) {
       const def = getDef(id);
@@ -2407,13 +2443,13 @@
       const lv = state.techs[u.id] || 0;
       return Math.floor(u.baseCost * Math.pow(u.scale, lv) * getTechDiscount());
     }
-    function getTrait(id) { return TRAITS.find(t => t.id === id) || TRAITS[0]; }
+    function getTrait(id) { return TRAITS_MAP[id] || TRAITS[0]; }
     function getSectInfo() { return SECT_LEVELS[Math.min(SECT_LEVELS.length - 1, (state.sectLv || 1) - 1)]; }
     function getNextSectInfo() { return SECT_LEVELS[state.sectLv] || null; }
     function getCurTiles() { return state.maps[state.activeMap]; }
-    function getArtById(id) { return id ? state.artifacts.find(a => a.id === id) : null; }
+    function getArtById(id) { return id ? (getArtMap().get(id) || null) : null; }
 
-    function getElem(id) { return ELEMENTS.find(e => e.id === id) || ELEMENTS[0]; }
+    function getElem(id) { return ELEMS_MAP[id] || ELEMENTS[0]; }
     function getSeason() { return SEASONS[state.seasonIdx % 4]; }
     function getArtEffPow(a) {
       if (!a) return 0;
@@ -2490,7 +2526,8 @@
         [1800, '甲阶·洞天名门', '#5cc8ff'],
         [7500, '地阶·一方霸主', '#b78bfa'],
         [28000, '天阶·九霄巨擘', '#f4b942'],
-        [120000, '👑 圣阶·太虚仙庭', '#ff6b9d']
+        [120000, '👑 圣阶·太虚仙庭', '#ff6b9d'],
+        [500000, '🌌 仙阶·万古真仙道统', '#ffe066']
       ];
       let rank = ranks[0];
       for (const rk of ranks) if (total >= rk[0]) rank = rk;
@@ -2620,24 +2657,31 @@
       return paceBase * infraBucket * towerMult * tideMult;
     }
 
-    function getTileEssenceRate(tiles, t) {
+    function getTileEssenceRate(tiles, t, gmOverride = null) {
       if (!t.buildingId) return 0;
       const def = getDef(t.buildingId);
       const starM = STAR_MULT[Math.min(5, Math.max(1, t.star || 1))];
-      return def.rate * starM * getTileComboMult(tiles, t) * getGlobalMult();
+      return def.rate * starM * getTileComboMult(tiles, t) * (gmOverride !== null ? gmOverride : getGlobalMult());
     }
 
     function getPillPrice() {
       return Math.floor(65 * (1 + (state.techs.pill_val || 0) * 0.38) * (1 + (state.stage - 1) * 0.08) * getSeason().tradeMult);
     }
 
-    function getTotalRate() {
+    function getTotalRate(forceFresh = false) {
+      const now = performance.now();
+      if (!forceFresh && _rateCache !== null && now - _rateCacheAt < 120) return _rateCache;
+      const gm = getGlobalMult();
       let s = 0;
       for (let m = 0; m < 3; m++) {
         if (m === 1 && !state.map2Unlocked) continue;
         if (m === 2 && !state.map3Unlocked) continue;
-        for (const t of state.maps[m]) s += getTileEssenceRate(state.maps[m], t);
+        const tiles = state.maps[m];
+        for (let i = 0; i < tiles.length; i++) {
+          if (tiles[i].buildingId) s += getTileEssenceRate(tiles, tiles[i], gm);
+        }
       }
+      _rateCache = s; _rateCacheAt = now;
       return s;
     }
 
@@ -2688,9 +2732,9 @@
       const herbAdd = def.herbRate ? Math.ceil(def.herbRate * 2.0 * (t.star || 1) * ds.harvestYield) : 0;
       const pillAdd = def.pillRate ? Math.ceil(def.pillRate * 0.7 * (t.star || 1) * ds.harvestYield) : 0;
       addRes(rew, herbAdd, pillAdd, 1.0);
-      // 收菜顺便涨修为！
+      // 收菜顺便涨修为（随境界温和递增，助力冲刺炼虚/合体/大乘/渡劫/真仙！）
       if (d.realm < REALMS.length - 1) {
-        d.exp = Math.min(REALMS[d.realm].exp, d.exp + 1.8 * (tr.expMult || 1));
+        d.exp = Math.min(REALMS[d.realm].exp, d.exp + 1.8 * (1 + d.realm * 0.25) * (tr.expMult || 1));
       }
       if (mIdx === state.activeMap) {
         addFloat(t.c + 0.5, t.r + 0.25, (isCrit ? '💥收菜 +' : '🌿+') + fmt(rew), isCrit ? '#f26457' : '#3dd598', isCrit);
@@ -2757,6 +2801,7 @@
       state.herb -= 5;
       const art = generateArtifact(1);
       state.artifacts.unshift(art);
+      invalidatePerfCache();
       sfxMerge();
       showToast(`⚒️ 炼器成功！获得 [${RARITIES[art.rarity].name}] ${art.emoji}${art.name}！`);
       renderSide(true); saveState();
@@ -2775,6 +2820,7 @@
         if (weapons[i]) { d.weaponId = weapons[i].id; weapons[i].equippedBy = d.id; }
         if (relics[i]) { d.relicId = relics[i].id; relics[i].equippedBy = d.id; }
       });
+      invalidatePerfCache();
       sfxCoin(true);
       showToast('⚡ 已为全宗弟子一键穿戴最强法宝！');
       renderSide(true); updateHUD(); saveState();
@@ -2784,26 +2830,32 @@
       const d = state.disciples.find(x => x.id === discId);
       if (!d) return;
       document.getElementById('eq-modal-title').textContent = `为【${d.name}】选择${slot === 'weapon' ? '⚔️ 攻击法宝' : '🎒 辅助法宝'}`;
-      const list = state.artifacts.filter(a => a.slot === slot).sort((a, b) => b.rarity - a.rarity);
+      const list = state.artifacts.filter(a => a.slot === slot).sort((a, b) => b.rarity - a.rarity || (b.refine || 0) - (a.refine || 0));
       const curId = slot === 'weapon' ? d.weaponId : d.relicId;
+      const discNameMap = {};
+      for (let i = 0; i < state.disciples.length; i++) discNameMap[state.disciples[i].id] = state.disciples[i].name;
 
       let html = curId ? `<button class="btn btn-crimson" style="justify-content:center;" onclick="equipArt('${discId}','${slot}',null)">卸下当前法宝</button>` : '';
       if (list.length === 0) {
         html += `<div class="card" style="text-align:center;color:var(--text-sub);">法宝库暂无此类法宝！去「🗡️法宝」锻造或打「👹妖王攻城」必掉极品法宝！</div>`;
       } else {
-        html += list.map(a => {
-          const r = RARITIES[a.rarity];
-          const owner = a.equippedBy ? state.disciples.find(x => x.id === a.equippedBy)?.name : null;
-          const statTxt = a.slot === 'weapon' ? `战力 +${fmt(a.pow)}` : `移速 +${Math.round(a.spd * 100)}% · 收菜 +${Math.round(a.yieldBonus * 100)}%`;
+        const shown = list.slice(0, 45);
+        html += shown.map(a => {
+          const r = RARITIES[a.rarity] || RARITIES[1];
+          const owner = a.equippedBy ? (discNameMap[a.equippedBy] || null) : null;
+          const statTxt = a.slot === 'weapon' ? `战力 +${fmt(getArtEffPow(a))}` : `移速 +${Math.round(getArtEffSpd(a) * 100)}% · 收菜 +${Math.round(getArtEffYield(a) * 100)}%`;
           return `
             <div class="card clickable ${a.id === curId ? 'selected' : ''}" onclick="equipArt('${discId}','${slot}','${a.id}')">
               <div class="card-top">
-                <div class="card-name ${r.cls}">${a.emoji} [${r.name}] ${a.name}</div>
+                <div class="card-name ${r.cls}">${a.emoji} [${r.name}] ${a.name} ${(a.refine || 0) > 0 ? '+' + a.refine : ''}</div>
                 <span style="font-size:11px;color:var(--text-sub);">${owner ? (a.equippedBy === discId ? '已装备' : owner + '持有') : '闲置'}</span>
               </div>
               <div class="card-rate">${statTxt}</div>
             </div>`;
         }).join('');
+        if (list.length > shown.length) {
+          html += `<div style="text-align:center;font-size:11px;color:var(--text-sub);padding:4px;">已按品阶优先展示前 ${shown.length} 件最强法宝（共 ${list.length} 件，可在法宝库熔炼低阶装备）</div>`;
+        }
       }
       document.getElementById('eq-modal-body').innerHTML = html;
       document.getElementById('equip-modal').classList.add('open');
@@ -2833,8 +2885,9 @@
       renderSide(true); updateHUD(); saveState();
     }
 
-    function getRefineCost(a) {
-      return Math.floor(Math.max(120, getTotalRate() * 6) * a.rarity * Math.pow(1.65, a.refine || 0));
+    function getRefineCost(a, cachedRate = null) {
+      const r = cachedRate !== null ? cachedRate : getTotalRate();
+      return Math.floor(Math.max(120, r * 6) * a.rarity * Math.pow(1.65, a.refine || 0));
     }
 
     function refineArtifact(artId) {
@@ -2968,8 +3021,9 @@
       renderSide(true); updateHUD(); saveState();
     }
 
-    function getSynthEssCost(rec) {
-      return Math.max(120 * Math.pow(4, rec.from - 1), Math.floor(getTotalRate() * rec.essMult));
+    function getSynthEssCost(rec, cachedRate = null) {
+      const r = cachedRate !== null ? cachedRate : getTotalRate();
+      return Math.max(120 * Math.pow(4, rec.from - 1), Math.floor(r * rec.essMult));
     }
 
     function synthesizeArtifacts(fromRar) {
@@ -3018,8 +3072,8 @@
       const d = state.disciples.find(x => x.id === id);
       if (!d || d.realm >= REALMS.length - 1) return;
       const needExp = Math.max(0, REALMS[d.realm].exp - d.exp);
-      if (needExp <= 0) { showToast('修为已圆满，点击「⚡劈雷渡劫」突破境界！'); return; }
-      const perPill = Math.floor(16 * (getTrait(d.trait).expMult || 1));
+      if (needExp <= 0) { showToast('修为已圆满，点击「⚡渡劫」突破境界！'); return; }
+      const perPill = Math.floor(16 * (1 + d.realm * 0.45 + (state.techs.pill_val || 0) * 0.12) * (getTrait(d.trait).expMult || 1));
       const maxUseful = Math.max(1, Math.ceil(needExp / Math.max(1, perPill)));
       const useCnt = Math.min(count, Math.floor(state.pill), maxUseful);
       if (useCnt < 1) { showToast('灵丹不足！建【废炉丹坪】可把灵草炼成灵丹！'); return; }
@@ -3027,7 +3081,7 @@
       const gain = useCnt * perPill;
       d.exp = Math.min(REALMS[d.realm].exp, d.exp + gain);
       d.bubble = useCnt > 1 ? `连吞${useCnt}丹!` : '丹药好猛!'; d.bubbleT = 2.0;
-      addFloat(d.x, d.y - 0.5, `修为 +${gain}`, '#5cc8ff', useCnt > 1);
+      addFloat(d.x, d.y - 0.5, `修为 +${fmt(gain)}`, '#5cc8ff', useCnt > 1);
       sfxCoin(useCnt > 1);
       renderSide(true); saveState();
     }
@@ -5467,15 +5521,29 @@
     }
 
     /* =====================================================================
-       9. 侧边栏渲染（防抖保滚动位置！）
+       9. 侧边栏渲染（极速防抖 + 精灵图缓存 + 法宝筛选分页，彻底 0 卡顿！）
        ===================================================================== */
+    let artFilter = 'all';
+    let artShowLimit = 30;
+    const SPRITE_URL_CACHE = {};
     function setSideTab(t) {
       sideTab = t;
+      artShowLimit = 30;
       ['build', 'disciples', 'artifacts', 'combos', 'tech'].forEach(k => document.getElementById('st-' + k).classList.toggle('active', k === t));
       renderSide(true);
     }
 
-    function spriteURL(k) { return SPRITES[k] ? SPRITES[k].toDataURL() : ''; }
+    function setArtFilter(f) {
+      artFilter = f;
+      artShowLimit = 30;
+      renderSide(true);
+    }
+
+    function spriteURL(k) {
+      if (SPRITE_URL_CACHE[k]) return SPRITE_URL_CACHE[k];
+      if (!SPRITES[k]) return '';
+      return (SPRITE_URL_CACHE[k] = SPRITES[k].toDataURL());
+    }
 
     let lastSideSig = '';
     function getSideSig() {
@@ -5486,15 +5554,31 @@
       if (sideTab === 'disciples') {
         const nextS = getNextSectInfo();
         const chk = getSectReqStatus(nextS);
-        return `d:${state.sectLv}:${chk.ok ? 1 : 0}:${state.rep}:${state.towerBestAct}:${state.maxFloor}:${state.disciples.length}:${state.essence >= getRecruitCost() ? 1 : 0}:${Math.floor(state.pill)}:` +
-          state.disciples.map(d => `${d.id}_${d.realm}_${d.weaponId}_${d.relicId}_${Math.floor(d.exp / 12)}_${d.exp >= REALMS[d.realm].exp ? 1 : 0}`).join(',');
+        const pillTier = state.pill >= 10 ? 2 : (state.pill >= 1 ? 1 : 0);
+        return `d:${state.sectLv}:${chk.ok ? 1 : 0}:${state.towerBestAct}:${state.maxFloor}:${state.disciples.length}:${state.essence >= getRecruitCost() ? 1 : 0}:${pillTier}:` +
+          state.disciples.map(d => {
+            const rm = REALMS[d.realm] || REALMS[0];
+            const pctStep = d.realm >= REALMS.length - 1 ? 20 : Math.floor((d.exp / Math.max(1, rm.exp)) * 20);
+            return `${d.id}_${d.realm}_${d.weaponId || ''}_${d.relicId || ''}_${pctStep}_${d.exp >= rm.exp ? 1 : 0}`;
+          }).join(',');
       }
       if (sideTab === 'artifacts') {
-        const idleCounts = [1,2,3,4,5].map(r => state.artifacts.filter(a => !a.equippedBy && a.rarity === r).length).join('-');
-        return `a:${state.artifacts.length}:${idleCounts}:${state.essence >= getForgeCost() ? 1 : 0}:${Math.floor(state.herb)}:${Math.floor(state.pill)}:${Math.floor(state.contrib || 0)}:` + state.artifacts.slice(0, 20).map(a => `${a.id}_${a.equippedBy}_${a.refine || 0}`).join(',');
+        const rate = getTotalRate();
+        const idleCnts = [0, 0, 0, 0, 0, 0, 0];
+        for (let i = 0; i < state.artifacts.length; i++) {
+          const a = state.artifacts[i];
+          if (!a.equippedBy) idleCnts[a.rarity] = (idleCnts[a.rarity] || 0) + 1;
+        }
+        const synthBits = ART_SYNTH_RECIPES.map(rec => {
+          const ok = idleCnts[rec.from] >= rec.count && state.essence >= getSynthEssCost(rec, rate) && state.herb >= rec.herb && state.pill >= rec.pill && (state.contrib || 0) >= rec.contrib;
+          return ok ? '1' : '0';
+        }).join('');
+        const canForge = (state.essence >= Math.max(320, Math.floor(rate * 22)) && state.herb >= 5) ? 1 : 0;
+        const headSig = state.artifacts.slice(0, 12).map(a => `${a.id}_${a.equippedBy ? 1 : 0}_${a.refine || 0}`).join(',');
+        return `a:${artFilter}:${artShowLimit}:${state.artifacts.length}:${idleCnts.slice(1, 6).join('-')}:${synthBits}:${canForge}:${headSig}`;
       }
       if (sideTab === 'combos') return 'c:' + Object.keys(state.unlockedCombos).sort().join(',');
-      return `t:${state.map2Unlocked}:${state.map3Unlocked}:${state.towerBestAct}:${state.essence >= getMap2Cost() ? 1 : 0}:${state.essence >= MAP3_COST ? 1 : 0}:` + TECHS.map(u => `${state.techs[u.id] || 0}_${state.essence >= Math.floor(u.baseCost * Math.pow(u.scale, state.techs[u.id] || 0)) ? 1 : 0}`).join(',');
+      return `t:${state.map2Unlocked}:${state.map3Unlocked}:${state.towerBestAct}:${state.essence >= getMap2Cost() ? 1 : 0}:${state.essence >= MAP3_COST ? 1 : 0}:` + TECHS.map(u => `${state.techs[u.id] || 0}_${state.essence >= getTechCost(u) ? 1 : 0}`).join(',');
     }
 
     function renderSide(force = true) {
@@ -5507,17 +5591,18 @@
 
       if (sideTab === 'build') {
         const caps = getResourceCaps();
+        const gm = getGlobalMult();
         box.innerHTML = `<div class="card" style="padding:7px 9px;font-size:11px;color:var(--jade);background:var(--jade-dim);border-color:var(--jade);line-height:1.55;">
-          💡 <b>部落冲突式建筑限额与库容</b>：每种建筑受宗门等级限建，<b>合成升星可腾出名额并暴涨库容！</b><br>
+          💡 <b>升至 5★ 双路径（绝不卡上限）</b>：① <b>拖拽两座同星建筑</b>免费合成并腾名额；② <b>点击已建建筑</b>直接点下方<b>【⬆️ 原地升星】</b>无视数量上限直冲 5★！<br>
           🏦 当前库容：💎<b>${fmt(caps.ess)}</b> ｜ 🌿<b>${fmt(caps.herb)}</b> ｜ ⚗️<b>${fmt(caps.pill)}</b>
         </div>` +
           BUILDINGS[state.activeMap].map(b => {
             const cost = getBuildCost(b.id), cnt = tiles.filter(t => t.buildingId === b.id).length, cap = getBuildingCap(b.id);
-            const r = b.rate * getGlobalMult();
+            const r = b.rate * gm;
             const locked = cap <= 0, full = cap > 0 && cnt >= cap;
             const capTxt = locked ? `🔒宗门Lv.${getBuildingUnlockLv(b.id)}解锁` : `${cnt}/${cap}`;
             return `
-              <div class="card clickable ${selectedBp === b.id ? 'selected' : ''} ${locked || full || state.essence < cost ? 'dim' : ''}" onclick="selectedBp='${b.id}';renderSide(true);updateInspectorUI();">
+              <div class="card clickable ${selectedBp === b.id ? 'selected' : ''} ${locked || full || state.essence < cost ? 'dim' : ''}" onclick="selectedBp='${b.id}';renderSide(true);updateInspectorUI(true);">
                 <div class="card-row">
                   <img class="sprite-preview" src="${spriteURL(b.id)}" alt="${b.name}" />
                   <div class="card-main">
@@ -5535,6 +5620,7 @@
       } else if (sideTab === 'disciples') {
         const sect = getSectInfo(), nextS = getNextSectInfo(), rCost = getRecruitCost();
         const sChk = getSectReqStatus(nextS);
+        const artMap = getArtMap();
         let html = `
           <div class="card" style="background:var(--jade-dim);border-color:var(--jade);">
             <div class="card-top">
@@ -5552,16 +5638,17 @@
                 <button class="btn btn-gold" style="padding:4px 8px;font-size:11px;" ${state.essence < rCost || state.disciples.length >= sect.cap ? 'disabled' : ''} onclick="recruitDisciple()">招募 (${fmt(rCost)})</button>
               </div>
             </div>
-            <div class="card-desc">成熟建筑全靠弟子跑过去收菜，<b>弟子越多收菜越快</b>！点下方槽位可装备法宝。</div>
+            <div class="card-desc">十一重正统境界：凡躯→炼气→筑基→金丹→元婴→化神→<b>炼虚→合体→大乘→渡劫→真仙</b>！</div>
           </div>`;
 
         html += state.disciples.map(d => {
-          const rm = REALMS[d.realm], tr = getTrait(d.trait), ds = getDiscipleStats(d), el = getElem(d.elem);
-          const wp = getArtById(d.weaponId), rl = getArtById(d.relicId);
-          const canTrib = d.realm < REALMS.length - 1 && d.exp >= rm.exp;
-          const pct = d.realm >= REALMS.length - 1 ? 100 : Math.min(100, Math.floor((d.exp / rm.exp) * 100));
-          const fc = d.failCount || 0;
-          const failCol = fc >= 4 ? '#ff4d4d' : (fc >= 2 ? '#f4b942' : 'var(--text-sub)');
+          const rm = REALMS[d.realm] || REALMS[0], tr = getTrait(d.trait), ds = getDiscipleStats(d), el = getElem(d.elem);
+          const wp = d.weaponId ? artMap.get(d.weaponId) : null;
+          const rl = d.relicId ? artMap.get(d.relicId) : null;
+          const isMaxRealm = d.realm >= REALMS.length - 1;
+          const canTrib = !isMaxRealm && d.exp >= rm.exp;
+          const pct = isMaxRealm ? 100 : Math.min(100, Math.floor((d.exp / rm.exp) * 100));
+          const curHp = Math.ceil(d.hp !== undefined ? Math.min(ds.hp, d.hp) : ds.hp);
           return `
             <div class="card">
               <div class="card-row">
@@ -5569,7 +5656,7 @@
                 <div class="card-main">
                   <div class="card-top">
                     <div class="card-name">${d.name} <span style="color:${rm.color};font-size:11px;">[${rm.name}]</span> <span style="color:${el.color};font-size:10.5px;border:1px solid ${el.color};border-radius:4px;padding:0 3px;">${el.name}灵根</span></div>
-                    <span class="mono" style="font-size:10.5px;color:#3dd598;font-weight:900;" title="攻城/秘境血条归零即永久死亡，无复活机会！">❤️${Math.ceil(d.hp !== undefined ? d.hp : getDiscipleMaxHp(d))}/${getDiscipleMaxHp(d)}</span>
+                    <span class="mono" style="font-size:10.5px;color:#3dd598;font-weight:900;" title="攻城/秘境血条归零即永久死亡，无复活机会！">❤️${curHp}/${ds.hp}</span>
                   </div>
                   <div class="card-desc">${tr.name} · 战<b>${fmt(ds.pow)}</b> · 攻${fmt(ds.atk)} 防${fmt(ds.def)} 暴${Math.round(ds.crit * 100)}% 破${fmt(ds.pen)}</div>
                   <div style="height:5px;background:#181b1c;border-radius:99px;overflow:hidden;margin:4px 0;">
@@ -5584,11 +5671,12 @@
                     </div>
                   </div>
                   <div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap;">
-                    ${d.realm < REALMS.length - 1 ? `
-                      <button class="btn" style="padding:3px 7px;font-size:10.5px;" onclick="feedDisciple('${d.id}',1)">⚗️喂丹</button>
-                      <button class="btn" style="padding:3px 7px;font-size:10.5px;" onclick="feedDisciple('${d.id}',10)">⚗️喂×10</button>
+                    ${!isMaxRealm ? `
+                      <button class="btn" style="padding:3px 6px;font-size:10.5px;" onclick="feedDisciple('${d.id}',1)">⚗️喂丹</button>
+                      <button class="btn" style="padding:3px 6px;font-size:10.5px;" onclick="feedDisciple('${d.id}',10)">⚗️×10</button>
+                      <button class="btn" style="padding:3px 6px;font-size:10.5px;" onclick="feedDisciple('${d.id}',999999)">⚗️喂满</button>
                       <button class="btn ${canTrib ? 'btn-gold' : ''}" style="padding:3px 7px;font-size:10.5px;" ${canTrib ? '' : 'disabled'} onclick="tribulateDisciple('${d.id}')">⚡渡劫(${rm.tribPills || 2}丹)</button>
-                    ` : `<span style="font-size:11px;color:var(--gold);font-weight:800;">👑 化神老祖</span>`}
+                    ` : `<span style="font-size:11px;color:var(--gold);font-weight:800;">👑 ${rm.name}老祖（圆满飞升）</span>`}
                   </div>
                 </div>
               </div>
@@ -5596,10 +5684,20 @@
         }).join('');
         box.innerHTML = html;
       } else if (sideTab === 'artifacts') {
-        const fCost = getForgeCost();
+        // 极速法宝渲染：只算 1 次全宗产速 + O(1) 弟子名表 + 筛选分页（上百件法宝也能 <1ms 秒开！）
+        const cachedRate = getTotalRate();
+        const fCost = Math.max(320, Math.floor(cachedRate * 22));
+        const idleByRar = [0, 0, 0, 0, 0, 0, 0];
+        for (let i = 0; i < state.artifacts.length; i++) {
+          const a = state.artifacts[i];
+          if (!a.equippedBy) idleByRar[a.rarity] = (idleByRar[a.rarity] || 0) + 1;
+        }
+        const discNameMap = {};
+        for (let i = 0; i < state.disciples.length; i++) discNameMap[state.disciples[i].id] = state.disciples[i].name;
+
         const synthHtml = ART_SYNTH_RECIPES.map(rec => {
-          const idleCnt = state.artifacts.filter(a => !a.equippedBy && a.rarity === rec.from).length;
-          const essCost = getSynthEssCost(rec);
+          const idleCnt = idleByRar[rec.from] || 0;
+          const essCost = getSynthEssCost(rec, cachedRate);
           const can = idleCnt >= rec.count && state.essence >= essCost && state.herb >= rec.herb && state.pill >= rec.pill && (state.contrib || 0) >= rec.contrib;
           const matTxt = `💎${fmt(essCost)}${rec.herb ? ` 🌿${rec.herb}` : ''}${rec.pill ? ` ⚗️${rec.pill}` : ''}${rec.contrib ? ` 🎖️${rec.contrib}` : ''}`;
           return `
@@ -5612,6 +5710,10 @@
               <button class="btn ${can ? 'btn-gold' : ''}" style="padding:3px 8px;font-size:10.5px;white-space:nowrap;" ${can ? '' : 'disabled'} onclick="synthesizeArtifacts(${rec.from})">🔥 升品合成</button>
             </div>`;
         }).join('');
+
+        const filterBtns = [
+          ['all', '全部'], ['top', '👑仙圣'], ['mid', '🟣玄地'], ['low', '🟢凡灵'], ['eq', '⚔️已装'], ['idle', '📦闲置']
+        ].map(([k, lb]) => `<button class="btn ${artFilter === k ? 'btn-gold' : ''}" style="padding:2px 6px;font-size:10px;" onclick="setArtFilter('${k}')">${lb}</button>`).join('');
 
         let html = `
           <div class="card" style="background:var(--purple-dim);border-color:var(--purple);">
@@ -5628,14 +5730,24 @@
           <div class="card" style="background:rgba(244,185,66,0.09);border-color:#9e7832;">
             <div class="card-name" style="margin-bottom:4px;color:var(--gold);">🔥 垃圾法宝阶梯升品熔炉（3→4→5→6→8件合成！）</div>
             ${synthHtml}
-          </div>`;
-        if (state.artifacts.length === 0) {
-          html += `<div class="card" style="text-align:center;color:var(--text-sub);">暂无法宝，点上方炼器或打败攻城妖王/高危秘境获取！</div>`;
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;padding:2px 0;">${filterBtns}</div>`;
+
+        let filtered = state.artifacts;
+        if (artFilter === 'top') filtered = filtered.filter(a => a.rarity >= 5);
+        else if (artFilter === 'mid') filtered = filtered.filter(a => a.rarity === 3 || a.rarity === 4);
+        else if (artFilter === 'low') filtered = filtered.filter(a => a.rarity <= 2);
+        else if (artFilter === 'eq') filtered = filtered.filter(a => !!a.equippedBy);
+        else if (artFilter === 'idle') filtered = filtered.filter(a => !a.equippedBy);
+
+        if (filtered.length === 0) {
+          html += `<div class="card" style="text-align:center;color:var(--text-sub);">当前筛选下暂无法宝，点上方炼器或切换筛选查看！</div>`;
         } else {
-          const sortedArts = [...state.artifacts].sort((a, b) => b.rarity - a.rarity || (b.refine || 0) - (a.refine || 0));
-          html += sortedArts.map(a => {
-            const r = RARITIES[a.rarity] || RARITIES[1], refLv = a.refine || 0, refCost = getRefineCost(a);
-            const owner = a.equippedBy ? state.disciples.find(x => x.id === a.equippedBy)?.name : null;
+          const sortedArts = [...filtered].sort((a, b) => b.rarity - a.rarity || (b.refine || 0) - (a.refine || 0));
+          const shown = sortedArts.slice(0, artShowLimit);
+          html += shown.map(a => {
+            const r = RARITIES[a.rarity] || RARITIES[1], refLv = a.refine || 0, refCost = getRefineCost(a, cachedRate);
+            const owner = a.equippedBy ? (discNameMap[a.equippedBy] || null) : null;
             const st = a.slot === 'weapon' ? `⚔️ 战力 +${fmt(getArtEffPow(a))}` : `👢 移速 +${Math.round(getArtEffSpd(a) * 100)}% · 🌿收菜 +${Math.round(getArtEffYield(a) * 100)}%`;
             const affixesHtml = (a.affixes && a.affixes.length)
               ? `<div style="margin-top:3px;">${a.affixes.map(af => `<span class="affix-chip ${a.rarity >= 5 ? 'top' : ''}">${af.text}</span>`).join('')}</div>`
@@ -5659,6 +5771,9 @@
                 </div>
               </div>`;
           }).join('');
+          if (sortedArts.length > shown.length) {
+            html += `<button class="btn" style="width:100%;justify-content:center;padding:7px;font-size:11.5px;" onclick="artShowLimit+=30;renderSide(true);">👇 加载更多法宝（已显示 ${shown.length} / ${sortedArts.length} 件）</button>`;
+          }
         }
         box.innerHTML = html;
       } else if (sideTab === 'combos') {
@@ -5728,24 +5843,61 @@
       renderSide(true); saveState();
     }
 
-    function updateInspectorUI() {
+    function getDirectStarUpgradeCost(t) {
+      if (!t || !t.buildingId || (t.star || 1) >= 5) return 0;
+      const def = getDef(t.buildingId);
+      const cnt = getCurTiles().filter(x => x.buildingId === t.buildingId).length;
+      return Math.floor(def.cost * Math.pow(2.12, (t.star || 1) - 1) * Math.pow(1.20, Math.min(8, cnt)));
+    }
+
+    function upgradeTileStar(idx) {
+      const tiles = getCurTiles();
+      const t = tiles[idx];
+      if (!t || !t.buildingId) return;
+      if ((t.star || 1) >= 5) { showToast('👑 该建筑已达满星 5★！'); return; }
+      const cost = getDirectStarUpgradeCost(t);
+      if (state.essence < cost) { showToast(`原地升至 ${(t.star || 1) + 1}★ 需要 ${fmt(cost)} 灵髓！`); return; }
+      state.essence -= cost;
+      t.star = (t.star || 1) + 1;
+      t.prog = 1;
+      t.hp = getTileMaxHp(t);
+      invalidatePerfCache();
+      sfxMerge();
+      addFloat(t.c + 0.5, t.r + 0.3, `✨原地升至 ${t.star}★!`, '#f4b942', true);
+      showToast(`✨ 【${getDef(t.buildingId).name}】已原地升至 ${t.star}★（无视建筑数量上限，直冲 5★）！`);
+      checkCombosOnMap(tiles);
+      updateInspectorUI(true); renderSide(true); updateHUD(); saveState();
+    }
+
+    let lastInspSig = '';
+    function updateInspectorUI(force = false) {
       const box = document.getElementById('ui-inspector');
       const tiles = getCurTiles();
       if (selectedTile === null || !tiles[selectedTile] || !tiles[selectedTile].buildingId) {
         const bp = selectedBp ? getDef(selectedBp) : null;
-        box.innerHTML = `<div class="insp-text"><b>${bp ? `🏗️ 选中建造：${bp.name} (${fmt(getBuildCost(bp.id))})` : '⛰️ 宗门洞天'}</b> · <b>按住建筑拖拽</b>可移动或拖到同星建筑合成 · 熟菜由弟子自动飞奔收取！</div>`;
+        const bCost = bp ? getBuildCost(bp.id) : 0;
+        const sig = `empty:${state.activeMap}:${selectedBp}:${bCost}`;
+        if (!force && sig === lastInspSig) return;
+        lastInspSig = sig;
+        box.innerHTML = `<div class="insp-text"><b>${bp ? `🏗️ 选中建造：${bp.name} (${fmt(bCost)})` : '⛰️ 宗门洞天'}</b> · <b>拖拽建筑</b>可移动/免费合成，<b>点击建筑</b>可直接【⬆️原地升星】至 5★！</div>`;
         return;
       }
       const t = tiles[selectedTile], def = getDef(t.buildingId);
-      const r = getTileEssenceRate(tiles, t), cm = getTileComboMult(tiles, t);
       const maxHp = getTileMaxHp(t), curHp = t.hp !== undefined ? Math.min(maxHp, t.hp) : maxHp;
       const damaged = curHp < maxHp;
-      const repCost = Math.max(30, Math.floor(def.cost * 0.45 * Math.pow(1.6, (t.star || 1) - 1) * ((maxHp - curHp) / Math.max(1, maxHp))));
+      const upCost = (t.star || 1) < 5 ? getDirectStarUpgradeCost(t) : 0;
+      const canUp = upCost > 0 && state.essence >= upCost;
+      const sig = `tile:${state.activeMap}:${selectedTile}:${t.buildingId}:${t.star}:${Math.ceil(curHp)}:${canUp ? 1 : 0}:${upCost}`;
+      if (!force && sig === lastInspSig) return;
+      lastInspSig = sig;
+      const r = getTileEssenceRate(tiles, t);
+      const repCost = Math.max(20, Math.floor(def.cost * 0.45 * Math.pow(1.6, (t.star || 1) - 1) * ((maxHp - curHp) / Math.max(1, maxHp)) * getRepairDiscount()));
       box.innerHTML = `
         <div class="insp-text">
           <b>${def.name} ${'★'.repeat(t.star)}</b> ${t.vein ? '<span style="color:#5cc8ff">[灵脉+50%]</span>' : ''} · <span class="mono" style="color:var(--jade)">+${fmt(r)}/s</span> · <span class="mono" style="color:${damaged ? '#ff6b6b' : '#a8e4ff'};">耐久 ${Math.ceil(curHp)}/${maxHp}</span>
         </div>
         <div style="display:flex;gap:5px;">
+          ${(t.star || 1) < 5 ? `<button class="btn ${canUp ? 'btn-purple' : ''}" style="padding:4px 9px;" ${canUp ? '' : 'disabled'} onclick="upgradeTileStar(${selectedTile})" title="无视建筑数量上限，直接花费灵髓原地升星至 5★！">⬆️ 升至${t.star + 1}★ (${fmt(upCost)})</button>` : '<span style="font-size:11px;color:var(--gold);font-weight:900;align-self:center;">👑满5★</span>'}
           ${damaged ? `<button class="btn btn-gold" style="padding:4px 9px;" onclick="repairTile(${selectedTile})">🔧 修复 (${fmt(repCost)})</button>` : ''}
           <button class="btn btn-crimson" style="padding:4px 9px;" onclick="demolishTile(${selectedTile})">🗑️ 拆除</button>
         </div>`;
@@ -6088,7 +6240,7 @@
         else if (combatTargets.length > 0 && wellRegenPct > 0 && d.hp < dMaxHp) d.hp = Math.min(dMaxHp, d.hp + dMaxHp * wellRegenPct * dt);
         if (d.bubbleT > 0) d.bubbleT -= dt;
         if (d.atkCd > 0) d.atkCd -= dt;
-        if (d.realm < REALMS.length - 1) d.exp = Math.min(REALMS[d.realm].exp, d.exp + 0.45 * (tr.expMult || 1) * libExpMult * dt);
+        if (d.realm < REALMS.length - 1) d.exp = Math.min(REALMS[d.realm].exp, d.exp + 0.45 * (1 + d.realm * 0.35 + ((state.sectLv || 1) - 1) * 0.25) * (tr.expMult || 1) * libExpMult * dt);
 
         // 优先级 1：有 Boss 或妖兽攻城 -> 全宗弟子集火迎战！
         if (combatTargets.length > 0) {
@@ -7979,11 +8131,16 @@
       }
       const herbGain = Math.floor(herbRate * capSec * eff * 0.35);
       const pillGain = Math.floor(pillRate * capSec * eff * 0.35);
-      const expGain = Math.min(16000, Math.floor((capSec / 60) * 24 * eff));
+      const baseOffExp = Math.floor((capSec / 60) * 24 * eff * (1 + ((state.sectLv || 1) - 1) * 0.45));
       if (essGain <= 0 && herbGain <= 0 && pillGain <= 0) return;
       addRes(essGain, herbGain, pillGain, 1.35);
+      let maxExpShown = 0;
       state.disciples.forEach(d => {
-        if (d.realm < REALMS.length - 1) d.exp = Math.min(REALMS[d.realm].exp, d.exp + expGain);
+        if (d.realm < REALMS.length - 1) {
+          const dExp = Math.min(Math.floor(REALMS[d.realm].exp * 0.85), Math.floor(baseOffExp * (1 + d.realm * 0.55)));
+          d.exp = Math.min(REALMS[d.realm].exp, d.exp + dExp);
+          if (dExp > maxExpShown) maxExpShown = dExp;
+        }
       });
       state.lastTickAt = now;
       const hrs = Math.floor(capSec / 3600), mins = Math.floor((capSec % 3600) / 60);
@@ -7992,7 +8149,7 @@
         <div>💎 闭关产出灵髓：<b class="mono" style="color:var(--gold);">+${fmt(essGain)}</b></div>
         <div>🌿 弟子收割灵草：<b class="mono" style="color:var(--jade);">+${fmt(herbGain)}</b></div>
         <div>⚗️ 丹炉静炼灵丹：<b class="mono" style="color:#5cc8ff;">+${fmt(pillGain)}</b></div>
-        <div>⚡ 全体弟子打坐修为：<b class="mono" style="color:#b78bfa;">+${expGain}</b></div>`;
+        <div>⚡ 全体弟子打坐修为：<b class="mono" style="color:#b78bfa;">最高 +${fmt(maxExpShown)}</b></div>`;
       document.getElementById('offline-modal').classList.add('open');
       saveState();
     }
