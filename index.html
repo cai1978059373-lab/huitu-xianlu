@@ -1189,6 +1189,50 @@
       min-height: 28px;
       backdrop-filter: blur(2px);
     }
+    /* === 丹道控火炉 & 仙盟演武自走棋精装样式 === */
+    .alch-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .alch-canvas-box {
+      position: relative;
+      border-radius: 14px;
+      border: 2px solid #c79238;
+      background: radial-gradient(circle at 50% 45%, #2b1814, #10090d);
+      box-shadow: inset 0 0 32px rgba(255, 110, 40, 0.25), 0 8px 24px rgba(0,0,0,0.6);
+      overflow: hidden;
+    }
+    .chess-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      background: rgba(14, 16, 26, 0.88);
+      border: 1.5px solid #594b78;
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .chess-cell {
+      height: 68px;
+      border-radius: 9px;
+      border: 1.5px dashed #4f4668;
+      background: rgba(28, 25, 42, 0.72);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.14s;
+      font-size: 10.5px;
+      position: relative;
+    }
+    .chess-cell:hover { border-color: #f4b942; background: rgba(244, 185, 66, 0.12); }
+    .chess-cell.filled { border-style: solid; border-color: #3dd598; background: linear-gradient(160deg, rgba(24, 58, 52, 0.9), rgba(14, 24, 28, 0.92)); }
+    .chess-cell.row-front { box-shadow: inset 0 0 12px rgba(242, 100, 87, 0.16); }
+    .chess-cell.row-mid { box-shadow: inset 0 0 12px rgba(244, 185, 66, 0.14); }
+    .chess-cell.row-back { box-shadow: inset 0 0 12px rgba(92, 200, 255, 0.16); }
+    .syn-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 800;
+      border: 1px solid #49415c; background: rgba(24, 22, 34, 0.85); color: #9c95ad;
+    }
+    .syn-pill.on { border-color: #f4b942; background: rgba(244, 185, 66, 0.2); color: #ffe07d; box-shadow: 0 0 10px rgba(244, 185, 66, 0.28); }
 
     @media (max-width: 920px) {
       html, body { height: auto; overflow: auto; }
@@ -1249,6 +1293,8 @@
       </button>
       <button class="btn" onclick="sellAllPills()" title="把库存灵丹立即变现">💰 售丹</button>
       <button class="btn btn-purple" onclick="openWheelModal()">🎡 天机盘</button>
+      <button class="btn btn-gold" onclick="openAlchemyModal()" title="节奏控火微操炼丹小游戏！亲手掌握八卦真火，炼出极品破境金丹、圣丹甚至仙品法宝！">🔥 丹道炉</button>
+      <button class="btn btn-jade" onclick="openChessModal()" title="3×3 修仙自走棋演武场！亲派本宗弟子排兵布阵凑五行羁绊，观战蓄怒放大招冲仙盟天梯！">♟️ 演武棋</button>
       <button class="btn btn-gold" id="btn-tower-entry" onclick="openTowerModal()" title="杀戮尖塔式三幕30层肉鸽爬塔！构筑流派卡组赢取永久宗门印记、仙品法宝与绝学！">🗼 通天塔 <span class="badge mono" id="ui-tower-badge" style="display:none;background:#7c4dff">进行中</span></button>
       <button class="btn btn-crimson" onclick="openBountyModal()">⚔️ 手操闯秘境</button>
       <button class="btn" id="btn-sound" onclick="toggleSound()" title="开关音效">🔊</button>
@@ -1399,6 +1445,28 @@
         <button class="modal-x" onclick="closeModal('equip-modal')">×</button>
       </div>
       <div class="modal-bd" id="eq-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 丹道控火炉小游戏弹窗（八卦真火节奏QTE炼丹！） -->
+  <div class="modal-bg" id="alchemy-modal" onclick="if(event.target===this) closeAlchemyModal()">
+    <div class="modal" style="max-width:520px;border-color:#d49c3d;">
+      <div class="modal-hd" style="background:linear-gradient(90deg,#381d14,#22141a);">
+        <h3>🔥 太虚丹道炉（八卦真火微操炼丹小游戏）</h3>
+        <button class="modal-x" onclick="closeAlchemyModal()">×</button>
+      </div>
+      <div class="modal-bd" id="alchemy-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 仙盟演武自走棋弹窗（3×3排兵布阵 + 羁绊 + 实时团战放绝技！） -->
+  <div class="modal-bg" id="chess-modal" onclick="if(event.target===this) closeChessModal()">
+    <div class="modal" style="max-width:680px;border-color:#5cc8ff;">
+      <div class="modal-hd" style="background:linear-gradient(90deg,#15283d,#1e1836);">
+        <h3 id="chess-modal-title">♟️ 仙盟演武场（3×3 修仙自走棋 · 排兵布阵 + 实时羁绊团战）</h3>
+        <button class="modal-x" onclick="closeChessModal()">×</button>
+      </div>
+      <div class="modal-bd" id="chess-modal-body"></div>
     </div>
   </div>
 
@@ -2432,6 +2500,9 @@
         nextBossCd: 600, // 部落冲突式 10 分钟新手护山结界，配合 20 分钟/年稳健发育节奏！
         pendingRival: null,
         tideUntil: 0,
+        arenaTier: 0,
+        alchemyPowerBonus: 0,
+        alchemyCount: 0,
         dayTime: 0.2,
         soundOn: true,
         lastTickAt: Date.now()
@@ -2512,6 +2583,9 @@
             if (!isFinite(p.contrib) || p.contrib < 0) p.contrib = 0;
             if (!isFinite(p.rep) || p.rep < 0) p.rep = 0;
             p.activeMap = Math.max(0, Math.min(2, p.activeMap || 0));
+            p.arenaTier = p.arenaTier || 0;
+            p.alchemyPowerBonus = p.alchemyPowerBonus || 0;
+            p.alchemyCount = p.alchemyCount || 0;
             return p;
           }
         }
@@ -2750,7 +2824,7 @@
       }
       const manLvSum = Object.values(state.manuals || {}).reduce((s, v) => s + v, 0);
       const comboCnt = Object.keys(state.unlockedCombos || {}).length;
-      const palaceAura = 1 + countAllBuilding('immortal_hall') * 0.06 + countAllBuilding('hongmeng_palace') * 0.12;
+      const palaceAura = 1 + countAllBuilding('immortal_hall') * 0.06 + countAllBuilding('hongmeng_palace') * 0.12 + (state.arenaTier || 0) * 0.05 + (state.alchemyPowerBonus || 0);
       const baseSum = discBasePow + artPow + defensePow;
       const manualComboPow = Math.floor(baseSum * (manLvSum * 0.04 + comboCnt * 0.06) + baseSum * (palaceAura - 1));
       const towerSealPow = Math.floor((baseSum + manualComboPow) * (getTowerSeal().dgPow * 0.6));
@@ -6871,8 +6945,42 @@
     function renderCanvas() {
       const w = canvas.clientWidth, h = canvas.clientHeight;
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = state.activeMap === 0 ? '#18241c' : (state.activeMap === 1 ? '#18131a' : '#0d1120');
+
+      // 0) 精装三洞天仙境背景（云雾仙峰 / 悬镜丹霞 / 星渊星河！）
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+      if (state.activeMap === 0) {
+        bgGrad.addColorStop(0, '#10211c'); bgGrad.addColorStop(0.55, '#193026'); bgGrad.addColorStop(1, '#0e1914');
+      } else if (state.activeMap === 1) {
+        bgGrad.addColorStop(0, '#1e1120'); bgGrad.addColorStop(0.55, '#2b1929'); bgGrad.addColorStop(1, '#120b14');
+      } else {
+        bgGrad.addColorStop(0, '#090d1f'); bgGrad.addColorStop(0.55, '#131938'); bgGrad.addColorStop(1, '#070a17');
+      }
+      ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, w, h);
+
+      // 背景漂浮仙云 / 星辰光点 / 远峰剪影
+      if (state.activeMap === 2) {
+        for (let i = 0; i < 42; i++) {
+          const sx = (i * 173 + 29) % w, sy = (i * 97 + 19) % h;
+          const tw = 0.25 + 0.65 * Math.abs(Math.sin(animTick * 1.6 + i));
+          ctx.fillStyle = i % 3 === 0 ? `rgba(183,139,250,${tw})` : `rgba(140,220,255,${tw})`;
+          ctx.fillRect(sx, sy, i % 5 === 0 ? 3 : 2, i % 5 === 0 ? 3 : 2);
+        }
+      } else {
+        // 远景水墨仙峰与悠闲浮云
+        ctx.fillStyle = state.activeMap === 0 ? 'rgba(18, 46, 36, 0.55)' : 'rgba(54, 24, 42, 0.52)';
+        for (let i = 0; i < 6; i++) {
+          const mx = i * (w / 4.5) - 40;
+          ctx.beginPath(); ctx.moveTo(mx, h); ctx.lineTo(mx + 140, h * 0.42 + (i % 3) * 35); ctx.lineTo(mx + 290, h); ctx.fill();
+        }
+        ctx.fillStyle = state.activeMap === 0 ? 'rgba(200, 245, 225, 0.06)' : 'rgba(255, 200, 140, 0.06)';
+        for (let i = 0; i < 5; i++) {
+          const cx = ((animTick * (6 + i * 2) + i * 210) % (w + 180)) - 90;
+          const cy = 65 + i * 95;
+          ctx.fillRect(cx, cy, 110 + (i % 3) * 35, 16);
+          ctx.fillRect(cx + 18, cy - 8, 70, 10);
+        }
+      }
 
       const tiles = getCurTiles();
       const b = getVisibleBounds(tiles);
@@ -6888,6 +6996,22 @@
 
       const landCost = getLandCost();
 
+      // 0.5) 浮空仙岛立体石崖底边（让已辟灵地像一座悬浮仙山！）
+      for (let r = b.minR; r <= b.maxR; r++) {
+        for (let c = b.minC; c <= b.maxC; c++) {
+          const t = tiles[r * GRID + c];
+          if (!t.unlocked) continue;
+          const below = r + 1 < GRID ? tiles[(r + 1) * GRID + c] : null;
+          if (!below || !below.unlocked) {
+            const sx = ox + (c - b.minC) * cell, sy = oy + (r - b.minR) * cell;
+            ctx.fillStyle = state.activeMap === 0 ? '#2b4031' : (state.activeMap === 1 ? '#3b242e' : '#1b2247');
+            ctx.fillRect(sx, sy + cell, cell, 8);
+            ctx.fillStyle = state.activeMap === 0 ? '#1c2b21' : (state.activeMap === 1 ? '#24141d' : '#10142e');
+            ctx.fillRect(sx + 2, sy + cell + 8, cell - 4, 5);
+          }
+        }
+      }
+
       // 1) 绘制网格与建筑
       for (let r = b.minR; r <= b.maxR; r++) {
         for (let c = b.minC; c <= b.maxC; c++) {
@@ -6898,7 +7022,7 @@
 
           if (!t.unlocked) {
             const buy = isBuyable(tiles, t);
-            ctx.fillStyle = buy ? 'rgba(62, 52, 42, 0.72)' : 'rgba(20, 22, 24, 0.78)';
+            ctx.fillStyle = buy ? 'rgba(62, 52, 42, 0.72)' : 'rgba(16, 18, 22, 0.58)';
             ctx.fillRect(sx + 1, sy + 1, cell - 2, cell - 2);
             if (buy) {
               ctx.strokeStyle = mouseGrid.x === c && mouseGrid.y === r ? '#ffe07d' : '#c79238';
@@ -6911,14 +7035,17 @@
               ctx.fillText('🔓' + fmt(landCost), sx + cell / 2, sy + cell / 2 + 4);
             } else {
               const drift = Math.sin(animTick * 1.4 + r + c) * 3;
-              ctx.fillStyle = 'rgba(130, 85, 95, 0.16)';
+              ctx.fillStyle = 'rgba(150, 110, 125, 0.14)';
               ctx.fillRect(sx + 6 + drift, sy + cell * 0.38, cell - 14, 8);
             }
             continue;
           }
 
           ctx.drawImage(SPRITES[`ground${state.activeMap}_${t.variant}`], sx, sy, cell, cell);
-          if (t.vein) { ctx.strokeStyle = 'rgba(92,200,255,0.7)'; ctx.lineWidth = 2; ctx.strokeRect(sx + 2, sy + 2, cell - 4, cell - 4); }
+          if (t.vein) {
+            const vAlpha = 0.45 + 0.35 * Math.sin(animTick * 4 + idx);
+            ctx.strokeStyle = `rgba(92,200,255,${vAlpha})`; ctx.lineWidth = 2; ctx.strokeRect(sx + 2, sy + 2, cell - 4, cell - 4);
+          }
 
           // 拖拽目标高亮（绿色=空地移动，紫色=直接合成，蓝色=交换！）
           if (dragState.active && dragState.moved && mouseGrid.x === c && mouseGrid.y === r && idx !== dragState.srcIdx) {
@@ -6940,10 +7067,17 @@
             const spr = SPRITES[t.buildingId];
             const bob = t.prog >= 1 ? Math.sin(animTick * 6 + idx) * 2 : 0;
             if (spr) ctx.drawImage(spr, sx + 2, sy + 2 + bob, cell - 4, cell - 4);
-            if (t.star >= 4) { ctx.strokeStyle = t.star === 5 ? '#ffe066' : '#b78bfa'; ctx.lineWidth = 2; ctx.strokeRect(sx + 2, sy + 2, cell - 4, cell - 4); }
+            if (t.star >= 4) {
+              ctx.strokeStyle = t.star === 5 ? '#ffe066' : '#b78bfa'; ctx.lineWidth = 2; ctx.strokeRect(sx + 2, sy + 2, cell - 4, cell - 4);
+              if (t.star === 5) {
+                const spX = sx + 8 + ((animTick * 24 + idx * 17) % (cell - 16));
+                const spY = sy + 10 + Math.sin(animTick * 5 + idx) * 6;
+                ctx.fillStyle = '#fff5b8'; ctx.fillRect(spX, spY, 3, 3);
+              }
+            }
             if (selectedTile === idx && !isDraggedSrc) { ctx.strokeStyle = '#5cc8ff'; ctx.lineWidth = 2.5; ctx.strokeRect(sx + 1, sy + 1, cell - 2, cell - 2); }
 
-            ctx.fillStyle = 'rgba(15,18,18,0.75)';
+            ctx.fillStyle = 'rgba(15,18,18,0.78)';
             ctx.fillRect(sx + 3, sy + 3, Math.min(cell - 6, 8 + t.star * 7), 11);
             ctx.fillStyle = '#f4b942'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'left';
             ctx.fillText('★'.repeat(t.star), sx + 5, sy + 12);
@@ -6971,6 +7105,24 @@
           }
         }
       }
+
+      // 1.5) 仙阵光环灵脉连线（直观展示灵泉/藏经阁/悬镜阵眼/太虚星阵的相邻加持！）
+      ctx.save();
+      ctx.lineWidth = 1.6;
+      const leyAlpha = 0.22 + 0.14 * Math.sin(animTick * 3.5);
+      for (const t of tiles) {
+        if (!t.buildingId) continue;
+        const def = getDef(t.buildingId);
+        if (!def || (!def.auraCross && !def.auraAll)) continue;
+        const x1 = ox + (t.c - b.minC + 0.5) * cell, y1 = oy + (t.r - b.minR + 0.5) * cell;
+        ctx.strokeStyle = def.auraAll ? `rgba(244,185,66,${leyAlpha})` : `rgba(92,200,255,${leyAlpha})`;
+        for (const n of getNeighbors(tiles, t.r, t.c, !!def.auraAll)) {
+          if (!n.buildingId) continue;
+          const x2 = ox + (n.c - b.minC + 0.5) * cell, y2 = oy + (n.r - b.minR + 0.5) * cell;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        }
+      }
+      ctx.restore();
 
       // 2) Boss 暗红震荡波
       for (const sw of shockwaves) {
@@ -7002,6 +7154,19 @@
         const dx = ox + (d.x - b.minC) * cell, dy = oy + (d.y - b.minR) * cell;
         const sz = Math.max(22, Math.floor(cell * 0.48));
         if (d.realm >= 2) { ctx.fillStyle = '#5cc8ff'; ctx.fillRect(dx - sz * 0.45, dy + sz * 0.35, sz * 0.9, 3); }
+        // 高阶境界专属仙气光环（金丹金圈 / 化神双灵珠 / 炼虚~真仙七彩仙轮！）
+        if (d.realm >= 3) {
+          ctx.strokeStyle = d.realm >= 6 ? 'rgba(255,224,102,0.75)' : 'rgba(244,185,66,0.45)';
+          ctx.lineWidth = d.realm >= 6 ? 2 : 1.2;
+          ctx.beginPath(); ctx.arc(dx, dy, sz * 0.56, 0, Math.PI * 2); ctx.stroke();
+          if (d.realm >= 5) {
+            const ang = animTick * 3.5 + d.x;
+            ctx.fillStyle = d.realm >= 8 ? '#ff6b9d' : '#5cc8ff';
+            ctx.beginPath(); ctx.arc(dx + Math.cos(ang) * sz * 0.62, dy + Math.sin(ang) * sz * 0.42, 3, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffe066';
+            ctx.beginPath(); ctx.arc(dx - Math.cos(ang) * sz * 0.62, dy - Math.sin(ang) * sz * 0.42, 3, 0, Math.PI * 2); ctx.fill();
+          }
+        }
         ctx.drawImage(SPRITES[`disc_${d.robe}_${frame}`], dx - sz / 2, dy - sz / 2, sz, sz);
         // 妖王攻城或受伤时在弟子头顶绘制实时血条（归零即永久陨落！）
         const dMaxHp = getDiscipleMaxHp(d);
@@ -8595,9 +8760,653 @@
       saveState();
     }
 
-    // 按 ESC 快捷键开关游戏主菜单（非秘境战斗时）
+    /* =====================================================================
+       12. 复合玩法 A：🔥 太虚丹道炉（八卦真火节奏控火微操炼丹小游戏！）
+       ===================================================================== */
+    const ALCH_RECIPES = [
+      { id: 'pill_batch', name: '⚗️ 聚元回春丹炉', herb: 15, essMult: 0, pillCost: 0, desc: '消耗 15🌿灵草 → 控火炼出 6~22 枚宗门灵丹（极品出丹暴击 ×3.5！）' },
+      { id: 'realm_pill', name: '⚡ 九转破境金丹', herb: 40, essMult: 10, pillCost: 0, desc: '消耗 40🌿灵草+少量灵髓 → 为首位未满境界主力弟子灌注 22%~48% 巨额修为！' },
+      { id: 'body_pill', name: '🛡️ 淬体玄罡圣丹', herb: 65, essMult: 22, pillCost: 0, desc: '消耗 65🌿灵草 → 永久提升全宗 +2% 战力光环（最高+40%）并赠秘境丹符！' },
+      { id: 'saint_pill', name: '👑 鸿蒙造化天丹', herb: 110, essMult: 45, pillCost: 8, desc: '消耗 110🌿+8⚗️ → 以丹炼器！保底玄品，大圆满高概率直出地/仙品法宝或绝学！' }
+    ];
+    let alchState = null;
+    let alchRafId = 0;
+
+    function openAlchemyModal() {
+      alchState = { phase: 'select', recipeId: 'pill_batch', round: 0, score: 0, logs: [], angle: 0, speed: 2.3, targetStart: 0, targetArc: 0.9, lastAt: 0, resultHtml: '' };
+      document.getElementById('alchemy-modal').classList.add('open');
+      renderAlchemyModal();
+    }
+
+    function closeAlchemyModal() {
+      if (alchRafId) { cancelAnimationFrame(alchRafId); alchRafId = 0; }
+      alchState = null;
+      closeModal('alchemy-modal');
+    }
+
+    function getAlchEssCost(rec) {
+      return rec.essMult > 0 ? Math.max(200, Math.floor(getTotalRate() * rec.essMult)) : 0;
+    }
+
+    function startAlchemyMiniGame(recipeId) {
+      const rec = ALCH_RECIPES.find(x => x.id === recipeId);
+      if (!rec) return;
+      const essCost = getAlchEssCost(rec);
+      if (state.herb < rec.herb || state.essence < essCost || state.pill < rec.pillCost) {
+        showToast(`灵材不足！需 🌿${rec.herb}${essCost ? ' + 💎' + fmt(essCost) : ''}${rec.pillCost ? ' + ⚗️' + rec.pillCost : ''}！`);
+        return;
+      }
+      state.herb -= rec.herb;
+      state.essence -= essCost;
+      state.pill -= rec.pillCost;
+      // 丹痴弟子与丹炉数量扩大八卦真火金色甜区（联动主宗门基建！）
+      const alchDiscs = state.disciples.filter(d => d.trait === 'alchemist').length;
+      const furnBonus = Math.min(0.45, (countAllBuilding('furnace') + countAllBuilding('elixir_lab')) * 0.06 + alchDiscs * 0.14);
+      alchState = {
+        phase: 'playing',
+        recipeId,
+        round: 1,
+        score: 0,
+        logs: [],
+        angle: 0,
+        speed: 2.2,
+        targetStart: 0.6 + Math.random() * 3.8,
+        targetArc: 0.78 + furnBonus,
+        lastAt: performance.now(),
+        resultHtml: ''
+      };
+      sfxBossHorn();
+      renderAlchemyModal();
+      saveState(); updateHUD();
+      if (alchRafId) cancelAnimationFrame(alchRafId);
+      alchRafId = requestAnimationFrame(alchemyLoop);
+    }
+
+    function alchemyLoop(now) {
+      if (!alchState || alchState.phase !== 'playing') { alchRafId = 0; return; }
+      const dt = Math.min(0.05, Math.max(0, (now - alchState.lastAt) / 1000));
+      alchState.lastAt = now;
+      alchState.angle = (alchState.angle + alchState.speed * dt) % (Math.PI * 2);
+      drawAlchemyCanvas();
+      alchRafId = requestAnimationFrame(alchemyLoop);
+    }
+
+    function drawAlchemyCanvas() {
+      const cv = document.getElementById('alch-canvas');
+      if (!cv || !alchState) return;
+      const c = cv.getContext('2d');
+      const w = cv.width, h = cv.height, cx = w / 2, cy = h / 2;
+      c.clearRect(0, 0, w, h);
+
+      // 外圈八卦炉底纹
+      const bg = c.createRadialGradient(cx, cy, 18, cx, cy, 118);
+      bg.addColorStop(0, '#4f1d16'); bg.addColorStop(0.65, '#221016'); bg.addColorStop(1, '#0e080d');
+      c.fillStyle = bg; c.fillRect(0, 0, w, h);
+
+      // 环形轨道
+      c.strokeStyle = '#3d2a33'; c.lineWidth = 18;
+      c.beginPath(); c.arc(cx, cy, 86, 0, Math.PI * 2); c.stroke();
+
+      // 绿色良品区（甜区外扩）
+      const pad = 0.28;
+      c.strokeStyle = 'rgba(61,213,152,0.55)'; c.lineWidth = 18;
+      c.beginPath(); c.arc(cx, cy, 86, alchState.targetStart - pad, alchState.targetStart + alchState.targetArc + pad); c.stroke();
+
+      // 金色大圆满甜区
+      c.strokeStyle = '#ffe066'; c.lineWidth = 18;
+      c.beginPath(); c.arc(cx, cy, 86, alchState.targetStart, alchState.targetStart + alchState.targetArc); c.stroke();
+
+      // 中央炼丹青铜鼎 + 跳动真火
+      const fH = 14 + Math.sin(performance.now() * 0.015) * 5;
+      c.fillStyle = '#ff5c33'; c.beginPath(); c.arc(cx, cy + 28, fH, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#ffe066'; c.beginPath(); c.arc(cx, cy + 26, fH * 0.55, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#735834'; c.beginPath(); c.arc(cx, cy + 4, 30, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#f4b942'; c.lineWidth = 3; c.stroke();
+      c.fillStyle = '#ffe58f'; c.font = 'bold 14px sans-serif'; c.textAlign = 'center';
+      c.fillText(`第 ${alchState.round}/3 轮`, cx, cy + 2);
+      c.fillStyle = '#3dd598'; c.font = 'bold 11px monospace';
+      c.fillText(`丹韵 ${alchState.score}分`, cx, cy + 18);
+
+      // 旋转真火指针
+      const px = cx + Math.cos(alchState.angle) * 86, py = cy + Math.sin(alchState.angle) * 86;
+      c.strokeStyle = '#fff5c4'; c.lineWidth = 4;
+      c.beginPath(); c.moveTo(cx + Math.cos(alchState.angle) * 42, cy + Math.sin(alchState.angle) * 42); c.lineTo(px, py); c.stroke();
+      c.fillStyle = '#ff4d4d'; c.beginPath(); c.arc(px, py, 9, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(px, py, 4, 0, Math.PI * 2); c.fill();
+    }
+
+    function hitAlchemyFire() {
+      if (!alchState || alchState.phase !== 'playing') return;
+      const a = alchState.angle, s = alchState.targetStart, e = s + alchState.targetArc;
+      const normDiff = (x, lo, hi) => {
+        for (let k = -1; k <= 1; k++) {
+          const v = x + k * Math.PI * 2;
+          if (v >= lo && v <= hi) return true;
+        }
+        return false;
+      };
+      if (normDiff(a, s, e)) {
+        alchState.score += 35;
+        alchState.logs.push(`第${alchState.round}轮：✨ 丹纹天成！(+35)`);
+        sfxMerge();
+      } else if (normDiff(a, s - 0.30, e + 0.30)) {
+        alchState.score += 20;
+        alchState.logs.push(`第${alchState.round}轮：🔥 火候精妙 (+20)`);
+        sfxCoin(true);
+      } else {
+        alchState.score += 6;
+        alchState.logs.push(`第${alchState.round}轮：💨 火候偏急 (+6)`);
+        beep(180, 0.12, 'sawtooth', 0.06);
+      }
+
+      if (alchState.round >= 3) {
+        finishAlchemyMiniGame();
+      } else {
+        alchState.round++;
+        alchState.speed += 0.95;
+        alchState.targetStart = Math.random() * Math.PI * 2;
+        alchState.targetArc = Math.max(0.45, alchState.targetArc * 0.84);
+        renderAlchemyModal();
+      }
+    }
+
+    function finishAlchemyMiniGame() {
+      if (alchRafId) { cancelAnimationFrame(alchRafId); alchRafId = 0; }
+      const sc = alchState.score;
+      const rec = ALCH_RECIPES.find(x => x.id === alchState.recipeId);
+      let grade = '凡品成丹', mult = 1.0, col = '#a8b5a2';
+      if (sc >= 100) { grade = '👑 九转仙品丹纹！'; mult = 3.2; col = '#ffe066'; }
+      else if (sc >= 75) { grade = '🟣 极品玄纹丹！'; mult = 2.2; col = '#c084fc'; }
+      else if (sc >= 45) { grade = '🟢 上品灵丹'; mult = 1.5; col = '#3dd598'; }
+
+      state.alchemyCount = (state.alchemyCount || 0) + 1;
+      let rewLines = [];
+      if (rec.id === 'pill_batch') {
+        const gain = Math.floor(7 * mult);
+        addRes(0, 0, gain, 1.35);
+        rewLines.push(`⚗️ 炼成宗门灵丹 <b>+${gain} 枚</b>！`);
+      } else if (rec.id === 'realm_pill') {
+        const cand = state.disciples.find(d => d.realm < REALMS.length - 1);
+        const pct = Math.min(0.55, 0.18 * mult);
+        if (cand) {
+          const g = Math.max(60, Math.floor(REALMS[cand.realm].exp * pct));
+          cand.exp = Math.min(REALMS[cand.realm].exp, cand.exp + g);
+          rewLines.push(`⚡ 主力弟子【${cand.name}】吞服金丹，修为暴涨 <b>+${fmt(g)}</b>！`);
+        }
+        const extraP = Math.floor(4 * mult);
+        addRes(0, 0, extraP, 1.35);
+        rewLines.push(`⚗️ 副产灵丹 <b>+${extraP}</b>`);
+      } else if (rec.id === 'body_pill') {
+        const addB = +(0.01 * mult).toFixed(3);
+        const before = state.alchemyPowerBonus || 0;
+        state.alchemyPowerBonus = Math.min(0.40, +(before + addB).toFixed(3));
+        state.bag.hpPot += Math.ceil(mult);
+        state.bag.shieldTalisman += sc >= 75 ? 1 : 0;
+        rewLines.push(`🛡️ 全宗永久淬体战力光环 <b>+${Math.round((state.alchemyPowerBonus - before) * 100)}%</b>（累计 +${Math.round(state.alchemyPowerBonus * 100)}%/40%）`);
+        rewLines.push(`🎒 获秘境回血丹 ×${Math.ceil(mult)}${sc >= 75 ? ' + 金刚护盾符 ×1' : ''}`);
+      } else {
+        const minRar = sc >= 100 ? 4 : (sc >= 75 ? 3 : 2);
+        const art = generateArtifact(minRar, null, null, sc >= 100);
+        state.artifacts.unshift(art);
+        rewLines.push(`👑 以丹成宝：获得 <span class="${RARITIES[art.rarity].cls}">[${RARITIES[art.rarity].name}] ${art.emoji}${art.name}</span>！`);
+        if (sc >= 100) {
+          const mn = rollSecretManual(Math.max(2, state.maxFloor || 1), 1);
+          state.manuals[mn.id] = (state.manuals[mn.id] || 0) + 1;
+          rewLines.push(`📖 丹霞现世：额外悟得绝学 <span class="${mn.cls}">《${mn.name}》</span>！`);
+        }
+      }
+      if (sc >= 100) { state.tickets += 1; state.rep += 15; rewLines.push('🎟️ 仙丹异象赠天机令 ×1 · ⭐声望 +15！'); }
+
+      alchState.phase = 'result';
+      alchState.resultHtml = `
+        <div class="card" style="width:100%;text-align:center;border-color:${col};background:rgba(244,185,66,0.10);">
+          <div style="font-size:20px;font-weight:900;color:${col};">${grade}</div>
+          <div style="font-size:12px;color:var(--text-sub);margin:4px 0;">三轮控火总分：<b>${sc}/105</b>（收益倍率 ×${mult}）</div>
+          <div style="font-size:12.5px;line-height:1.75;margin-top:6px;">${rewLines.join('<br>')}</div>
+        </div>
+        <button class="btn btn-gold" style="width:100%;justify-content:center;padding:10px;font-size:13px;" onclick="openAlchemyModal()">🔥 继续开炉炼丹</button>`;
+      sfxMerge();
+      renderAlchemyModal();
+      updateHUD(); renderSide(true); saveState();
+    }
+
+    function renderAlchemyModal() {
+      const box = document.getElementById('alchemy-modal-body');
+      if (!box || !alchState) return;
+      if (alchState.phase === 'select') {
+        const alchDiscs = state.disciples.filter(d => d.trait === 'alchemist').length;
+        box.innerHTML = `
+          <div class="card" style="background:rgba(244,185,66,0.10);border-color:#c79238;font-size:11.5px;line-height:1.6;">
+            🔥 <b>控火炼丹小游戏</b>：选好丹方后，在 3 轮旋转的八卦真火盘中抓准<b>金色丹成甜区</b>按下控火！<br>
+            💡 宗门联动：当前拥有 <b>${alchDiscs} 名【丹痴】弟子</b> + <b>${countAllBuilding('furnace') + countAllBuilding('elixir_lab')} 座丹炉</b>（自动拓宽金色甜区！）｜ 现有 🌿<b>${fmt(state.herb)}</b> · ⚗️<b>${fmt(state.pill)}</b>
+          </div>` + ALCH_RECIPES.map(rec => {
+            const essC = getAlchEssCost(rec);
+            const ok = state.herb >= rec.herb && state.essence >= essC && state.pill >= rec.pillCost;
+            return `<div class="card">
+              <div class="card-top">
+                <div class="card-name">${rec.name}</div>
+                <button class="btn ${ok ? 'btn-gold' : ''}" style="padding:5px 10px;font-size:11.5px;" ${ok ? '' : 'disabled'} onclick="startAlchemyMiniGame('${rec.id}')">🔥 开炉 (${rec.herb}草${essC ? '+' + fmt(essC) : ''}${rec.pillCost ? '+' + rec.pillCost + '丹' : ''})</button>
+              </div>
+              <div class="card-desc">${rec.desc}</div>
+            </div>`;
+          }).join('');
+      } else if (alchState.phase === 'playing') {
+        box.innerHTML = `
+          <div class="alch-wrap">
+            <div class="alch-canvas-box"><canvas id="alch-canvas" width="240" height="240"></canvas></div>
+            <button class="btn btn-crimson" style="width:100%;justify-content:center;padding:12px;font-size:15px;" onclick="hitAlchemyFire()">🔥 控火镇丹！（也可按 空格键）</button>
+            <div class="card" style="width:100%;font-size:11.5px;min-height:46px;line-height:1.6;">
+              ${alchState.logs.length ? alchState.logs.join('<br>') : '👀 盯紧旋转的红火指针，进入金色甜区立刻点击「控火镇丹」！'}
+            </div>
+          </div>`;
+        drawAlchemyCanvas();
+      } else {
+        box.innerHTML = `<div class="alch-wrap">${alchState.resultHtml}</div>`;
+      }
+    }
+
+    /* =====================================================================
+       13. 复合玩法 B：♟️ 仙盟演武场（3×3 修仙自走棋 · 排兵布阵 + 羁绊 + 实时蓄怒放大招！）
+       ===================================================================== */
+    const ARENA_TIERS = [
+      { tier: 0, name: '青铜外门', opp: '黑风散修团', powMult: 0.72, rewContrib: 35, rewRep: 20, essSec: 20, artRar: 2 },
+      { tier: 1, name: '白银名门', opp: '赤焰剑盟', powMult: 0.92, rewContrib: 65, rewRep: 35, essSec: 32, artRar: 2 },
+      { tier: 2, name: '黄金大宗', opp: '幽冥鬼宗精锐', powMult: 1.12, rewContrib: 110, rewRep: 55, essSec: 45, artRar: 3 },
+      { tier: 3, name: '紫霄圣地', opp: '太清紫霄天骄队', powMult: 1.35, rewContrib: 180, rewRep: 85, essSec: 60, artRar: 4 },
+      { tier: 4, name: '鸿蒙道统', opp: '九霄古圣卫队', powMult: 1.65, rewContrib: 290, rewRep: 130, essSec: 78, artRar: 4 },
+      { tier: 5, name: '👑 仙盟霸主', opp: '太虚仙庭守护神将', powMult: 2.00, rewContrib: 450, rewRep: 200, essSec: 95, artRar: 5 }
+    ];
+    let chessBoard = Array(9).fill(null); // 0..2 前排, 3..5 中排, 6..8 后排（存 disciple.id）
+    let chessPickDiscId = null;
+    let chessMatch = null;
+    let chessRafId = 0;
+
+    function openChessModal() {
+      // 清理已陨落弟子
+      const validIds = new Set(state.disciples.map(d => d.id));
+      chessBoard = chessBoard.map(id => (id && validIds.has(id) ? id : null));
+      if (!chessBoard.some(Boolean)) autoFillChessBoard(false);
+      chessMatch = null;
+      document.getElementById('chess-modal').classList.add('open');
+      renderChessModal();
+    }
+
+    function closeChessModal() {
+      if (chessRafId) { cancelAnimationFrame(chessRafId); chessRafId = 0; }
+      chessMatch = null;
+      closeModal('chess-modal');
+    }
+
+    function autoFillChessBoard(reRender = true) {
+      chessBoard = Array(9).fill(null);
+      const sorted = [...state.disciples].sort((a, b) => getDiscipleStats(b).pow - getDiscipleStats(a).pow).slice(0, 5);
+      // 坦克/高防放前排(0,1,2)，主力输出放后排(6,7,8)与中排(4)
+      const slots = [1, 7, 6, 4, 8];
+      sorted.forEach((d, i) => { chessBoard[slots[i]] = d.id; });
+      if (reRender) renderChessModal();
+    }
+
+    function clickChessCell(cellIdx) {
+      if (chessMatch) return;
+      if (chessPickDiscId) {
+        // 先从原位置移除该弟子
+        chessBoard = chessBoard.map(id => (id === chessPickDiscId ? null : id));
+        const curCnt = chessBoard.filter(Boolean).length;
+        if (!chessBoard[cellIdx] && curCnt >= 5) {
+          showToast('演武阵最多上阵 5 名弟子！请先点已上阵格子卸下。');
+          return;
+        }
+        chessBoard[cellIdx] = chessPickDiscId;
+        chessPickDiscId = null;
+        sfxCoin(false);
+      } else if (chessBoard[cellIdx]) {
+        chessBoard[cellIdx] = null;
+        beep(360, 0.05, 'triangle', 0.05);
+      }
+      renderChessModal();
+    }
+
+    function computeChessSynergies() {
+      const units = chessBoard.filter(Boolean).map(id => state.disciples.find(d => d.id === id)).filter(Boolean);
+      const elems = units.map(d => d.elem);
+      const uniqElems = new Set(elems).size;
+      const elemFreq = {};
+      elems.forEach(e => { elemFreq[e] = (elemFreq[e] || 0) + 1; });
+      const maxSameElem = Math.max(0, ...Object.values(elemFreq));
+      const highWp = units.filter(d => { const w = getArtById(d.weaponId); return w && w.rarity >= 2; }).length;
+      const avgRealm = units.length ? units.reduce((s, d) => s + d.realm, 0) / units.length : 0;
+
+      return {
+        units,
+        wuxing: uniqElems >= 3,         // 五行相生：全队攻+25% 血+25%
+        sameElem: maxSameElem >= 2,     // 同源剑鸣：暴击+25%
+        arsenal: highWp >= 3,           // 名器天团：开局护盾+30%血
+        prodigy: units.length > 0 && avgRealm >= 3 // 天骄云集(均境>=金丹)：回怒速度+50%
+      };
+    }
+
+    function startChessBattle() {
+      const syn = computeChessSynergies();
+      if (syn.units.length === 0) { showToast('请至少布置 1 名弟子上阵演武！'); return; }
+      const tierInfo = ARENA_TIERS[Math.min(ARENA_TIERS.length - 1, state.arenaTier || 0)];
+
+      // 构建我方棋子（坐标映射到 560x280 演武台左半场）
+      const allies = [];
+      chessBoard.forEach((did, idx) => {
+        if (!did) return;
+        const d = state.disciples.find(x => x.id === did);
+        if (!d) return;
+        const ds = getDiscipleStats(d);
+        const row = Math.floor(idx / 3); // 0=前排(靠右), 1=中排, 2=后排(靠左)
+        const col = idx % 3;
+        const x = row === 0 ? 205 : (row === 1 ? 135 : 68);
+        const y = 66 + col * 74;
+        const hpM = (syn.wuxing ? 1.25 : 1) * (row === 0 ? 1.35 : (row === 1 ? 1.15 : 1.0));
+        const atkM = (syn.wuxing ? 1.25 : 1) * (row === 2 ? 1.30 : (row === 1 ? 1.15 : 1.0));
+        const maxHp = Math.floor(ds.hp * 2.4 * hpM);
+        allies.push({
+          side: 'ally', name: d.name, robe: d.robe, row,
+          x, y, hp: maxHp, maxHp, shield: syn.arsenal ? Math.floor(maxHp * 0.30) : 0,
+          atk: Math.max(15, Math.floor(ds.atk * atkM)),
+          crit: Math.min(0.90, ds.crit + (syn.sameElem ? 0.25 : 0) + (row === 2 ? 0.20 : 0)),
+          mana: 20, maxMana: 100, manaMult: syn.prodigy ? 1.5 : 1.0,
+          range: row === 0 ? 48 : 185, cd: 0.4 + Math.random() * 0.4,
+          col: ds.projCol || '#5cc8ff', hitFlash: 0
+        });
+      });
+
+      // 构建敌方棋子（右半场，按我方总实力 + 段位系数生成平衡强敌！）
+      const avgAllyAtk = allies.reduce((s, u) => s + u.atk, 0) / allies.length;
+      const avgAllyHp = allies.reduce((s, u) => s + u.maxHp, 0) / allies.length;
+      const eCnt = Math.min(5, Math.max(2, allies.length));
+      const eArchs = ['shielder', 'grunt', 'archer', 'mage', 'bomber'];
+      const enemies = [];
+      for (let i = 0; i < eCnt; i++) {
+        const isFront = i < 2;
+        const maxHp = Math.floor(avgAllyHp * tierInfo.powMult * (isFront ? 1.18 : 0.88));
+        enemies.push({
+          side: 'enemy', name: `${tierInfo.opp.slice(0, 2)}${isFront ? '卫' : '修'}`, arch: eArchs[i % eArchs.length],
+          x: isFront ? 355 : (i < 4 ? 430 : 495), y: 66 + (i % 3) * 74,
+          hp: maxHp, maxHp, shield: 0,
+          atk: Math.max(12, Math.floor(avgAllyAtk * tierInfo.powMult * (isFront ? 0.85 : 1.08))),
+          crit: 0.14, mana: 10, maxMana: 100, manaMult: 1.0,
+          range: isFront ? 50 : 185, cd: 0.5 + Math.random() * 0.5,
+          col: '#ff5c5c', hitFlash: 0
+        });
+      }
+
+      chessMatch = {
+        tierInfo, allies, enemies,
+        bullets: [], floats: [], elapsed: 0, ancestorUsed: false,
+        ended: false, victory: false, lastAt: performance.now(), resultHtml: ''
+      };
+      sfxBossHorn();
+      renderChessModal();
+      if (chessRafId) cancelAnimationFrame(chessRafId);
+      chessRafId = requestAnimationFrame(chessBattleLoop);
+    }
+
+    function triggerAncestorCommand(kind) {
+      if (!chessMatch || chessMatch.ended || chessMatch.ancestorUsed) return;
+      chessMatch.ancestorUsed = true;
+      sfxThunder();
+      if (kind === 'thunder') {
+        const aliveE = chessMatch.enemies.filter(u => u.hp > 0);
+        const dmg = Math.floor((chessMatch.allies[0]?.atk || 60) * 2.6);
+        aliveE.forEach(e => {
+          e.hp = Math.max(0, e.hp - dmg); e.hitFlash = 0.25;
+          chessMatch.floats.push({ x: e.x, y: e.y - 24, text: `⚡祖师天雷 -${fmt(dmg)}`, col: '#ffe066', life: 1.1 });
+        });
+      } else {
+        chessMatch.allies.filter(u => u.hp > 0).forEach(a => {
+          const sh = Math.floor(a.maxHp * 0.38);
+          a.shield += sh; a.mana = Math.min(100, a.mana + 35);
+          chessMatch.floats.push({ x: a.x, y: a.y - 24, text: `🔔金钟护盾+${fmt(sh)}`, col: '#5cc8ff', life: 1.1 });
+        });
+      }
+      const btnWrap = document.getElementById('chess-cmd-wrap');
+      if (btnWrap) btnWrap.innerHTML = `<span style="font-size:11.5px;color:#3dd598;font-weight:800;">✨ 祖师场外点化已显灵！</span>`;
+    }
+
+    function chessBattleLoop(now) {
+      if (!chessMatch || chessMatch.ended) { chessRafId = 0; return; }
+      const dt = Math.min(0.05, Math.max(0, (now - chessMatch.lastAt) / 1000));
+      chessMatch.lastAt = now;
+      updateChessBattle(dt);
+      drawChessCanvas();
+      if (!chessMatch.ended) chessRafId = requestAnimationFrame(chessBattleLoop);
+    }
+
+    function updateChessBattle(dt) {
+      const m = chessMatch;
+      m.elapsed += dt;
+      const all = [...m.allies, ...m.enemies];
+      for (const u of all) {
+        if (u.hp <= 0) continue;
+        if (u.hitFlash > 0) u.hitFlash -= dt;
+        const foes = (u.side === 'ally' ? m.enemies : m.allies).filter(x => x.hp > 0);
+        if (!foes.length) continue;
+        const tgt = foes.sort((a, b) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(b.x - u.x, b.y - u.y))[0];
+        const dist = Math.hypot(tgt.x - u.x, tgt.y - u.y);
+
+        // 满怒释放炫酷大招！
+        if (u.mana >= u.maxMana) {
+          u.mana = 0;
+          if (u.side === 'ally' && u.row === 0) {
+            const sh = Math.floor(u.maxHp * 0.35); u.shield += sh;
+            m.floats.push({ x: u.x, y: u.y - 24, text: `🛡️玄武壁+${fmt(sh)}`, col: '#5cc8ff', life: 1.0 });
+          } else {
+            const ultDmg = Math.floor(u.atk * 2.15);
+            foes.slice(0, 2).forEach(f => {
+              let rem = ultDmg;
+              if (f.shield > 0) { const ab = Math.min(f.shield, rem); f.shield -= ab; rem -= ab; }
+              f.hp = Math.max(0, f.hp - rem); f.hitFlash = 0.2;
+              m.floats.push({ x: f.x, y: f.y - 22, text: `⚡绝技-${fmt(ultDmg)}`, col: '#ffe066', life: 1.0 });
+            });
+          }
+          beep(820, 0.08, 'triangle', 0.05);
+          continue;
+        }
+
+        if (dist > u.range) {
+          u.x += ((tgt.x - u.x) / dist) * 58 * dt;
+          u.y += ((tgt.y - u.y) / dist) * 58 * dt;
+        } else {
+          u.cd -= dt;
+          if (u.cd <= 0) {
+            u.cd = 0.95;
+            u.mana = Math.min(u.maxMana, u.mana + 22 * u.manaMult);
+            const isCrit = Math.random() < u.crit;
+            const dmg = Math.floor(u.atk * (isCrit ? 1.75 : 1));
+            m.bullets.push({ x: u.x, y: u.y, tgt, dmg, crit: isCrit, col: u.col });
+          }
+        }
+      }
+
+      for (let i = m.bullets.length - 1; i >= 0; i--) {
+        const b = m.bullets[i];
+        if (!b.tgt || b.tgt.hp <= 0) { m.bullets.splice(i, 1); continue; }
+        const dx = b.tgt.x - b.x, dy = b.tgt.y - b.y, d = Math.hypot(dx, dy);
+        if (d < 14) {
+          let rem = b.dmg;
+          if (b.tgt.shield > 0) { const ab = Math.min(b.tgt.shield, rem); b.tgt.shield -= ab; rem -= ab; }
+          b.tgt.hp = Math.max(0, b.tgt.hp - rem);
+          b.tgt.mana = Math.min(b.tgt.maxMana, b.tgt.mana + 10);
+          b.tgt.hitFlash = 0.12;
+          m.floats.push({ x: b.tgt.x, y: b.tgt.y - 18, text: (b.crit ? '💥' : '') + fmt(b.dmg), col: b.crit ? '#f4b942' : '#fff', life: 0.7 });
+          m.bullets.splice(i, 1);
+        } else {
+          b.x += (dx / d) * 320 * dt; b.y += (dy / d) * 320 * dt;
+        }
+      }
+      for (let i = m.floats.length - 1; i >= 0; i--) { m.floats[i].y -= 28 * dt; m.floats[i].life -= dt; if (m.floats[i].life <= 0) m.floats.splice(i, 1); }
+
+      const allyAlive = m.allies.some(u => u.hp > 0);
+      const enemyAlive = m.enemies.some(u => u.hp > 0);
+      if (!allyAlive || !enemyAlive || m.elapsed >= 45) {
+        finishChessBattle(allyAlive && !enemyAlive);
+      }
+    }
+
+    function drawChessCanvas() {
+      const cv = document.getElementById('chess-canvas');
+      if (!cv || !chessMatch) return;
+      const c = cv.getContext('2d'), w = cv.width, h = cv.height;
+      c.clearRect(0, 0, w, h);
+      // 演武太极道台背景
+      const bg = c.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, w * 0.6);
+      bg.addColorStop(0, '#27203d'); bg.addColorStop(1, '#110f1d');
+      c.fillStyle = bg; c.fillRect(0, 0, w, h);
+      c.strokeStyle = 'rgba(244,185,66,0.22)'; c.lineWidth = 2;
+      c.beginPath(); c.arc(w / 2, h / 2, 92, 0, Math.PI * 2); c.stroke();
+      c.beginPath(); c.moveTo(w / 2, 14); c.lineTo(w / 2, h - 14); c.stroke();
+
+      const fr = Math.floor(chessMatch.elapsed * 7) % 2;
+      for (const u of [...chessMatch.allies, ...chessMatch.enemies]) {
+        if (u.hp <= 0) continue;
+        c.fillStyle = 'rgba(0,0,0,0.45)'; c.fillRect(u.x - 15, u.y + 16, 30, 5);
+        const sp = u.side === 'ally' ? SPRITES[`disc_${u.robe}_${fr}`] : (SPRITES[`mob_${u.arch}_${fr}`] || SPRITES[`mob_${fr}`]);
+        if (sp) {
+          c.save(); c.translate(u.x, u.y);
+          if (u.side === 'ally' && u.row >= 0) { /* 面向右侧 */ }
+          c.drawImage(sp, -20, -20, 40, 40);
+          c.restore();
+        }
+        if (u.hitFlash > 0) { c.fillStyle = 'rgba(255,255,255,0.55)'; c.fillRect(u.x - 18, u.y - 18, 36, 36); }
+        // 血条 + 护盾条 + 金色怒气条
+        c.fillStyle = '#0e0c14'; c.fillRect(u.x - 20, u.y - 30, 40, 6);
+        c.fillStyle = u.side === 'ally' ? '#3dd598' : '#ff5c5c';
+        c.fillRect(u.x - 19, u.y - 29, 38 * Math.max(0, u.hp / u.maxHp), 4);
+        if (u.shield > 0) {
+          c.fillStyle = '#5cc8ff'; c.fillRect(u.x - 19, u.y - 29, 38 * Math.min(1, u.shield / u.maxHp), 2);
+        }
+        c.fillStyle = '#181420'; c.fillRect(u.x - 20, u.y - 23, 40, 3);
+        c.fillStyle = '#ffe066'; c.fillRect(u.x - 19, u.y - 23, 38 * Math.min(1, u.mana / u.maxMana), 3);
+      }
+      for (const b of chessMatch.bullets) {
+        c.fillStyle = b.col; c.beginPath(); c.arc(b.x, b.y, 4.5, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#fff'; c.beginPath(); c.arc(b.x, b.y, 2, 0, Math.PI * 2); c.fill();
+      }
+      for (const fl of chessMatch.floats) {
+        c.globalAlpha = Math.max(0, fl.life);
+        c.font = 'bold 12px monospace'; c.textAlign = 'center';
+        c.fillStyle = '#000'; c.fillText(fl.text, fl.x + 1, fl.y + 1);
+        c.fillStyle = fl.col; c.fillText(fl.text, fl.x, fl.y);
+      }
+      c.globalAlpha = 1;
+    }
+
+    function finishChessBattle(won) {
+      if (chessRafId) { cancelAnimationFrame(chessRafId); chessRafId = 0; }
+      chessMatch.ended = true;
+      chessMatch.victory = won;
+      const ti = chessMatch.tierInfo;
+      let rewTxt = '';
+      if (won) {
+        const essG = Math.max(400, Math.floor(getTotalRate() * ti.essSec));
+        addRes(essG, 0, 0, 1.35);
+        state.contrib = (state.contrib || 0) + ti.rewContrib;
+        state.rep = (state.rep || 0) + ti.rewRep;
+        let promoted = false;
+        if ((state.arenaTier || 0) < ARENA_TIERS.length - 1) { state.arenaTier = (state.arenaTier || 0) + 1; promoted = true; }
+        let artHtml = '';
+        if (promoted || Math.random() < 0.45) {
+          const art = generateArtifact(ti.artRar);
+          state.artifacts.unshift(art);
+          artHtml = `<br>🎁 演武奖赏法宝：<span class="${RARITIES[art.rarity].cls}">[${RARITIES[art.rarity].name}] ${art.emoji}${art.name}</span>`;
+        }
+        rewTxt = `💎 +${fmt(essG)} 灵髓 ｜ 🎖️ +${ti.rewContrib} 贡献 ｜ ⭐ +${ti.rewRep} 声望${promoted ? `<br><b style="color:#ffe066;">🏆 晋升新段位：【${ARENA_TIERS[state.arenaTier].name}】（永久全宗战力 +${state.arenaTier * 5}%！）</b>` : ''}${artHtml}`;
+        sfxMerge();
+      } else {
+        rewTxt = '演武切磋绝不死亡！可调整前后排站位、凑齐【五行相生/同源剑鸣】羁绊或换强法宝后再战！';
+        beep(220, 0.2, 'sawtooth', 0.06);
+      }
+      chessMatch.resultHtml = `
+        <div class="card" style="text-align:center;border-color:${won ? '#3dd598' : '#ff6b6b'};background:${won ? 'rgba(61,213,152,0.12)' : 'rgba(242,100,87,0.12)'};">
+          <div style="font-size:19px;font-weight:900;color:${won ? '#7ef58a' : '#ff9c94'};">${won ? '🏆 演武大胜！扬威仙盟！' : '⚔️ 惜败对手 · 再整阵型'}</div>
+          <div style="font-size:12px;line-height:1.7;margin-top:5px;">${rewTxt}</div>
+          <button class="btn btn-gold" style="margin-top:8px;padding:8px 20px;" onclick="chessMatch=null;renderChessModal();">♟️ 返回排兵布阵</button>
+        </div>`;
+      renderChessModal();
+      updateHUD(); renderSide(true); saveState();
+    }
+
+    function renderChessModal() {
+      const box = document.getElementById('chess-modal-body');
+      if (!box) return;
+      const curTier = ARENA_TIERS[Math.min(ARENA_TIERS.length - 1, state.arenaTier || 0)];
+      document.getElementById('chess-modal-title').textContent = `♟️ 仙盟演武场 · 当前段位【${curTier.name}】(全宗战力 +${(state.arenaTier || 0) * 5}%)`;
+
+      if (chessMatch) {
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;">
+            <span style="color:#7ef58a;">🧙 我方出战 (${chessMatch.allies.length}人)</span>
+            <span style="color:#ffe066;">VS 【${curTier.opp}】</span>
+          </div>
+          <div style="border-radius:12px;border:2px solid #5cc8ff;overflow:hidden;background:#110f1d;">
+            <canvas id="chess-canvas" width="560" height="270" style="width:100%;height:auto;display:block;"></canvas>
+          </div>
+          ${chessMatch.ended ? chessMatch.resultHtml : `
+            <div id="chess-cmd-wrap" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+              <button class="btn btn-crimson" onclick="triggerAncestorCommand('thunder')">⚡ 祖师点化：九霄雷罚（全敌重伤）</button>
+              <button class="btn btn-jade" onclick="triggerAncestorCommand('shield')">🔔 祖师点化：护山金钟（全队护盾+回怒）</button>
+            </div>`}`;
+        drawChessCanvas();
+        return;
+      }
+
+      const syn = computeChessSynergies();
+      const rowLabels = ['🛡️前排(防+35%)', '⚖️中排(攻血+15%)', '⚔️后排(攻+30%暴+20%)'];
+      const cellsHtml = chessBoard.map((did, idx) => {
+        const row = Math.floor(idx / 3);
+        const rCls = row === 0 ? 'row-front' : (row === 1 ? 'row-mid' : 'row-back');
+        const d = did ? state.disciples.find(x => x.id === did) : null;
+        if (!d) {
+          return `<div class="chess-cell ${rCls}" onclick="clickChessCell(${idx})"><span style="opacity:0.55;">${rowLabels[row]}</span><span style="font-size:10px;color:var(--text-sub);">${chessPickDiscId ? '点此落子' : '空位'}</span></div>`;
+        }
+        const rm = REALMS[d.realm] || REALMS[0], el = getElem(d.elem);
+        return `<div class="chess-cell filled ${rCls}" onclick="clickChessCell(${idx})">
+          <img style="width:28px;height:28px;image-rendering:pixelated;" src="${spriteURL('disc_' + d.robe + '_0')}" />
+          <div style="font-weight:900;color:#fff;">${d.name} <span style="color:${el.color};">[${el.name}]</span></div>
+          <div style="font-size:9.5px;color:${rm.color};">${rm.name} · 战${fmt(getDiscipleStats(d).pow)}</div>
+        </div>`;
+      }).join('');
+
+      const benchHtml = state.disciples.slice(0, 14).map(d => {
+        const on = chessBoard.includes(d.id);
+        const picked = chessPickDiscId === d.id;
+        return `<button class="btn ${picked ? 'btn-gold' : (on ? 'btn-jade' : '')}" style="padding:3px 7px;font-size:10.5px;" onclick="chessPickDiscId=(chessPickDiscId==='${d.id}'?null:'${d.id}');renderChessModal();">${on ? '✓' : ''}${d.name}[${getElem(d.elem).name}]</button>`;
+      }).join('');
+
+      box.innerHTML = `
+        <div class="card" style="background:rgba(92,200,255,0.10);border-color:#5cc8ff;font-size:11.5px;line-height:1.6;">
+          ⚔️ <b>本场挑战</b>：<b>【${curTier.name}】${curTier.opp}</b>（安全切磋绝不死弟子！胜奖 🎖️+${curTier.rewContrib}贡献、⭐+${curTier.rewRep}声望、升段永久 +5% 全宗战力！）
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="syn-pill ${syn.wuxing ? 'on' : ''}">☯️ 五行相生(3灵根)：攻血+25%</span>
+          <span class="syn-pill ${syn.sameElem ? 'on' : ''}">🗡️ 同源剑鸣(2同根)：暴击+25%</span>
+          <span class="syn-pill ${syn.arsenal ? 'on' : ''}">👑 名器天团(3灵宝+)：开局30%盾</span>
+          <span class="syn-pill ${syn.prodigy ? 'on' : ''}">⚡ 天骄云集(均金丹+)：回怒+50%</span>
+        </div>
+        <div class="chess-grid">${cellsHtml}</div>
+        <div class="card" style="padding:7px 9px;">
+          <div style="font-size:11px;color:var(--gold);font-weight:800;margin-bottom:5px;">👇 点击下方弟子再点棋盘格子落子（或点已上阵格子卸下，最多 5 人）：</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">${benchHtml}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;">
+          <button class="btn" style="justify-content:center;padding:9px;" onclick="autoFillChessBoard(true)">⚡ 一键最强布阵</button>
+          <button class="btn btn-crimson" style="justify-content:center;padding:10px;font-size:14px;" onclick="startChessBattle()">⚔️ 登台开战！（${syn.units.length}/5人）</button>
+        </div>`;
+    }
+
+    // 按 ESC 快捷键开关游戏主菜单（非秘境战斗时）；空格支持丹道炉控火！
     window.addEventListener('keydown', e => {
+      if (e.code === 'Space' && alchState && alchState.phase === 'playing') {
+        e.preventDefault(); hitAlchemyFire(); return;
+      }
       if (e.key === 'Escape' && !dgActive) {
+        if (alchState) { closeAlchemyModal(); return; }
+        if (chessMatch || document.getElementById('chess-modal').classList.contains('open')) { closeChessModal(); return; }
         const mm = document.getElementById('menu-modal');
         if (mm.classList.contains('open')) closeModal('menu-modal');
         else openGameMenu();
