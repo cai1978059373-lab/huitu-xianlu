@@ -458,6 +458,262 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    /* =====================================================================
+       全屏 2D 像素动作秘境界面（元气骑士 × 哈迪斯 HUD 风格）
+       ===================================================================== */
+    .dungeon-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: #0d0c12;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+    .dungeon-overlay.open { display: flex; }
+
+    #dungeon-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* 左上角：弟子血条/护盾/蓝条 */
+    .dg-hud-tl {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 245px;
+      background: rgba(16, 14, 24, 0.88);
+      border: 2px solid #c99738;
+      border-radius: 10px;
+      padding: 8px 10px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
+    .dg-bar-wrap {
+      height: 12px;
+      background: #1a1622;
+      border: 1.5px solid #483d59;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 5px;
+      position: relative;
+    }
+    .dg-bar-fill { height: 100%; transition: width 0.1s linear; }
+    .dg-bar-txt {
+      position: absolute;
+      inset: 0;
+      font-size: 9.5px;
+      font-weight: 900;
+      text-align: center;
+      line-height: 10px;
+      color: #fff;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    /* 正上方：哈迪斯式 Boss 分段大血条 / 任务目标 */
+    .dg-hud-tc {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(460px, 52vw);
+      background: rgba(24, 12, 18, 0.9);
+      border: 2px solid #e04f44;
+      border-radius: 10px;
+      padding: 7px 12px;
+      pointer-events: none;
+      text-align: center;
+    }
+    .dg-boss-track {
+      height: 14px;
+      background: #231015;
+      border: 1.5px solid #75272d;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 5px;
+      position: relative;
+    }
+    .dg-boss-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #dc2626, #f59e0b);
+      transition: width 0.1s linear;
+    }
+    .dg-boss-pip {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    /* 右上角：评分与撤离 */
+    .dg-hud-tr {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dg-score-box {
+      background: rgba(16, 14, 24, 0.88);
+      border: 1.5px solid #5c5073;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    /* 底部中央：技能与丹药快捷栏 */
+    .dg-hud-bc {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 14, 24, 0.9);
+      border: 2px solid #5a4c70;
+      border-radius: 12px;
+      padding: 7px 10px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+    }
+    .skill-btn {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      border-radius: 9px;
+      border: 2px solid #7c6b96;
+      background: #221d2e;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-weight: 800;
+    }
+    .skill-btn:active { transform: scale(0.93); }
+    .skill-btn.ready { border-color: #f4b942; box-shadow: 0 0 10px rgba(244, 185, 66, 0.25); }
+    .skill-key {
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      font-size: 9.5px;
+      color: #f4b942;
+      font-weight: 900;
+    }
+    .skill-mp {
+      position: absolute;
+      bottom: 2px;
+      right: 4px;
+      font-size: 9.5px;
+      color: #5cc8ff;
+      font-weight: 900;
+    }
+    .skill-cd {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+    }
+    .skill-cd.on { display: flex; }
+
+    /* 触屏/鼠标备用虚拟方向键 */
+    .dg-dpad {
+      position: absolute;
+      left: 16px;
+      bottom: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 44px);
+      grid-template-rows: repeat(3, 44px);
+      gap: 4px;
+      opacity: 0.78;
+    }
+    .dpad-k {
+      border: 1.5px solid #6b5e85;
+      background: rgba(24, 20, 36, 0.85);
+      color: #fff;
+      border-radius: 9px;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .dpad-k:active { background: #7c4dff; }
+
+    /* 秘境悬赏弹窗内部页签 */
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .sub-tab {
+      border: 1.5px solid var(--border-hi);
+      background: var(--bg-card);
+      color: var(--text-sub);
+      border-radius: 8px;
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sub-tab.active {
+      border-color: var(--gold);
+      background: var(--gold-dim);
+      color: var(--gold);
+    }
+    .diff-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .diff-btn {
+      border: 1.5px solid var(--border-hi);
+      background: var(--bg-card);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .diff-btn.active { border-color: #f26457; background: rgba(242, 100, 87, 0.22); color: #ff9c94; }
+
+    /* 结算弹窗 */
+    .grade-big {
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1;
+      text-shadow: 0 4px 18px rgba(244, 185, 66, 0.45);
+    }
+
+    @media (max-width: 920px) {
+      .dg-hud-tc { width: 58vw; top: 82px; }
+      .dg-hud-tl { width: 195px; padding: 6px 8px; }
+      .dg-hud-bc { bottom: 8px; gap: 5px; padding: 5px 7px; }
+      .skill-btn { width: 46px; height: 46px; }
+      .dg-dpad { left: 8px; bottom: 78px; grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(3, 38px); }
+    }
+
     @media (max-width: 920px) {
       html, body { height: auto; overflow: auto; }
       .workspace { grid-template-columns: 1fr; overflow: visible; }
@@ -493,6 +749,9 @@
       <div class="res-chip" title="天机轮盘抽奖令">
         <span>🎟️</span><span class="mono" id="ui-ticket">3</span>
       </div>
+      <div class="res-chip" title="完成手操秘境悬赏获得的宗门贡献，可在贡献宝阁换顶级仙宝！">
+        <span>🎖️</span><span class="mono" id="ui-contrib">0</span>
+      </div>
       <div class="res-chip" title="宗门声望：每 100 声望全宗灵髓产速 +10%，并提升游商稀缺货品质">
         <span>⭐</span><span class="mono" id="ui-rep">0</span>
       </div>
@@ -513,7 +772,7 @@
       </button>
       <button class="btn" onclick="sellAllPills()" title="把库存灵丹立即变现">💰 售丹</button>
       <button class="btn btn-purple" onclick="openWheelModal()">🎡 天机盘</button>
-      <button class="btn btn-crimson" onclick="openBattleModal()">⚔️ 秘境</button>
+      <button class="btn btn-crimson" onclick="openBountyModal()">⚔️ 手操闯秘境</button>
       <button class="btn" id="btn-sound" onclick="toggleSound()">🔊</button>
       <button class="btn" onclick="resetGame()" title="重置存档">♻️</button>
     </div>
@@ -635,38 +894,135 @@
     </div>
   </div>
 
-  <!-- 秘境四流派斗法弹窗 -->
-  <div class="modal-bg" id="battle-modal" onclick="if(event.target===this) closeModal('battle-modal')">
-    <div class="modal">
+  <!-- 宗门悬赏大殿 / 秘境补给坊 / 贡献宝阁弹窗 -->
+  <div class="modal-bg" id="bounty-modal" onclick="if(event.target===this) closeModal('bounty-modal')">
+    <div class="modal" style="max-width:580px;">
       <div class="modal-hd">
-        <h3>⚔️ 秘境斗法 · 四大流派破劫</h3>
-        <button class="modal-x" onclick="closeModal('battle-modal')">×</button>
+        <h3>⚔️ 宗门秘境悬赏殿（亲自手操弟子闯关赚贡献）</h3>
+        <button class="modal-x" onclick="closeModal('bounty-modal')">×</button>
       </div>
       <div class="modal-bd">
-        <div class="card" style="background:#191d20;border-color:#4c555c;">
-          <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;margin-bottom:8px;">
-            <span id="bt-title">第 1 劫</span>
-            <span class="mono" style="color:var(--gold);" id="bt-rew"></span>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;font-size:12px;font-weight:800;">
-            <div>
-              <div>🗡️ 本宗出战 <span class="mono" id="bt-mp"></span></div>
-              <div style="height:9px;background:#333;border-radius:99px;overflow:hidden;margin-top:4px;"><div id="bt-mhp" style="height:100%;width:100%;background:#3dd598;transition:width .25s;"></div></div>
-            </div>
-            <div style="color:var(--gold);">VS</div>
-            <div style="text-align:right;">
-              <div><span id="bt-en"></span> <span class="mono" id="bt-ep"></span></div>
-              <div style="height:9px;background:#333;border-radius:99px;overflow:hidden;margin-top:4px;"><div id="bt-ehp" style="height:100%;width:100%;background:#f26457;transition:width .25s;"></div></div>
-            </div>
-          </div>
-          <div id="bt-log" style="margin-top:9px;font-size:12px;color:var(--text-sub);min-height:42px;line-height:1.45;">穿戴法宝、培养弟子、选好克制流派再出征！</div>
+        <div class="sub-tabs">
+          <button class="sub-tab active" id="btab-missions" onclick="setBountyTab('missions')">📜 悬赏任务板</button>
+          <button class="sub-tab" id="btab-supply" onclick="setBountyTab('supply')">🛒 丹药/符箓备战坊</button>
+          <button class="sub-tab" id="btab-vault" onclick="setBountyTab('vault')">🏛️ 宗门贡献宝阁</button>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <button class="btn btn-crimson" style="justify-content:center;padding:9px;" onclick="startBattle()">⚔️ 出征挑战</button>
-          <button class="btn btn-jade" style="justify-content:center;padding:9px;" onclick="quickRaid()">⚡ 扫荡已破劫</button>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;" id="bt-styles"></div>
+        <div id="bounty-body" style="display:flex;flex-direction:column;gap:9px;"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- 秘境结算评分弹窗 -->
+  <div class="modal-bg" id="dg-result-modal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-hd">
+        <h3 id="dgr-title">🏆 秘境悬赏结算</h3>
+        <button class="modal-x" onclick="closeModal('dg-result-modal')">×</button>
+      </div>
+      <div class="modal-bd" style="text-align:center;">
+        <div class="grade-big" id="dgr-grade" style="color:var(--gold);">S</div>
+        <div class="mono" id="dgr-score" style="font-size:15px;font-weight:900;color:var(--jade);">总评分：0</div>
+        <div class="card" id="dgr-detail" style="text-align:left;font-size:12px;line-height:1.7;"></div>
+        <div class="card" id="dgr-rewards" style="background:var(--gold-dim);border-color:var(--gold);font-size:13px;font-weight:800;line-height:1.6;"></div>
+        <button class="btn btn-jade" style="width:100%;justify-content:center;padding:11px;font-size:14px;" onclick="closeModal('dg-result-modal')">收下奖励返回宗门</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全屏手操 2D 像素动作秘境世界 -->
+  <div class="dungeon-overlay" id="dungeon-overlay">
+    <canvas id="dungeon-canvas"></canvas>
+
+    <!-- 左上角：玩家状态条（护盾 + 血条 + 蓝条） -->
+    <div class="dg-hud-tl">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;">
+        <span id="dg-hero-name" style="color:#f4b942;">🧙 出战弟子</span>
+        <span id="dg-hero-weapon" style="font-size:10.5px;color:#5cc8ff;">青锋剑</span>
+      </div>
+      <div class="dg-bar-wrap" id="dg-shield-wrap" style="height:8px;display:none;">
+        <div class="dg-bar-fill" id="dg-shield-fill" style="width:100%;background:linear-gradient(90deg,#38bdf8,#a5f3fc);"></div>
+      </div>
+      <div class="dg-bar-wrap">
+        <div class="dg-bar-fill" id="dg-hp-fill" style="width:100%;background:linear-gradient(90deg,#dc2626,#f87171);"></div>
+        <div class="dg-bar-txt mono" id="dg-hp-txt">HP 100/100</div>
+      </div>
+      <div class="dg-bar-wrap">
+        <div class="dg-bar-fill" id="dg-mp-fill" style="width:100%;background:linear-gradient(90deg,#2563eb,#60a5fa);"></div>
+        <div class="dg-bar-txt mono" id="dg-mp-txt">MP 100/100</div>
+      </div>
+    </div>
+
+    <!-- 正上方：Boss 分段血条 / 任务进度 -->
+    <div class="dg-hud-tc" id="dg-hud-tc">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;">
+        <span id="dg-boss-label" style="color:#ff9c94;">👹 秘境首领</span>
+        <span class="mono" id="dg-boss-sub" style="color:#f4b942;">第一阶段</span>
+      </div>
+      <div class="dg-boss-track" id="dg-boss-track">
+        <div class="dg-boss-fill" id="dg-boss-fill" style="width:100%;"></div>
+        <div class="dg-boss-pip"></div>
+      </div>
+    </div>
+
+    <!-- 右上角：实时积分 & 自动射击开关 & 撤离 -->
+    <div class="dg-hud-tr">
+      <div class="dg-score-box mono">
+        <div id="dg-score-txt" style="color:#f4b942;">分 0</div>
+        <div id="dg-timer-txt" style="font-size:10.5px;color:#a6a095;">00:00</div>
+      </div>
+      <button class="btn" id="dg-autofire-btn" style="padding:6px 8px;" onclick="toggleDgAutoFire()">🎯自动普攻:开</button>
+      <button class="btn btn-crimson" style="padding:6px 9px;" onclick="exitDungeon(false)">🏳️ 撤离</button>
+    </div>
+
+    <!-- 触屏/备用方向键 -->
+    <div class="dg-dpad" id="dg-dpad">
+      <div></div>
+      <button class="dpad-k" onpointerdown="dgKeys.up=true" onpointerup="dgKeys.up=false" onpointerleave="dgKeys.up=false">▲</button>
+      <div></div>
+      <button class="dpad-k" onpointerdown="dgKeys.left=true" onpointerup="dgKeys.left=false" onpointerleave="dgKeys.left=false">◀</button>
+      <button class="dpad-k" style="font-size:12px;" onclick="dgCastSkill(2)">闪</button>
+      <button class="dpad-k" onpointerdown="dgKeys.right=true" onpointerup="dgKeys.right=false" onpointerleave="dgKeys.right=false">▶</button>
+      <div></div>
+      <button class="dpad-k" onpointerdown="dgKeys.down=true" onpointerup="dgKeys.down=false" onpointerleave="dgKeys.down=false">▼</button>
+      <div></div>
+    </div>
+
+    <!-- 底部中央：技能与丹药热键栏 -->
+    <div class="dg-hud-bc">
+      <button class="skill-btn ready" id="sk-1" onclick="dgCastSkill(1)" title="扇形穿透剑气斩 (按键 1 或 K)">
+        <span class="skill-key">1/K</span>
+        <span style="font-size:20px;">🌊</span>
+        <span style="font-size:9.5px;">剑气斩</span>
+        <span class="skill-mp">18蓝</span>
+        <div class="skill-cd mono" id="sk-cd-1"></div>
+      </button>
+      <button class="skill-btn ready" id="sk-2" onclick="dgCastSkill(2)" title="御风瞬步闪避，0.38秒无敌躲大招 (空格 或 L)">
+        <span class="skill-key">空格</span>
+        <span style="font-size:20px;">💨</span>
+        <span style="font-size:9.5px;">瞬步闪</span>
+        <span class="skill-mp">10蓝</span>
+        <div class="skill-cd mono" id="sk-cd-2"></div>
+      </button>
+      <button class="skill-btn ready" id="sk-3" onclick="dgCastSkill(3)" title="法宝大招·九霄剑雨轰炸 (按键 3 或 U)">
+        <span class="skill-key">3/U</span>
+        <span style="font-size:20px;">⚡</span>
+        <span style="font-size:9.5px;">法宝绝技</span>
+        <span class="skill-mp">40蓝</span>
+        <div class="skill-cd mono" id="sk-cd-3"></div>
+      </button>
+      <div style="width:2px;height:40px;background:#483d59;margin:0 2px;"></div>
+      <button class="skill-btn" id="sk-hp" onclick="dgUsePotion('hp')" title="喝回血丹瞬回50%血 (按键 Q)">
+        <span class="skill-key">Q</span>
+        <span style="font-size:19px;">❤️</span>
+        <span style="font-size:9.5px;" id="sk-hp-cnt">×2</span>
+        <div class="skill-cd mono" id="sk-cd-hp"></div>
+      </button>
+      <button class="skill-btn" id="sk-mp" onclick="dgUsePotion('mp')" title="喝回蓝丹瞬回60%蓝 (按键 E)">
+        <span class="skill-key">E</span>
+        <span style="font-size:19px;">💙</span>
+        <span style="font-size:9.5px;" id="sk-mp-cnt">×2</span>
+        <div class="skill-cd mono" id="sk-cd-mp"></div>
+      </button>
     </div>
   </div>
 
@@ -1175,7 +1531,10 @@
         herb: 12,
         pill: 3,
         tickets: 3,
+        contrib: 0,
         rep: 0,
+        bag: { hpPot: 3, mpPot: 3, shieldTalisman: 1, ultTalisman: 0 },
+        dgSwordLv: 0,
         year: 1,
         seasonIdx: 0,
         seasonTimer: 36,
@@ -1244,6 +1603,9 @@
             p.bossesKilled = p.bossesKilled || 0;
             p.unlockedCombos = p.unlockedCombos || {};
             p.rep = p.rep || 0;
+            p.contrib = p.contrib || 0;
+            p.bag = Object.assign({ hpPot: 3, mpPot: 3, shieldTalisman: 1, ultTalisman: 0 }, p.bag || {});
+            p.dgSwordLv = p.dgSwordLv || 0;
             p.year = p.year || 1;
             p.seasonIdx = p.seasonIdx || 0;
             p.seasonTimer = p.seasonTimer || 36;
@@ -2040,64 +2402,914 @@
       requestAnimationFrame(step);
     }
 
-    function getEnemy(st) {
-      const list = [
-        { type: 'swarm', name: '红雾尸潮', tag: '阴祟群' },
-        { type: 'boss', name: '血煞丹魔', tag: '重甲妖王' },
-        { type: 'merchant', name: '阴司藏宝辇', tag: '运宝诡商' },
-        { type: 'sniper', name: '无目诡瞳使', tag: '远程邪修' }
-      ];
-      return { ...list[(st - 1) % 4], pow: Math.floor(85 * Math.pow(1.48, st - 1)), gold: Math.floor(Math.max(220, getTotalRate() * 34) * (1 + st * 0.25)), tickets: st % 3 === 0 ? 3 : 2 };
+    /* =====================================================================
+       8.5 宗门秘境悬赏板 + 备战商店 + 贡献宝阁 + 全屏手操 2D 像素动作秘境！
+       ===================================================================== */
+    const BOUNTY_MISSIONS = [
+      { id: 'boss_hunt', type: 'boss', name: '👹 斩首悬赏 · 血煞妖王殿', bossName: '血煞巨狼王', desc: '先清外围小妖，再与多阶段妖王正面交锋！躲避落雷红圈、血光激光与环形弹幕。', baseContrib: 45, baseScore: 1000 },
+      { id: 'survive', type: 'survive', name: '⏳ 生存试炼 · 红雾绝境', bossName: '红雾妖潮', desc: '在 35 秒内抵御源源不断的秘境小妖与精英远程弹幕，坚持到底且杀敌越多评分越高！', baseContrib: 40, baseScore: 900, duration: 35 },
+      { id: 'treasure', type: 'treasure', name: '💎 秘境夺宝 · 四象封印窟', bossName: '守宝丹魔', desc: '在布满红圈落雷与巡逻妖兽的古窟中走位开启 4 座封印宝箱，最后斩杀守宝妖将！', baseContrib: 55, baseScore: 1150, chests: 4 },
+      { id: 'abyss_boss', type: 'boss2', name: '👑 极难悬赏 · 九瞳双魔殿', bossName: '九瞳堕仙魔', desc: '高阶双机制首领！更密弹幕 + 连续冲锋激光，通关斩获巨额宗门贡献并高概率爆仙品法宝！', baseContrib: 85, baseScore: 1600 }
+    ];
+
+    const BOUNTY_DIFFS = [
+      { id: 0, name: '普通', mult: 1.0, hpScale: 1.0, dmgScale: 1.0, spdScale: 1.0, color: '#3dd598' },
+      { id: 1, name: '困难', mult: 1.8, hpScale: 1.9, dmgScale: 1.35, spdScale: 1.15, color: '#5cc8ff' },
+      { id: 2, name: '噩梦', mult: 3.0, hpScale: 3.5, dmgScale: 1.8, spdScale: 1.3, color: '#b78bfa' },
+      { id: 3, name: '炼狱', mult: 5.0, hpScale: 6.5, dmgScale: 2.4, spdScale: 1.48, color: '#f26457' }
+    ];
+
+    let bountyTab = 'missions';
+    let selectedDiff = 0;
+    let selectedHeroId = null;
+
+    function openBountyModal() {
+      if (!selectedHeroId || !state.disciples.some(d => d.id === selectedHeroId)) {
+        const best = [...state.disciples].sort((a, b) => getDiscipleStats(b).pow - getDiscipleStats(a).pow)[0];
+        selectedHeroId = best ? best.id : null;
+      }
+      renderBountyModal();
+      document.getElementById('bounty-modal').classList.add('open');
     }
-    function openBattleModal() { document.getElementById('battle-modal').classList.add('open'); renderBattle(); }
-    function renderBattle() {
-      const en = getEnemy(state.stage);
-      document.getElementById('bt-title').textContent = `第 ${state.stage} 劫 · ${en.name} (${en.tag})`;
-      document.getElementById('bt-rew').textContent = `胜奖 +${fmt(en.gold)}灵髓 · 🎟️×${en.tickets} · 全宗产速+12%`;
-      document.getElementById('bt-mp').textContent = fmt(getTotalPower());
-      document.getElementById('bt-en').textContent = en.name;
-      document.getElementById('bt-ep').textContent = fmt(en.pow);
-      document.getElementById('bt-mhp').style.width = '100%'; document.getElementById('bt-ehp').style.width = '100%';
-      document.getElementById('bt-styles').innerHTML = STYLES.map(s => `
-        <div class="card clickable ${state.battleStyle === s.id ? 'selected' : ''}" onclick="state.battleStyle='${s.id}';renderBattle();saveState();">
-          <div style="font-size:12.5px;font-weight:900;">${s.name} ${s.counter === en.type ? '<span style="color:var(--jade)">[克制]</span>' : ''}</div>
-          <div class="card-desc">${s.desc}</div>
-        </div>`).join('');
+
+    function setBountyTab(t) {
+      bountyTab = t;
+      ['missions', 'supply', 'vault'].forEach(k => document.getElementById('btab-' + k).classList.toggle('active', k === t));
+      renderBountyModal();
     }
-    function startBattle() {
-      if (battleRunning) return;
-      battleRunning = true;
-      const en = getEnemy(state.stage), mp = getTotalPower();
-      let mh = mp * 3.2, mm = mh, eh = en.pow * 3.2, em = eh, rd = 0;
-      const log = document.getElementById('bt-log');
-      const iv = setInterval(() => {
-        rd++;
-        let dmg = mp * (0.65 + Math.random() * 0.35);
-        if (state.battleStyle === 'aoe' && en.type === 'swarm') dmg *= 1.45;
-        if (state.battleStyle === 'assassin' && Math.random() < (en.type === 'boss' ? 0.62 : 0.45)) dmg *= 2.4;
-        eh = Math.max(0, eh - dmg);
-        document.getElementById('bt-ehp').style.width = Math.round((eh / em) * 100) + '%';
-        beep(380 + rd * 40, 0.05, 'square', 0.04);
-        if (eh <= 0) {
-          clearInterval(iv); battleRunning = false;
-          const g = state.battleStyle === 'econ' ? en.gold * 2 : en.gold;
-          state.essence += g; state.tickets += en.tickets; state.stage++;
-          sfxMerge();
-          log.innerHTML = `🎉 <b>破劫大胜！</b>得 <b>+${fmt(g)} 灵髓</b>、🎟️×${en.tickets}，全宗产速 +12%！`;
-          renderBattle(); renderSide(true); saveState(); return;
-        }
-        const dodge = state.battleStyle === 'dodge' && Math.random() < (en.type === 'sniper' ? 0.6 : 0.48);
-        if (dodge) { eh = Math.max(0, eh - mp * 0.55); log.textContent = `第 ${rd} 回合：造成 ${fmt(dmg)}｜💨 御风闪避反击！`; }
-        else { const ed = en.pow * (0.55 + Math.random() * 0.35); mh = Math.max(0, mh - ed); document.getElementById('bt-mhp').style.width = Math.round((mh / mm) * 100) + '%'; log.textContent = `第 ${rd} 回合：造成 ${fmt(dmg)}｜受击 ${fmt(ed)}。`; }
-        if (mh <= 0 || rd >= 14) { clearInterval(iv); battleRunning = false; state.essence += Math.floor(en.gold * 0.2); log.textContent = '暂且退守，给弟子换更好法宝或渡劫后再来！'; }
-      }, 340);
+
+    function renderBountyModal() {
+      const box = document.getElementById('bounty-body');
+      if (bountyTab === 'missions') {
+        const heroOpts = state.disciples.map(d => {
+          const ds = getDiscipleStats(d), rm = REALMS[d.realm], el = getElem(d.elem);
+          const wp = getArtById(d.weaponId);
+          return `<div class="card clickable ${selectedHeroId === d.id ? 'selected' : ''}" style="padding:6px 8px;" onclick="selectedHeroId='${d.id}';renderBountyModal();">
+            <div style="font-size:12px;font-weight:900;">${d.name} <span style="color:${rm.color};">[${rm.name}]</span> <span style="color:${el.color};">${el.name}</span></div>
+            <div style="font-size:10.5px;color:var(--text-sub);">战力 ${fmt(ds.pow)} · ${wp ? wp.emoji + wp.name : '赤手空拳(快装法宝!)'}</div>
+          </div>`;
+        }).join('');
+
+        const diffBtns = BOUNTY_DIFFS.map(df => `
+          <button class="diff-btn ${selectedDiff === df.id ? 'active' : ''}" onclick="selectedDiff=${df.id};renderBountyModal();">
+            <div style="color:${df.color};">${df.name}</div>
+            <div style="font-size:10px;opacity:0.85;">奖励 ×${df.mult}</div>
+          </button>`).join('');
+
+        const df = BOUNTY_DIFFS[selectedDiff];
+        const mCards = BOUNTY_MISSIONS.map(m => {
+          const estContrib = Math.floor(m.baseContrib * df.mult);
+          return `
+            <div class="card">
+              <div class="card-top">
+                <div class="card-name">${m.name}</div>
+                <button class="btn btn-crimson" style="padding:5px 11px;" onclick="launchDungeon('${m.id}')">⚔️ 亲自出战</button>
+              </div>
+              <div class="card-desc">${m.desc}</div>
+              <div class="card-rate">基础贡献：🎖️+${estContrib} · 难度倍率 ×${df.mult} · 评分越高奖励越丰厚！</div>
+            </div>`;
+        }).join('');
+
+        box.innerHTML = `
+          <div style="font-size:12px;font-weight:800;color:var(--gold);">1. 选择由你亲自操作的出战弟子（WASD/方向键走位，空格瞬步躲技能，1/3放技能，Q/E嗑药）：</div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;max-height:118px;overflow-y:auto;">${heroOpts}</div>
+          <div style="font-size:12px;font-weight:800;color:var(--crimson);">2. 选择悬赏难度（难度越高，Boss 技能越密、贡献与分数倍率越高）：</div>
+          <div class="diff-row">${diffBtns}</div>
+          <div style="font-size:12px;font-weight:800;color:var(--jade);">3. 接取宗门秘境任务（携带：❤️回血丹×${state.bag.hpPot} 💙回蓝丹×${state.bag.mpPot} 🛡️护盾符×${state.bag.shieldTalisman}）：</div>
+          ${mCards}`;
+      } else if (bountyTab === 'supply') {
+        const base = Math.max(80, Math.floor(getTotalRate() * 5));
+        const items = [
+          { key: 'hpPot', name: '❤️ 回春疗伤丹 (×3)', desc: '秘境中按 Q 瞬间回复 50% 血量，打高难 Boss 必备！', cost: base, qty: 3 },
+          { key: 'mpPot', name: '💙 聚灵回蓝丹 (×3)', desc: '秘境中按 E 瞬间回复 60% 蓝量，技能大招放不停！', cost: Math.floor(base * 0.9), qty: 3 },
+          { key: 'shieldTalisman', name: '🛡️ 金刚护体符 (×1)', desc: '进入秘境自动消耗 1 张，开局获得 45% 血量的青蓝护盾条！', cost: Math.floor(base * 1.4), qty: 1 },
+          { key: 'ultTalisman', name: '🔥 焚天剑意符 (×1)', desc: '进入秘境自动消耗 1 张，本次秘境技能与法宝大招伤害 +40%！', cost: Math.floor(base * 1.6), qty: 1 }
+        ];
+        box.innerHTML = `
+          <div class="card" style="background:var(--jade-dim);border-color:var(--jade);font-size:12px;">
+            🎒 当前行囊：❤️回血丹 <b>×${state.bag.hpPot}</b> ｜ 💙回蓝丹 <b>×${state.bag.mpPot}</b> ｜ 🛡️护盾符 <b>×${state.bag.shieldTalisman}</b> ｜ 🔥剑意符 <b>×${state.bag.ultTalisman}</b>
+          </div>` + items.map(it => `
+            <div class="card">
+              <div class="card-top">
+                <div class="card-name">${it.name}</div>
+                <button class="btn btn-gold" ${state.essence < it.cost ? 'disabled' : ''} onclick="buySupply('${it.key}',${it.cost},${it.qty})">${fmt(it.cost)} 灵髓</button>
+              </div>
+              <div class="card-desc">${it.desc}</div>
+            </div>`).join('') + `
+          <div class="card">
+            <div class="card-top">
+              <div class="card-name">🗡️ 秘境神兵锻造（直接打造新法宝进法宝库）</div>
+              <button class="btn btn-purple" onclick="forgeArtifact();renderBountyModal();">⚒️ 锻造 (${fmt(getForgeCost())}+5草)</button>
+            </div>
+            <div class="card-desc">给弟子装上高品阶攻击法宝，秘境里的飞剑射速、威力与弹幕颜色会立刻升级！</div>
+          </div>`;
+      } else {
+        const swCost = 40 + (state.dgSwordLv || 0) * 35;
+        const goods = [
+          { id: 'v_art', name: '👑 仙宗秘藏法宝盒（必出玄/地/仙品！）', desc: '极高概率开出地品或仙品毕业法宝，战力飙升！', cost: 120 },
+          { id: 'v_tkt', name: '🎟️ 天机令匣 (×5)', desc: '拿去天机轮盘连抽 5 次！', cost: 70 },
+          { id: 'v_pil', name: '⚗️ 极品破境仙丹 (×15)', desc: '快速把主力弟子喂满修为劈雷渡劫！', cost: 55 },
+          { id: 'v_sw', name: `⚔️ 宗门秘传剑意 (当前 Lv.${state.dgSwordLv || 0})`, desc: '永久提升手操秘境攻击力 +22% 与血蓝上限 +15%！', cost: swCost }
+        ];
+        box.innerHTML = `
+          <div class="card" style="background:var(--gold-dim);border-color:var(--gold);font-size:13px;font-weight:900;">
+            🎖️ 当前拥有宗门贡献：<span class="mono" style="color:var(--gold);font-size:17px;">${fmt(state.contrib || 0)}</span>（完成秘境悬赏按评分发放！）
+          </div>` + goods.map(g => `
+            <div class="card">
+              <div class="card-top">
+                <div class="card-name">${g.name}</div>
+                <button class="btn btn-gold" ${(state.contrib || 0) < g.cost ? 'disabled' : ''} onclick="buyContribItem('${g.id}',${g.cost})">🎖️ ${g.cost} 贡献</button>
+              </div>
+              <div class="card-desc">${g.desc}</div>
+            </div>`).join('');
+      }
     }
-    function quickRaid() {
-      if (state.stage <= 1) { showToast('先通过第 1 劫即可扫荡！'); return; }
-      const en = getEnemy(state.stage - 1), g = Math.floor(en.gold * 0.65);
-      state.essence += g; state.tickets += 1; sfxCoin(true);
-      document.getElementById('bt-log').innerHTML = `⚡ 扫荡第 ${state.stage - 1} 劫入库 <b>+${fmt(g)} 灵髓</b> 与 🎟️×1！`;
+
+    function buySupply(key, cost, qty) {
+      if (state.essence < cost) { showToast('灵髓不足！'); return; }
+      state.essence -= cost;
+      state.bag[key] = (state.bag[key] || 0) + qty;
+      sfxCoin(false);
+      showToast(`🛒 购入补给成功！当前持有 ×${state.bag[key]}`);
+      renderBountyModal(); updateHUD(); saveState();
+    }
+
+    function buyContribItem(id, cost) {
+      if ((state.contrib || 0) < cost) { showToast('宗门贡献不足，快去闯秘境赚贡献！'); return; }
+      state.contrib -= cost;
+      if (id === 'v_art') {
+        const a = generateArtifact(3);
+        state.artifacts.unshift(a);
+        showToast(`👑 兑换获得 [${RARITIES[a.rarity].name}] ${a.emoji}${a.name}！`);
+      } else if (id === 'v_tkt') {
+        state.tickets += 5; showToast('🎟️ 兑换天机令 ×5！');
+      } else if (id === 'v_pil') {
+        state.pill += 15; showToast('⚗️ 兑换破境仙丹 ×15！');
+      } else if (id === 'v_sw') {
+        state.dgSwordLv = (state.dgSwordLv || 0) + 1;
+        showToast(`⚔️ 秘传剑意升至 Lv.${state.dgSwordLv}！`);
+      }
+      sfxMerge();
+      renderBountyModal(); updateHUD(); renderSide(true); saveState();
+    }
+
+    // ==================== 全屏 2D 像素动作秘境引擎 ====================
+    let dgActive = false;
+    let dgAutoFire = true;
+    let dg = null;
+    const dgKeys = { up: false, down: false, left: false, right: false };
+    let dgMouse = { x: 400, y: 300, down: false };
+    const dgCanvas = document.getElementById('dungeon-canvas');
+    const dgCtx = dgCanvas.getContext('2d');
+
+    function toggleDgAutoFire() {
+      dgAutoFire = !dgAutoFire;
+      document.getElementById('dg-autofire-btn').textContent = dgAutoFire ? '🎯自动普攻:开' : '🎯手动点射';
+    }
+
+    function launchDungeon(missionId) {
+      const m = BOUNTY_MISSIONS.find(x => x.id === missionId);
+      const df = BOUNTY_DIFFS[selectedDiff];
+      const hero = state.disciples.find(d => d.id === selectedHeroId) || state.disciples[0];
+      if (!m || !hero) return;
+
+      closeModal('bounty-modal');
+      const ds = getDiscipleStats(hero);
+      const wp = getArtById(hero.weaponId);
+      const swLv = state.dgSwordLv || 0;
+      const maxHp = Math.floor((140 + hero.realm * 65 + ds.pow * 0.45) * (1 + swLv * 0.15));
+      const maxMp = Math.floor((100 + hero.realm * 20) * (1 + swLv * 0.1));
+      const atk = Math.floor(Math.max(18, ds.pow * 0.42) * (1 + swLv * 0.22));
+
+      let shield = 0, ultBoost = 1;
+      if (state.bag.shieldTalisman > 0) { state.bag.shieldTalisman--; shield = Math.floor(maxHp * 0.45); }
+      if (state.bag.ultTalisman > 0) { state.bag.ultTalisman--; ultBoost = 1.4; }
+
+      const W = 900, H = 560; // 逻辑像素竞技场尺寸（自适应屏幕居中缩放）
+      dg = {
+        W, H,
+        mission: m, diff: df, hero,
+        elem: hero.elem,
+        p: {
+          x: W / 2, y: H * 0.76,
+          hp: maxHp, maxHp, shield, maxShield: shield,
+          mp: maxMp, maxMp,
+          atk, ultBoost,
+          spd: Math.min(340, 210 + ds.moveSpd * 28),
+          projCol: ds.projCol,
+          invuln: 0, dashT: 0, dashVx: 0, dashVy: 0,
+          fireCd: 0, sk1Cd: 0, sk2Cd: 0, sk3Cd: 0, potCd: 0,
+          facing: -Math.PI / 2, hurtFlash: 0,
+          afterimages: []
+        },
+        boss: null,
+        mobs: [],
+        pBullets: [],
+        eBullets: [],
+        telegraphs: [], // 地面红色预警圈与激光带！
+        pickups: [],
+        chests: [],
+        floats: [],
+        elapsed: 0,
+        phase2Announced: false,
+        kills: 0,
+        dodges: 0,
+        hitsTaken: 0,
+        score: 0,
+        spawnCd: 0.6,
+        waveDone: false,
+        shake: 0,
+        hurtVignette: 0
+      };
+
+      // 按不同任务初始化关卡结构！
+      if (m.type === 'boss' || m.type === 'boss2') {
+        spawnDgBoss();
+        spawnDgMob(2);
+      } else if (m.type === 'survive') {
+        spawnDgMob(4);
+      } else if (m.type === 'treasure') {
+        const spots = [[150, 140], [W - 150, 140], [160, H - 130], [W - 160, H - 130]];
+        spots.forEach((pt, idx) => dg.chests.push({ id: idx, x: pt[0], y: pt[1], prog: 0, opened: false }));
+        spawnDgMob(3);
+      }
+
+      document.getElementById('dg-hero-name').textContent = `🧙 ${hero.name} [${REALMS[hero.realm].name}]`;
+      document.getElementById('dg-hero-weapon').textContent = wp ? `${wp.emoji}${wp.name}` : '基础飞剑';
+      document.getElementById('dg-shield-wrap').style.display = shield > 0 ? 'block' : 'none';
+      document.getElementById('dungeon-overlay').classList.add('open');
+      dgActive = true;
+      resizeDgCanvas();
+      sfxBossHorn();
       saveState();
+    }
+
+    function spawnDgBoss() {
+      const df = dg.diff, m = dg.mission;
+      const baseHp = (m.type === 'boss2' ? 1400 : 820) * df.hpScale + dg.p.atk * (m.type === 'boss2' ? 32 : 22);
+      dg.boss = {
+        name: m.bossName,
+        x: dg.W / 2, y: 120,
+        hp: Math.floor(baseHp), maxHp: Math.floor(baseHp),
+        phase: 1,
+        spd: 72 * df.spdScale,
+        atkCd: 1.6,
+        skillIdx: 0,
+        hitFlash: 0,
+        charging: false, chargeVx: 0, chargeVy: 0, chargeT: 0
+      };
+    }
+
+    function spawnDgMob(cnt) {
+      const df = dg.diff;
+      for (let i = 0; i < cnt; i++) {
+        const side = Math.floor(Math.random() * 4);
+        let x = 80, y = 80;
+        if (side === 0) { x = 80 + Math.random() * (dg.W - 160); y = 55; }
+        else if (side === 1) { x = 80 + Math.random() * (dg.W - 160); y = dg.H - 55; }
+        else if (side === 2) { x = 55; y = 80 + Math.random() * (dg.H - 160); }
+        else { x = dg.W - 55; y = 80 + Math.random() * (dg.H - 160); }
+        const ranged = Math.random() < 0.42;
+        const hp = Math.floor((48 + dg.p.atk * 2.2) * df.hpScale);
+        dg.mobs.push({
+          x, y, hp, maxHp: hp, ranged,
+          spd: (ranged ? 65 : 98) * df.spdScale,
+          fireCd: 1.4 + Math.random() * 1.2,
+          hitFlash: 0
+        });
+      }
+    }
+
+    function resizeDgCanvas() {
+      if (!dgActive) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      dgCanvas.width = Math.floor(window.innerWidth * dpr);
+      dgCanvas.height = Math.floor(window.innerHeight * dpr);
+      dgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dgCtx.imageSmoothingEnabled = false;
+    }
+    window.addEventListener('resize', resizeDgCanvas);
+
+    // 键盘操控（WASD/方向键移动，1/K剑气，Space/2/L瞬步，3/U大招，Q/E嗑药）
+    window.addEventListener('keydown', e => {
+      if (!dgActive) return;
+      const k = e.key.toLowerCase();
+      if (k === 'w' || k === 'arrowup') dgKeys.up = true;
+      if (k === 's' || k === 'arrowdown') dgKeys.down = true;
+      if (k === 'a' || k === 'arrowleft') dgKeys.left = true;
+      if (k === 'd' || k === 'arrowright') dgKeys.right = true;
+      if (k === '1' || k === 'k') dgCastSkill(1);
+      if (k === ' ' || k === '2' || k === 'l') { e.preventDefault(); dgCastSkill(2); }
+      if (k === '3' || k === 'u') dgCastSkill(3);
+      if (k === 'q') dgUsePotion('hp');
+      if (k === 'e') dgUsePotion('mp');
+      if (k === 'j') dgMouse.down = true;
+    });
+    window.addEventListener('keyup', e => {
+      const k = e.key.toLowerCase();
+      if (k === 'w' || k === 'arrowup') dgKeys.up = false;
+      if (k === 's' || k === 'arrowdown') dgKeys.down = false;
+      if (k === 'a' || k === 'arrowleft') dgKeys.left = false;
+      if (k === 'd' || k === 'arrowright') dgKeys.right = false;
+      if (k === 'j') dgMouse.down = false;
+    });
+
+    function getDgViewTransform() {
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const sc = Math.min((vw - 16) / dg.W, (vh - 16) / dg.H);
+      return { sc, ox: (vw - dg.W * sc) / 2, oy: (vh - dg.H * sc) / 2 };
+    }
+
+    dgCanvas.addEventListener('pointermove', e => {
+      if (!dgActive || !dg) return;
+      const tf = getDgViewTransform();
+      dgMouse.x = (e.clientX - tf.ox) / tf.sc;
+      dgMouse.y = (e.clientY - tf.oy) / tf.sc;
+    });
+    dgCanvas.addEventListener('pointerdown', e => {
+      if (!dgActive || !dg) return;
+      const tf = getDgViewTransform();
+      dgMouse.x = (e.clientX - tf.ox) / tf.sc;
+      dgMouse.y = (e.clientY - tf.oy) / tf.sc;
+      dgMouse.down = true;
+    });
+    window.addEventListener('pointerup', () => { dgMouse.down = false; });
+
+    function getDgAimAngle() {
+      const p = dg.p;
+      if (dgAutoFire) {
+        const targets = dg.boss ? [dg.boss, ...dg.mobs] : dg.mobs;
+        if (targets.length) {
+          let best = targets[0], bd = 99999;
+          for (const t of targets) {
+            const d = Math.hypot(t.x - p.x, t.y - p.y);
+            if (d < bd) { bd = d; best = t; }
+          }
+          return Math.atan2(best.y - p.y, best.x - p.x);
+        }
+      }
+      return Math.atan2(dgMouse.y - p.y, dgMouse.x - p.x);
+    }
+
+    function dgCastSkill(num) {
+      if (!dgActive || !dg) return;
+      const p = dg.p;
+      if (num === 1) {
+        if (p.sk1Cd > 0 || p.mp < 18) return;
+        p.mp -= 18; p.sk1Cd = 2.4;
+        const ang = getDgAimAngle();
+        for (let i = -2; i <= 2; i++) {
+          const a = ang + i * 0.16;
+          dg.pBullets.push({ x: p.x, y: p.y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, dmg: p.atk * 1.65 * p.ultBoost, pierce: 2, r: 7, col: '#5cc8ff', life: 0.9 });
+        }
+        beep(720, 0.09, 'triangle', 0.08);
+      } else if (num === 2) {
+        if (p.sk2Cd > 0 || p.mp < 10) return;
+        p.mp -= 10; p.sk2Cd = 1.7;
+        let dx = (dgKeys.right ? 1 : 0) - (dgKeys.left ? 1 : 0);
+        let dy = (dgKeys.down ? 1 : 0) - (dgKeys.up ? 1 : 0);
+        if (dx === 0 && dy === 0) { const a = getDgAimAngle(); dx = Math.cos(a); dy = Math.sin(a); }
+        const len = Math.hypot(dx, dy) || 1;
+        p.dashVx = (dx / len) * 760; p.dashVy = (dy / len) * 760;
+        p.dashT = 0.17; p.invuln = Math.max(p.invuln, 0.40);
+        // 判定是否完美闪避附近弹幕/预警圈！
+        const nearDanger = dg.eBullets.some(b => Math.hypot(b.x - p.x, b.y - p.y) < 75) || dg.telegraphs.some(tg => tg.kind === 'circle' && Math.hypot(tg.x - p.x, tg.y - p.y) < tg.r + 18);
+        if (nearDanger) {
+          dg.dodges++; dg.score += 150;
+          dg.floats.push({ x: p.x, y: p.y - 24, text: '💨完美闪避 +150!', col: '#3dd598', life: 1.0, big: true });
+        }
+        beep(980, 0.07, 'sine', 0.07);
+      } else if (num === 3) {
+        if (p.sk3Cd > 0 || p.mp < 40) return;
+        p.mp -= 40; p.sk3Cd = 6.8;
+        dg.shake = 0.35;
+        sfxThunder();
+        // 法宝大招：全图锁定 Boss 与小怪降下 10 道剑雨！
+        const allT = dg.boss ? [dg.boss, ...dg.mobs] : dg.mobs;
+        for (let k = 0; k < 10; k++) {
+          const t = allT.length ? allT[k % allT.length] : { x: p.x + (Math.random() - 0.5) * 260, y: p.y + (Math.random() - 0.5) * 180 };
+          const sx = t.x + (Math.random() - 0.5) * 55, sy = t.y + (Math.random() - 0.5) * 55;
+          dg.telegraphs.push({ kind: 'player_rain', x: sx, y: sy, r: 44, t: 0.25 + k * 0.05, maxT: 0.35, dmg: p.atk * 2.4 * p.ultBoost });
+        }
+        dg.floats.push({ x: p.x, y: p.y - 28, text: '⚡法宝绝技·九霄剑雨!', col: '#f4b942', life: 1.1, big: true });
+      }
+    }
+
+    function dgUsePotion(kind) {
+      if (!dgActive || !dg) return;
+      const p = dg.p;
+      if (p.potCd > 0) return;
+      if (kind === 'hp') {
+        if (state.bag.hpPot <= 0) { showToast('❤️ 回血丹用光啦，回宗门备战坊补货！'); return; }
+        state.bag.hpPot--; p.potCd = 1.2;
+        const heal = Math.floor(p.maxHp * 0.5);
+        p.hp = Math.min(p.maxHp, p.hp + heal);
+        dg.floats.push({ x: p.x, y: p.y - 20, text: `❤️+${heal}`, col: '#3dd598', life: 1.0, big: true });
+        sfxCoin(false);
+      } else {
+        if (state.bag.mpPot <= 0) { showToast('💙 回蓝丹用光啦，回宗门备战坊补货！'); return; }
+        state.bag.mpPot--; p.potCd = 1.0;
+        const gain = Math.floor(p.maxMp * 0.6);
+        p.mp = Math.min(p.maxMp, p.mp + gain);
+        dg.floats.push({ x: p.x, y: p.y - 20, text: `💙+${gain}`, col: '#5cc8ff', life: 1.0, big: true });
+        sfxCoin(false);
+      }
+    }
+
+    function dgDamagePlayer(dmg) {
+      const p = dg.p;
+      if (p.invuln > 0) return;
+      p.invuln = 0.55; p.hurtFlash = 0.25; dg.hurtVignette = 0.45; dg.shake = 0.22; dg.hitsTaken++;
+      let rem = Math.max(4, Math.floor(dmg));
+      if (p.shield > 0) {
+        const absorb = Math.min(p.shield, rem);
+        p.shield -= absorb; rem -= absorb;
+        if (p.shield <= 0) dg.floats.push({ x: p.x, y: p.y - 24, text: '🛡️护盾破碎!', col: '#5cc8ff', life: 1.0, big: true });
+      }
+      if (rem > 0) {
+        p.hp = Math.max(0, p.hp - rem);
+        dg.floats.push({ x: p.x, y: p.y - 18, text: `-${rem}`, col: '#ff4d4d', life: 0.9, big: true });
+      }
+      beep(150, 0.12, 'sawtooth', 0.08);
+      if (p.hp <= 0) exitDungeon(false);
+    }
+
+    function updateDungeon(dt) {
+      if (!dgActive || !dg) return;
+      const p = dg.p, df = dg.diff, m = dg.mission;
+      dg.elapsed += dt;
+      if (dg.shake > 0) dg.shake = Math.max(0, dg.shake - dt);
+      if (dg.hurtVignette > 0) dg.hurtVignette = Math.max(0, dg.hurtVignette - dt * 1.4);
+
+      // 冷却与回蓝
+      p.mp = Math.min(p.maxMp, p.mp + 8.5 * dt);
+      if (p.invuln > 0) p.invuln -= dt;
+      if (p.hurtFlash > 0) p.hurtFlash -= dt;
+      if (p.fireCd > 0) p.fireCd -= dt;
+      if (p.sk1Cd > 0) p.sk1Cd -= dt;
+      if (p.sk2Cd > 0) p.sk2Cd -= dt;
+      if (p.sk3Cd > 0) p.sk3Cd -= dt;
+      if (p.potCd > 0) p.potCd -= dt;
+
+      // 玩家移动 / 瞬步冲刺
+      if (p.dashT > 0) {
+        p.dashT -= dt;
+        p.afterimages.push({ x: p.x, y: p.y, life: 0.25 });
+        p.x += p.dashVx * dt; p.y += p.dashVy * dt;
+      } else {
+        let mx = (dgKeys.right ? 1 : 0) - (dgKeys.left ? 1 : 0);
+        let my = (dgKeys.down ? 1 : 0) - (dgKeys.up ? 1 : 0);
+        if (mx !== 0 || my !== 0) {
+          const l = Math.hypot(mx, my);
+          p.x += (mx / l) * p.spd * dt;
+          p.y += (my / l) * p.spd * dt;
+        }
+      }
+      p.x = Math.max(36, Math.min(dg.W - 36, p.x));
+      p.y = Math.max(36, Math.min(dg.H - 36, p.y));
+      for (let i = p.afterimages.length - 1; i >= 0; i--) { p.afterimages[i].life -= dt; if (p.afterimages[i].life <= 0) p.afterimages.splice(i, 1); }
+
+      // 飞剑普攻（自动瞄准或按住鼠标）
+      const hasEnemies = dg.boss || dg.mobs.length > 0;
+      if ((dgMouse.down || (dgAutoFire && hasEnemies)) && p.fireCd <= 0) {
+        p.fireCd = 0.24;
+        const a = getDgAimAngle();
+        p.facing = a;
+        dg.pBullets.push({ x: p.x, y: p.y, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, dmg: p.atk, pierce: 0, r: 5, col: p.projCol, life: 1.0 });
+        beep(680, 0.03, 'triangle', 0.03);
+      }
+
+      // 任务特殊机制：生存试炼 / 夺宝踩箱
+      if (m.type === 'survive') {
+        dg.spawnCd -= dt;
+        if (dg.spawnCd <= 0 && dg.mobs.length < 10) {
+          dg.spawnCd = Math.max(1.5, 3.2 - dg.elapsed * 0.04);
+          spawnDgMob(2);
+          // 生存试炼还会随机丢预警红圈！
+          dg.telegraphs.push({ kind: 'circle', x: p.x + (Math.random() - 0.5) * 90, y: p.y + (Math.random() - 0.5) * 90, r: 52, t: 1.15, maxT: 1.15, dmg: 22 * df.dmgScale });
+        }
+        if (dg.elapsed >= m.duration) { exitDungeon(true); return; }
+      } else if (m.type === 'treasure') {
+        dg.spawnCd -= dt;
+        if (dg.spawnCd <= 0 && dg.mobs.length < 7) {
+          dg.spawnCd = 3.8;
+          spawnDgMob(1);
+          dg.telegraphs.push({ kind: 'circle', x: p.x, y: p.y, r: 50, t: 1.2, maxT: 1.2, dmg: 20 * df.dmgScale });
+        }
+        let openedCnt = 0;
+        for (const ch of dg.chests) {
+          if (ch.opened) { openedCnt++; continue; }
+          if (Math.hypot(ch.x - p.x, ch.y - p.y) < 46) {
+            ch.prog += dt * 0.9;
+            if (ch.prog >= 1) {
+              ch.opened = true; openedCnt++; dg.score += 220; sfxMerge();
+              dg.floats.push({ x: ch.x, y: ch.y - 20, text: '💎开启古箱 +220!', col: '#f4b942', life: 1.1, big: true });
+            }
+          }
+        }
+        if (openedCnt >= m.chests && !dg.boss && !dg.waveDone) {
+          dg.waveDone = true;
+          spawnDgBoss();
+          sfxBossHorn();
+          dg.floats.push({ x: dg.W / 2, y: 120, text: '⚠️ 守宝魔将现身！', col: '#ff6b6b', life: 1.5, big: true });
+        }
+      }
+
+      // Boss AI 与多阶段技能预警机制！
+      if (dg.boss) {
+        const b = dg.boss;
+        if (b.hitFlash > 0) b.hitFlash -= dt;
+        if (b.phase === 1 && b.hp <= b.maxHp * 0.5) {
+          b.phase = 2; dg.shake = 0.4; sfxBossHorn();
+          dg.floats.push({ x: b.x, y: b.y - 34, text: '🔥Boss狂暴二阶段!', col: '#ff4d4d', life: 1.5, big: true });
+        }
+        if (b.charging) {
+          b.chargeT -= dt;
+          b.x += b.chargeVx * dt; b.y += b.chargeVy * dt;
+          b.x = Math.max(50, Math.min(dg.W - 50, b.x)); b.y = Math.max(50, Math.min(dg.H - 50, b.y));
+          if (Math.hypot(b.x - p.x, b.y - p.y) < 42) dgDamagePlayer(28 * df.dmgScale);
+          if (b.chargeT <= 0) b.charging = false;
+        } else {
+          const ang = Math.atan2(p.y - b.y, p.x - b.x);
+          if (Math.hypot(p.x - b.x, p.y - b.y) > 120) {
+            b.x += Math.cos(ang) * b.spd * (b.phase === 2 ? 1.25 : 1) * dt;
+            b.y += Math.sin(ang) * b.spd * (b.phase === 2 ? 1.25 : 1) * dt;
+          }
+          if (Math.hypot(b.x - p.x, b.y - p.y) < 36) dgDamagePlayer(20 * df.dmgScale);
+
+          b.atkCd -= dt;
+          if (b.atkCd <= 0) {
+            b.atkCd = (b.phase === 2 ? 1.75 : 2.35) / df.spdScale;
+            const sk = b.skillIdx++ % 4;
+            if (sk === 0) {
+              // 技能1：扇形/环形妖火弹幕
+              const cnt = b.phase === 2 ? 12 : 7;
+              for (let i = 0; i < cnt; i++) {
+                const a = b.phase === 2 ? (i / cnt) * Math.PI * 2 + dg.elapsed : ang + (i - (cnt - 1) / 2) * 0.22;
+                dg.eBullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * 210 * df.spdScale, vy: Math.sin(a) * 210 * df.spdScale, dmg: 16 * df.dmgScale, r: 7, life: 4 });
+              }
+            } else if (sk === 1) {
+              // 技能2：红色地面预警落雷圈（2~3个！）
+              const rings = b.phase === 2 ? 3 : 2;
+              for (let i = 0; i < rings; i++) {
+                dg.telegraphs.push({ kind: 'circle', x: i === 0 ? p.x : p.x + (Math.random() - 0.5) * 180, y: i === 0 ? p.y : p.y + (Math.random() - 0.5) * 140, r: 58, t: 1.15, maxT: 1.15, dmg: 26 * df.dmgScale });
+              }
+            } else if (sk === 2) {
+              // 技能3：直线红色激光冲锋预警带！
+              dg.telegraphs.push({ kind: 'laser', x: b.x, y: b.y, ang, len: 520, w: 38, t: 1.05, maxT: 1.05, dmg: 30 * df.dmgScale, doCharge: true });
+            } else {
+              // 技能4：召唤秘境小怪协同夹击
+              if (dg.mobs.length < 5) spawnDgMob(b.phase === 2 ? 3 : 2);
+            }
+          }
+        }
+      }
+
+      // 小怪移动与攻击
+      for (const mob of dg.mobs) {
+        if (mob.hitFlash > 0) mob.hitFlash -= dt;
+        const a = Math.atan2(p.y - mob.y, p.x - mob.x);
+        const dist = Math.hypot(p.x - mob.x, p.y - mob.y);
+        if (!mob.ranged || dist > 180) {
+          mob.x += Math.cos(a) * mob.spd * dt;
+          mob.y += Math.sin(a) * mob.spd * dt;
+        }
+        if (dist < 24) dgDamagePlayer(14 * df.dmgScale);
+        if (mob.ranged) {
+          mob.fireCd -= dt;
+          if (mob.fireCd <= 0) {
+            mob.fireCd = 2.3 / df.spdScale;
+            dg.eBullets.push({ x: mob.x, y: mob.y, vx: Math.cos(a) * 195 * df.spdScale, vy: Math.sin(a) * 195 * df.spdScale, dmg: 13 * df.dmgScale, r: 5, life: 3.2 });
+          }
+        }
+      }
+
+      // 预警区倒计时引爆（玩家大招剑雨 + Boss 红圈/激光）
+      for (let i = dg.telegraphs.length - 1; i >= 0; i--) {
+        const tg = dg.telegraphs[i];
+        tg.t -= dt;
+        if (tg.t <= 0) {
+          dg.telegraphs.splice(i, 1);
+          if (tg.kind === 'player_rain') {
+            dg.floats.push({ x: tg.x, y: tg.y, text: '⚡', col: '#f4b942', life: 0.4, big: true });
+            if (dg.boss && Math.hypot(dg.boss.x - tg.x, dg.boss.y - tg.y) < tg.r + 30) hitDgEnemy(dg.boss, tg.dmg, true);
+            for (let mi = dg.mobs.length - 1; mi >= 0; mi--) {
+              if (Math.hypot(dg.mobs[mi].x - tg.x, dg.mobs[mi].y - tg.y) < tg.r + 18) hitDgEnemy(dg.mobs[mi], tg.dmg, false);
+            }
+          } else if (tg.kind === 'circle') {
+            dg.shake = 0.16; beep(180, 0.12, 'sawtooth', 0.06);
+            if (Math.hypot(p.x - tg.x, p.y - tg.y) < tg.r) dgDamagePlayer(tg.dmg);
+          } else if (tg.kind === 'laser') {
+            dg.shake = 0.24; sfxThunder();
+            // 判定玩家是否在激光带内
+            const dx = p.x - tg.x, dy = p.y - tg.y;
+            const along = dx * Math.cos(tg.ang) + dy * Math.sin(tg.ang);
+            const perp = Math.abs(-dx * Math.sin(tg.ang) + dy * Math.cos(tg.ang));
+            if (along > 0 && along < tg.len && perp < tg.w * 0.65) dgDamagePlayer(tg.dmg);
+            if (tg.doCharge && dg.boss) {
+              dg.boss.charging = true; dg.boss.chargeT = 0.42;
+              dg.boss.chargeVx = Math.cos(tg.ang) * 520; dg.boss.chargeVy = Math.sin(tg.ang) * 520;
+            }
+          }
+        }
+      }
+
+      // 玩家子弹命中判定
+      for (let i = dg.pBullets.length - 1; i >= 0; i--) {
+        const b = dg.pBullets[i];
+        b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+        if (b.life <= 0 || b.x < 0 || b.x > dg.W || b.y < 0 || b.y > dg.H) { dg.pBullets.splice(i, 1); continue; }
+        let hit = false;
+        if (dg.boss && Math.hypot(dg.boss.x - b.x, dg.boss.y - b.y) < 34 + b.r) {
+          hitDgEnemy(dg.boss, b.dmg, true); hit = true;
+        }
+        if (!hit || b.pierce > 0) {
+          for (let mi = dg.mobs.length - 1; mi >= 0; mi--) {
+            if (Math.hypot(dg.mobs[mi].x - b.x, dg.mobs[mi].y - b.y) < 18 + b.r) {
+              hitDgEnemy(dg.mobs[mi], b.dmg, false); hit = true;
+              if (b.pierce <= 0) break;
+            }
+          }
+        }
+        if (hit) {
+          if (b.pierce > 0) b.pierce--;
+          else dg.pBullets.splice(i, 1);
+        }
+      }
+
+      // 敌方弹幕命中玩家
+      for (let i = dg.eBullets.length - 1; i >= 0; i--) {
+        const b = dg.eBullets[i];
+        b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+        if (b.life <= 0 || b.x < 0 || b.x > dg.W || b.y < 0 || b.y > dg.H) { dg.eBullets.splice(i, 1); continue; }
+        if (Math.hypot(b.x - p.x, b.y - p.y) < 14 + b.r) {
+          dg.eBullets.splice(i, 1);
+          dgDamagePlayer(b.dmg);
+        }
+      }
+
+      // 掉落血蓝球磁吸
+      for (let i = dg.pickups.length - 1; i >= 0; i--) {
+        const pk = dg.pickups[i];
+        const dist = Math.hypot(p.x - pk.x, p.y - pk.y);
+        if (dist < 110) { pk.x += ((p.x - pk.x) / (dist || 1)) * 320 * dt; pk.y += ((p.y - pk.y) / (dist || 1)) * 320 * dt; }
+        if (dist < 22) {
+          dg.pickups.splice(i, 1);
+          if (pk.kind === 'hp') p.hp = Math.min(p.maxHp, p.hp + Math.floor(p.maxHp * 0.14));
+          else p.mp = Math.min(p.maxMp, p.mp + Math.floor(p.maxMp * 0.22));
+          sfxCoin(false);
+        }
+      }
+
+      for (let i = dg.floats.length - 1; i >= 0; i--) { dg.floats[i].y -= dt * 38; dg.floats[i].life -= dt * 1.3; if (dg.floats[i].life <= 0) dg.floats.splice(i, 1); }
+
+      updateDgHUD();
+    }
+
+    function hitDgEnemy(target, dmg, isBoss) {
+      const crit = Math.random() < 0.22;
+      const finalDmg = Math.floor(dmg * (crit ? 1.8 : 1));
+      target.hp -= finalDmg; target.hitFlash = 0.1;
+      dg.floats.push({ x: target.x + (Math.random() - 0.5) * 18, y: target.y - 20, text: (crit ? '💥' : '') + fmt(finalDmg), col: crit ? '#f4b942' : '#fff', life: 0.75, big: crit });
+      if (target.hp <= 0) {
+        if (isBoss) {
+          dg.score += 600;
+          dg.boss = null;
+          exitDungeon(true);
+        } else {
+          const idx = dg.mobs.indexOf(target);
+          if (idx !== -1) dg.mobs.splice(idx, 1);
+          dg.kills++; dg.score += 65;
+          if (Math.random() < 0.45) dg.pickups.push({ x: target.x, y: target.y, kind: Math.random() < 0.5 ? 'hp' : 'mp' });
+          beep(520, 0.05, 'square', 0.04);
+        }
+      }
+    }
+
+    function updateDgHUD() {
+      const p = dg.p, m = dg.mission;
+      document.getElementById('dg-hp-fill').style.width = Math.max(0, (p.hp / p.maxHp) * 100) + '%';
+      document.getElementById('dg-hp-txt').textContent = `HP ${Math.ceil(p.hp)}/${p.maxHp}`;
+      document.getElementById('dg-mp-fill').style.width = Math.max(0, (p.mp / p.maxMp) * 100) + '%';
+      document.getElementById('dg-mp-txt').textContent = `MP ${Math.ceil(p.mp)}/${p.maxMp}`;
+      if (p.maxShield > 0) {
+        document.getElementById('dg-shield-wrap').style.display = p.shield > 0 ? 'block' : 'none';
+        document.getElementById('dg-shield-fill').style.width = Math.max(0, (p.shield / p.maxShield) * 100) + '%';
+      }
+
+      if (dg.boss) {
+        document.getElementById('dg-boss-label').textContent = `👹 ${dg.boss.name} (${dg.diff.name})`;
+        document.getElementById('dg-boss-sub').textContent = dg.boss.phase === 2 ? '🔥狂暴二阶段!' : `HP ${fmt(Math.max(0, dg.boss.hp))}/${fmt(dg.boss.maxHp)}`;
+        document.getElementById('dg-boss-track').style.display = 'block';
+        document.getElementById('dg-boss-fill').style.width = Math.max(0, (dg.boss.hp / dg.boss.maxHp) * 100) + '%';
+      } else if (m.type === 'survive') {
+        const rem = Math.max(0, Math.ceil(m.duration - dg.elapsed));
+        document.getElementById('dg-boss-label').textContent = `⏳ 红雾坚守试炼 · 剩余 ${rem} 秒`;
+        document.getElementById('dg-boss-sub').textContent = `已斩妖 ${dg.kills}`;
+        document.getElementById('dg-boss-track').style.display = 'block';
+        document.getElementById('dg-boss-fill').style.width = Math.min(100, (dg.elapsed / m.duration) * 100) + '%';
+      } else if (m.type === 'treasure') {
+        const op = dg.chests.filter(c => c.opened).length;
+        document.getElementById('dg-boss-label').textContent = `💎 封印古箱：${op} / ${m.chests}`;
+        document.getElementById('dg-boss-sub').textContent = '走近宝箱停留即可开启！';
+        document.getElementById('dg-boss-track').style.display = 'block';
+        document.getElementById('dg-boss-fill').style.width = (op / m.chests) * 100 + '%';
+      }
+
+      document.getElementById('dg-score-txt').textContent = `评分 ${fmt(dg.score)}`;
+      const sec = Math.floor(dg.elapsed);
+      document.getElementById('dg-timer-txt').textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+
+      const setCd = (id, cd) => {
+        const el = document.getElementById(id);
+        el.classList.toggle('on', cd > 0);
+        if (cd > 0) el.textContent = cd.toFixed(1);
+      };
+      setCd('sk-cd-1', p.sk1Cd); setCd('sk-cd-2', p.sk2Cd); setCd('sk-cd-3', p.sk3Cd);
+      setCd('sk-cd-hp', p.potCd); setCd('sk-cd-mp', p.potCd);
+      document.getElementById('sk-hp-cnt').textContent = '×' + state.bag.hpPot;
+      document.getElementById('sk-mp-cnt').textContent = '×' + state.bag.mpPot;
+    }
+
+    function renderDungeon() {
+      if (!dgActive || !dg) return;
+      const vw = window.innerWidth, vh = window.innerHeight;
+      dgCtx.clearRect(0, 0, vw, vh);
+      dgCtx.fillStyle = '#0d0b14';
+      dgCtx.fillRect(0, 0, vw, vh);
+
+      const tf = getDgViewTransform();
+      dgCtx.save();
+      dgCtx.translate(tf.ox + (dg.shake > 0 ? (Math.random() - 0.5) * 10 : 0), tf.oy + (dg.shake > 0 ? (Math.random() - 0.5) * 10 : 0));
+      dgCtx.scale(tf.sc, tf.sc);
+
+      // 秘境像素石砖地牢地板
+      for (let y = 0; y < dg.H; y += 40) {
+        for (let x = 0; x < dg.W; x += 40) {
+          dgCtx.fillStyle = ((x / 40 + y / 40) % 2 === 0) ? '#1e1929' : '#241e30';
+          dgCtx.fillRect(x, y, 40, 40);
+          dgCtx.strokeStyle = '#14101c'; dgCtx.lineWidth = 1; dgCtx.strokeRect(x, y, 40, 40);
+        }
+      }
+      // 竞技场外墙像素砖框
+      dgCtx.strokeStyle = '#6e527a'; dgCtx.lineWidth = 10; dgCtx.strokeRect(5, 5, dg.W - 10, dg.H - 10);
+
+      // 夺宝宝箱
+      for (const ch of dg.chests) {
+        dgCtx.fillStyle = ch.opened ? '#4b5563' : '#f4b942';
+        dgCtx.fillRect(ch.x - 16, ch.y - 14, 32, 26);
+        dgCtx.strokeStyle = '#fff'; dgCtx.lineWidth = 2; dgCtx.strokeRect(ch.x - 16, ch.y - 14, 32, 26);
+        if (!ch.opened && ch.prog > 0) {
+          dgCtx.fillStyle = '#111'; dgCtx.fillRect(ch.x - 20, ch.y - 24, 40, 6);
+          dgCtx.fillStyle = '#3dd598'; dgCtx.fillRect(ch.x - 20, ch.y - 24, 40 * ch.prog, 6);
+        }
+      }
+
+      // 地面红色预警圈与激光带（哈迪斯/元气骑士风格高辨识度！）
+      for (const tg of dg.telegraphs) {
+        const ratio = 1 - Math.max(0, tg.t / tg.maxT);
+        if (tg.kind === 'player_rain') {
+          dgCtx.fillStyle = 'rgba(244, 185, 66, 0.25)';
+          dgCtx.beginPath(); dgCtx.arc(tg.x, tg.y, tg.r, 0, Math.PI * 2); dgCtx.fill();
+          dgCtx.strokeStyle = '#f4b942'; dgCtx.lineWidth = 2; dgCtx.stroke();
+        } else if (tg.kind === 'circle') {
+          dgCtx.fillStyle = 'rgba(220, 38, 38, 0.22)';
+          dgCtx.beginPath(); dgCtx.arc(tg.x, tg.y, tg.r, 0, Math.PI * 2); dgCtx.fill();
+          dgCtx.fillStyle = 'rgba(239, 68, 68, 0.42)';
+          dgCtx.beginPath(); dgCtx.arc(tg.x, tg.y, tg.r * ratio, 0, Math.PI * 2); dgCtx.fill();
+          dgCtx.strokeStyle = '#ff4d4d'; dgCtx.lineWidth = 2.5; dgCtx.stroke();
+        } else if (tg.kind === 'laser') {
+          dgCtx.save();
+          dgCtx.translate(tg.x, tg.y); dgCtx.rotate(tg.ang);
+          dgCtx.fillStyle = `rgba(239, 68, 68, ${0.22 + ratio * 0.35})`;
+          dgCtx.fillRect(0, -tg.w / 2, tg.len, tg.w);
+          dgCtx.strokeStyle = '#ff3b30'; dgCtx.lineWidth = 2;
+          dgCtx.strokeRect(0, -tg.w / 2, tg.len, tg.w);
+          dgCtx.restore();
+        }
+      }
+
+      // 掉落血蓝球
+      for (const pk of dg.pickups) {
+        dgCtx.fillStyle = pk.kind === 'hp' ? '#3dd598' : '#5cc8ff';
+        dgCtx.fillRect(pk.x - 6, pk.y - 6, 12, 12);
+        dgCtx.fillStyle = '#fff'; dgCtx.fillRect(pk.x - 2, pk.y - 2, 4, 4);
+      }
+
+      // 玩家瞬步残影 + 像素弟子本体 + 脚下冲刺光环
+      const p = dg.p, fr = Math.floor(dg.elapsed * 8) % 2;
+      for (const ai of p.afterimages) {
+        dgCtx.globalAlpha = ai.life * 2;
+        dgCtx.drawImage(SPRITES[`disc_${dg.hero.robe}_0`], ai.x - 18, ai.y - 18, 36, 36);
+      }
+      dgCtx.globalAlpha = 1;
+
+      if (p.sk2Cd <= 0) {
+        dgCtx.strokeStyle = 'rgba(92, 200, 255, 0.55)'; dgCtx.lineWidth = 2;
+        dgCtx.beginPath(); dgCtx.arc(p.x, p.y + 12, 16, 0, Math.PI * 2); dgCtx.stroke();
+      }
+      if (p.shield > 0) {
+        dgCtx.strokeStyle = 'rgba(56, 189, 248, 0.85)'; dgCtx.lineWidth = 2.5;
+        dgCtx.beginPath(); dgCtx.arc(p.x, p.y, 23, 0, Math.PI * 2); dgCtx.stroke();
+      }
+      dgCtx.globalAlpha = p.invuln > 0 && Math.floor(dg.elapsed * 20) % 2 === 0 ? 0.45 : 1;
+      dgCtx.drawImage(SPRITES[`disc_${dg.hero.robe}_${fr}`], p.x - 19, p.y - 19, 38, 38);
+      dgCtx.globalAlpha = 1;
+
+      // 秘境小怪与 Boss
+      for (const mob of dg.mobs) {
+        dgCtx.drawImage(SPRITES[`mob_${fr}`], mob.x - 16, mob.y - 16, 32, 32);
+        if (mob.hitFlash > 0) { dgCtx.fillStyle = 'rgba(255,255,255,0.65)'; dgCtx.fillRect(mob.x - 16, mob.y - 16, 32, 32); }
+        dgCtx.fillStyle = '#111'; dgCtx.fillRect(mob.x - 14, mob.y - 22, 28, 4);
+        dgCtx.fillStyle = '#f26457'; dgCtx.fillRect(mob.x - 14, mob.y - 22, 28 * Math.max(0, mob.hp / mob.maxHp), 4);
+      }
+      if (dg.boss) {
+        const b = dg.boss;
+        dgCtx.drawImage(SPRITES[`boss_${fr}`], b.x - 36, b.y - 36, 72, 72);
+        if (b.hitFlash > 0) { dgCtx.fillStyle = 'rgba(255,255,255,0.65)'; dgCtx.fillRect(b.x - 36, b.y - 36, 72, 72); }
+      }
+
+      // 玩家飞剑与敌方弹幕
+      for (const b of dg.pBullets) {
+        dgCtx.fillStyle = b.col; dgCtx.fillRect(b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
+        dgCtx.fillStyle = '#fff'; dgCtx.fillRect(b.x - 2, b.y - 2, 4, 4);
+      }
+      for (const b of dg.eBullets) {
+        dgCtx.fillStyle = '#ff3b30'; dgCtx.beginPath(); dgCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2); dgCtx.fill();
+        dgCtx.fillStyle = '#ffe07d'; dgCtx.beginPath(); dgCtx.arc(b.x, b.y, b.r * 0.45, 0, Math.PI * 2); dgCtx.fill();
+      }
+
+      // 跳字
+      for (const fl of dg.floats) {
+        dgCtx.globalAlpha = Math.max(0, fl.life);
+        dgCtx.font = `900 ${fl.big ? 17 : 13}px monospace`; dgCtx.textAlign = 'center';
+        dgCtx.fillStyle = '#000'; dgCtx.fillText(fl.text, fl.x + 1, fl.y + 1);
+        dgCtx.fillStyle = fl.col; dgCtx.fillText(fl.text, fl.x, fl.y);
+      }
+      dgCtx.globalAlpha = 1;
+      dgCtx.restore();
+
+      // 哈迪斯式受伤屏幕红边闪烁！
+      if (dg.hurtVignette > 0) {
+        dgCtx.strokeStyle = `rgba(220, 38, 38, ${dg.hurtVignette})`;
+        dgCtx.lineWidth = 28;
+        dgCtx.strokeRect(0, 0, vw, vh);
+      }
+    }
+
+    function exitDungeon(victory) {
+      if (!dgActive || !dg) return;
+      dgActive = false;
+      document.getElementById('dungeon-overlay').classList.remove('open');
+      dgKeys.up = dgKeys.down = dgKeys.left = dgKeys.right = false;
+
+      const m = dg.mission, df = dg.diff, p = dg.p;
+      const hpRatio = p.hp / p.maxHp;
+      const basePts = victory ? m.baseScore : Math.floor(m.baseScore * 0.2);
+      const hpBonus = victory ? Math.floor(hpRatio * 500) : 0;
+      const speedBonus = victory ? Math.max(0, Math.floor((60 - dg.elapsed) * 10)) : 0;
+      const rawTotal = basePts + dg.score + hpBonus + speedBonus;
+      const finalScore = Math.floor(rawTotal * df.mult);
+
+      let grade = 'C', gradeMult = 0.7, gradeCol = '#a6a095';
+      if (!victory) { grade = '败'; gradeMult = 0.25; gradeCol = '#f26457'; }
+      else if (finalScore >= 2400 * df.mult) { grade = 'S'; gradeMult = 1.5; gradeCol = '#f4b942'; }
+      else if (finalScore >= 1700 * df.mult) { grade = 'A'; gradeMult = 1.25; gradeCol = '#b78bfa'; }
+      else if (finalScore >= 1150 * df.mult) { grade = 'B'; gradeMult = 1.0; gradeCol = '#5cc8ff'; }
+
+      const contribGain = Math.max(8, Math.floor(m.baseContrib * df.mult * gradeMult));
+      const essenceGain = Math.max(150, Math.floor(getTotalRate() * (victory ? 30 : 6) * df.mult * gradeMult));
+      const repGain = victory ? Math.floor(15 * df.mult * gradeMult) : 3;
+      const tktGain = victory && (grade === 'S' || grade === 'A' || df.id >= 2) ? (df.id >= 2 ? 2 : 1) : 0;
+      let droppedArt = null;
+      if (victory && (grade === 'S' || df.id >= 2 || Math.random() < 0.45)) {
+        droppedArt = generateArtifact(Math.min(4, 2 + Math.floor(df.id / 2)));
+        state.artifacts.unshift(droppedArt);
+      }
+
+      state.contrib = (state.contrib || 0) + contribGain;
+      state.essence += essenceGain;
+      state.rep = (state.rep || 0) + repGain;
+      state.tickets += tktGain;
+      if (victory) state.stage = Math.max(state.stage, 1 + df.id + 1);
+
+      document.getElementById('dgr-title').textContent = victory ? `🏆 秘境通关 · ${m.name}` : `⚓ 秘境撤离 · ${m.name}`;
+      const gEl = document.getElementById('dgr-grade');
+      gEl.textContent = grade; gEl.style.color = gradeCol;
+      document.getElementById('dgr-score').textContent = `最终评分：${fmt(finalScore)}（${df.name} ×${df.mult}）`;
+      document.getElementById('dgr-detail').innerHTML =
+        `• 出战弟子：<b>${dg.hero.name}</b> ｜ 耗时：${dg.elapsed.toFixed(1)} 秒<br/>` +
+        `• 击杀小妖：${dg.kills} 只 ｜ 完美闪避：${dg.dodges} 次 ｜ 剩余血量：${Math.round(hpRatio * 100)}%<br/>` +
+        `• 评级系数：<b>${grade} 级（×${gradeMult}）</b>`;
+      document.getElementById('dgr-rewards').innerHTML =
+        `🎖️ 宗门贡献 <b>+${fmt(contribGain)}</b> ｜ 💎 灵髓 <b>+${fmt(essenceGain)}</b> ｜ ⭐ 声望 <b>+${repGain}</b>` +
+        (tktGain ? `<br/>🎟️ 天机令 <b>×${tktGain}</b>` : '') +
+        (droppedArt ? `<br/>🎁 掉落法宝：<span class="${RARITIES[droppedArt.rarity].cls}">[${RARITIES[droppedArt.rarity].name}] ${droppedArt.emoji}${droppedArt.name}</span>` : '');
+
+      dg = null;
+      sfxMerge();
+      document.getElementById('dg-result-modal').classList.add('open');
+      updateHUD(); renderSide(true); saveState();
     }
 
     function claimQuest() {
@@ -3015,6 +4227,7 @@
       document.getElementById('ui-herb').textContent = fmt(state.herb);
       document.getElementById('ui-pill').textContent = fmt(state.pill);
       document.getElementById('ui-ticket').textContent = state.tickets;
+      document.getElementById('ui-contrib').textContent = fmt(state.contrib || 0);
       document.getElementById('ui-rep').textContent = fmt(state.rep || 0);
       document.getElementById('ui-time-ico').textContent = seas.ico;
       document.getElementById('ui-season-txt').textContent = `第${state.year || 1}年·${seas.name.slice(0, 1)}`;
@@ -3069,16 +4282,23 @@
       const dt = Math.min(0.1, (now - lastT) / 1000);
       lastT = now;
 
-      updateSimulation(dt);
-      renderCanvas();
-      document.getElementById('ui-essence').textContent = fmt(state.essence) + ' 灵髓';
+      if (dgActive) {
+        updateDungeon(dt);
+        renderDungeon();
+        // 秘境战斗期间宗门依然在后台静默产出灵髓
+        state.essence += getTotalRate() * dt;
+      } else {
+        updateSimulation(dt);
+        renderCanvas();
+        document.getElementById('ui-essence').textContent = fmt(state.essence) + ' 灵髓';
 
-      uiAcc += dt;
-      if (uiAcc >= 0.3) {
-        uiAcc = 0;
-        updateHUD();
-        renderSide(false);
-        updateInspectorUI();
+        uiAcc += dt;
+        if (uiAcc >= 0.3) {
+          uiAcc = 0;
+          updateHUD();
+          renderSide(false);
+          updateInspectorUI();
+        }
       }
       saveAcc += dt;
       if (saveAcc >= 5) { saveAcc = 0; saveState(); }
