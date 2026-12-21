@@ -1535,6 +1535,8 @@
         rep: 0,
         bag: { hpPot: 3, mpPot: 3, shieldTalisman: 1, ultTalisman: 0 },
         dgSwordLv: 0,
+        maxFloor: 1,
+        manuals: {}, // 秘境随机掉落的绝学功法 { manualId: level }
         year: 1,
         seasonIdx: 0,
         seasonTimer: 36,
@@ -1606,6 +1608,8 @@
             p.contrib = p.contrib || 0;
             p.bag = Object.assign({ hpPot: 3, mpPot: 3, shieldTalisman: 1, ultTalisman: 0 }, p.bag || {});
             p.dgSwordLv = p.dgSwordLv || 0;
+            p.maxFloor = p.maxFloor || 1;
+            p.manuals = p.manuals || {};
             p.year = p.year || 1;
             p.seasonIdx = p.seasonIdx || 0;
             p.seasonTimer = p.seasonTimer || 36;
@@ -1764,10 +1768,11 @@
       const tech = 1 + (state.techs.rate || 0) * 0.35;
       const sect = 1 + getSectInfo().rateBonus;
       const repBonus = 1 + (state.rep || 0) * 0.001; // 每 100 声望全宗收益 +10%
+      const manBonus = 1 + ((state.manuals?.m_mana || 0) * 0.12) + ((state.manuals?.m_chaos || 0) * 0.25);
       const disc = 1 + state.disciples.reduce((s, d) => s + REALMS[d.realm].rate, 0);
       const stage = 1 + (state.stage - 1) * 0.12;
       const tide = Date.now() < state.tideUntil ? 3 : 1;
-      return tech * sect * repBonus * disc * stage * tide;
+      return tech * sect * repBonus * manBonus * disc * stage * tide;
     }
 
     function getTileEssenceRate(tiles, t) {
@@ -2403,24 +2408,54 @@
     }
 
     /* =====================================================================
-       8.5 宗门秘境悬赏板 + 备战商店 + 贡献宝阁 + 全屏手操 2D 像素动作秘境！
+       8.5 秘境绝学功法 + 秘境递增层数悬赏板 + 备战商店 + 贡献宝阁 + 全屏动作秘境！
        ===================================================================== */
+    const SECRET_MANUALS = [
+      { id: 'm_sword', name: '青云御剑诀', tier: 2, tierName: '灵阶', cls: 'rar-2', desc: '每重：秘境普攻伤害 +14%、攻速 +8%' },
+      { id: 'm_dash', name: '太虚凌波步', tier: 2, tierName: '灵阶', cls: 'rar-2', desc: '每重：瞬步冷却 -10%、秘境移速 +9%' },
+      { id: 'm_vital', name: '长生养元功', tier: 2, tierName: '灵阶', cls: 'rar-2', desc: '每重：秘境血量上限 +18%，斩妖回血' },
+      { id: 'm_mana', name: '吞天聚灵典', tier: 3, tierName: '玄阶', cls: 'rar-3', desc: '每重：秘境回蓝 +22%、全宗灵髓产速 +12%' },
+      { id: 'm_crit', name: '血煞破魔录', tier: 3, tierName: '玄阶', cls: 'rar-3', desc: '每重：秘境暴击率 +6%、暴伤 +22%' },
+      { id: 'm_thunder', name: '九霄引雷经', tier: 4, tierName: '地阶', cls: 'rar-4', desc: '每重：法宝大招威力 +28%、剑雨额外 +2道' },
+      { id: 'm_frost', name: '玄霜护体诀', tier: 4, tierName: '地阶', cls: 'rar-4', desc: '每重：进秘境永久自带 +18% 血量护盾！' },
+      { id: 'm_chaos', name: '混沌造化经', tier: 5, tierName: '天阶', cls: 'rar-5', desc: '每重：全宗产速 +25%、秘境全属性 +22%！' }
+    ];
+
+    function rollSecretManual(floor, diffId) {
+      const powerScore = floor + diffId * 1.4;
+      const r = Math.random();
+      let targetTier = 2;
+      if (powerScore >= 4.5 && r < 0.14) targetTier = 5;
+      else if (powerScore >= 2.8 && r < 0.36) targetTier = 4;
+      else if (powerScore >= 1.5 && r < 0.68) targetTier = 3;
+      const pool = SECRET_MANUALS.filter(x => x.tier <= targetTier);
+      const exact = SECRET_MANUALS.filter(x => x.tier === targetTier);
+      const src = exact.length ? exact : pool;
+      return src[Math.floor(Math.random() * src.length)];
+    }
+
+    function getFloorRecPower(floor, diffId) {
+      const df = BOUNTY_DIFFS[diffId] || BOUNTY_DIFFS[0];
+      return Math.floor(48 * Math.pow(1.62, floor - 1) * df.hpScale);
+    }
+
     const BOUNTY_MISSIONS = [
-      { id: 'boss_hunt', type: 'boss', name: '👹 斩首悬赏 · 血煞妖王殿', bossName: '血煞巨狼王', desc: '先清外围小妖，再与多阶段妖王正面交锋！躲避落雷红圈、血光激光与环形弹幕。', baseContrib: 45, baseScore: 1000 },
-      { id: 'survive', type: 'survive', name: '⏳ 生存试炼 · 红雾绝境', bossName: '红雾妖潮', desc: '在 35 秒内抵御源源不断的秘境小妖与精英远程弹幕，坚持到底且杀敌越多评分越高！', baseContrib: 40, baseScore: 900, duration: 35 },
-      { id: 'treasure', type: 'treasure', name: '💎 秘境夺宝 · 四象封印窟', bossName: '守宝丹魔', desc: '在布满红圈落雷与巡逻妖兽的古窟中走位开启 4 座封印宝箱，最后斩杀守宝妖将！', baseContrib: 55, baseScore: 1150, chests: 4 },
-      { id: 'abyss_boss', type: 'boss2', name: '👑 极难悬赏 · 九瞳双魔殿', bossName: '九瞳堕仙魔', desc: '高阶双机制首领！更密弹幕 + 连续冲锋激光，通关斩获巨额宗门贡献并高概率爆仙品法宝！', baseContrib: 85, baseScore: 1600 }
+      { id: 'boss_hunt', type: 'boss', name: '👹 斩首悬赏 · 血煞妖王殿', bossName: '血煞巨狼王', desc: '迎战多阶段机制妖王！随秘境层数升高解锁双激光、追踪三落雷与螺旋弹幕墙。', baseContrib: 45, baseScore: 1000 },
+      { id: 'survive', type: 'survive', name: '⏳ 生存试炼 · 红雾绝境', bossName: '红雾妖潮', desc: '在 35 秒内抵御密集小妖与红圈轰炸，坚持到底且杀敌越多评分越高！', baseContrib: 40, baseScore: 900, duration: 35 },
+      { id: 'treasure', type: 'treasure', name: '💎 秘境夺宝 · 四象封印窟', bossName: '守宝丹魔', desc: '走位踩点开启 4 座古箱（开箱当场随机爆资源/功法残卷！）再斩杀守宝妖将。', baseContrib: 55, baseScore: 1150, chests: 4 },
+      { id: 'abyss_boss', type: 'boss2', name: '👑 极难悬赏 · 九瞳双魔殿', bossName: '九瞳堕仙魔', desc: '高压 Boss 试炼！弹幕更密、技能更狠，通关必掉功法秘籍并极高概率出地/仙品法宝！', baseContrib: 85, baseScore: 1600 }
     ];
 
     const BOUNTY_DIFFS = [
       { id: 0, name: '普通', mult: 1.0, hpScale: 1.0, dmgScale: 1.0, spdScale: 1.0, color: '#3dd598' },
-      { id: 1, name: '困难', mult: 1.8, hpScale: 1.9, dmgScale: 1.35, spdScale: 1.15, color: '#5cc8ff' },
-      { id: 2, name: '噩梦', mult: 3.0, hpScale: 3.5, dmgScale: 1.8, spdScale: 1.3, color: '#b78bfa' },
-      { id: 3, name: '炼狱', mult: 5.0, hpScale: 6.5, dmgScale: 2.4, spdScale: 1.48, color: '#f26457' }
+      { id: 1, name: '困难', mult: 1.8, hpScale: 1.9, dmgScale: 1.4, spdScale: 1.15, color: '#5cc8ff' },
+      { id: 2, name: '噩梦', mult: 3.0, hpScale: 3.6, dmgScale: 1.95, spdScale: 1.32, color: '#b78bfa' },
+      { id: 3, name: '炼狱', mult: 5.0, hpScale: 6.8, dmgScale: 2.65, spdScale: 1.5, color: '#f26457' }
     ];
 
     let bountyTab = 'missions';
     let selectedDiff = 0;
+    let selectedFloor = 1;
     let selectedHeroId = null;
 
     function openBountyModal() {
@@ -2428,6 +2463,7 @@
         const best = [...state.disciples].sort((a, b) => getDiscipleStats(b).pow - getDiscipleStats(a).pow)[0];
         selectedHeroId = best ? best.id : null;
       }
+      selectedFloor = Math.min(state.maxFloor || 1, Math.max(1, selectedFloor));
       renderBountyModal();
       document.getElementById('bounty-modal').classList.add('open');
     }
@@ -2441,6 +2477,14 @@
     function renderBountyModal() {
       const box = document.getElementById('bounty-body');
       if (bountyTab === 'missions') {
+        const heroObj = state.disciples.find(d => d.id === selectedHeroId) || state.disciples[0];
+        const heroPow = heroObj ? getDiscipleStats(heroObj).pow : 0;
+        const recPow = getFloorRecPower(selectedFloor, selectedDiff);
+        const ratio = heroPow / Math.max(1, recPow);
+        const dangerTxt = ratio >= 1.05 ? '<span style="color:var(--jade);">✅ 战力稳健</span>'
+          : (ratio >= 0.65 ? '<span style="color:var(--gold);">⚠️ 有挑战(注意躲红圈+带丹药)</span>'
+          : '<span style="color:var(--crimson);">💀 极高危(越级强闯极易暴毙!)</span>');
+
         const heroOpts = state.disciples.map(d => {
           const ds = getDiscipleStats(d), rm = REALMS[d.realm], el = getElem(d.elem);
           const wp = getArtById(d.weaponId);
@@ -2457,25 +2501,37 @@
           </button>`).join('');
 
         const df = BOUNTY_DIFFS[selectedDiff];
+        const floorMult = +(1 + (selectedFloor - 1) * 0.55).toFixed(2);
         const mCards = BOUNTY_MISSIONS.map(m => {
-          const estContrib = Math.floor(m.baseContrib * df.mult);
+          const estContrib = Math.floor(m.baseContrib * df.mult * floorMult);
           return `
             <div class="card">
               <div class="card-top">
                 <div class="card-name">${m.name}</div>
-                <button class="btn btn-crimson" style="padding:5px 11px;" onclick="launchDungeon('${m.id}')">⚔️ 亲自出战</button>
+                <button class="btn btn-crimson" style="padding:5px 11px;" onclick="launchDungeon('${m.id}')">⚔️ 挑战第${selectedFloor}层</button>
               </div>
               <div class="card-desc">${m.desc}</div>
-              <div class="card-rate">基础贡献：🎖️+${estContrib} · 难度倍率 ×${df.mult} · 评分越高奖励越丰厚！</div>
+              <div class="card-rate">贡献 🎖️+${estContrib} · 随机掉 📖功法 / 🗡️法宝 / 🌿⚗️资源（层数越高品阶越逆天！）</div>
             </div>`;
         }).join('');
 
         box.innerHTML = `
-          <div style="font-size:12px;font-weight:800;color:var(--gold);">1. 选择由你亲自操作的出战弟子（WASD/方向键走位，空格瞬步躲技能，1/3放技能，Q/E嗑药）：</div>
-          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;max-height:118px;overflow-y:auto;">${heroOpts}</div>
-          <div style="font-size:12px;font-weight:800;color:var(--crimson);">2. 选择悬赏难度（难度越高，Boss 技能越密、贡献与分数倍率越高）：</div>
+          <div style="font-size:12px;font-weight:800;color:var(--gold);">1. 选择出战弟子（WASD/方向键走位，空格瞬步无敌帧，1/3放技能，Q/E嗑药）：</div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;max-height:110px;overflow-y:auto;">${heroOpts}</div>
+
+          <div class="card" style="padding:8px 10px;background:#1a1d20;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div style="font-size:12.5px;font-weight:900;color:var(--purple);">🏔️ 秘境层数：第 ${selectedFloor} 层 <span style="font-size:11px;color:var(--text-sub);">(已解锁最高第 ${state.maxFloor || 1} 层)</span></div>
+              <div style="display:flex;gap:5px;">
+                <button class="btn" style="padding:3px 9px;" ${selectedFloor <= 1 ? 'disabled' : ''} onclick="selectedFloor--;renderBountyModal();">◀ 降层刷宝</button>
+                <button class="btn btn-purple" style="padding:3px 9px;" ${selectedFloor >= (state.maxFloor || 1) ? 'disabled' : ''} onclick="selectedFloor++;renderBountyModal();">升层挑战 ▶</button>
+              </div>
+            </div>
+            <div style="font-size:11.5px;margin-top:5px;">当前弟子战力 <b class="mono">${fmt(heroPow)}</b> vs 本层推荐战力 <b class="mono" style="color:var(--gold);">${fmt(recPow)}</b> ｜ ${dangerTxt}</div>
+          </div>
+
           <div class="diff-row">${diffBtns}</div>
-          <div style="font-size:12px;font-weight:800;color:var(--jade);">3. 接取宗门秘境任务（携带：❤️回血丹×${state.bag.hpPot} 💙回蓝丹×${state.bag.mpPot} 🛡️护盾符×${state.bag.shieldTalisman}）：</div>
+          <div style="font-size:11.5px;font-weight:800;color:var(--jade);">行囊补给：❤️回血丹×${state.bag.hpPot} ｜ 💙回蓝丹×${state.bag.mpPot} ｜ 🛡️护盾符×${state.bag.shieldTalisman}（通关最高层自动解锁第 ${(state.maxFloor || 1) + 1} 层！）</div>
           ${mCards}`;
       } else if (bountyTab === 'supply') {
         const base = Math.max(80, Math.floor(getTotalRate() * 5));
@@ -2577,17 +2633,20 @@
       const ds = getDiscipleStats(hero);
       const wp = getArtById(hero.weaponId);
       const swLv = state.dgSwordLv || 0;
-      const maxHp = Math.floor((140 + hero.realm * 65 + ds.pow * 0.45) * (1 + swLv * 0.15));
+      const man = state.manuals || {};
+      const chaosB = 1 + (man.m_chaos || 0) * 0.22;
+      const maxHp = Math.floor((135 + hero.realm * 68 + ds.pow * 0.42) * (1 + swLv * 0.15 + (man.m_vital || 0) * 0.18) * chaosB);
       const maxMp = Math.floor((100 + hero.realm * 20) * (1 + swLv * 0.1));
-      const atk = Math.floor(Math.max(18, ds.pow * 0.42) * (1 + swLv * 0.22));
+      const atk = Math.floor(Math.max(16, ds.pow * 0.42) * (1 + swLv * 0.22 + (man.m_sword || 0) * 0.14) * chaosB);
 
-      let shield = 0, ultBoost = 1;
-      if (state.bag.shieldTalisman > 0) { state.bag.shieldTalisman--; shield = Math.floor(maxHp * 0.45); }
-      if (state.bag.ultTalisman > 0) { state.bag.ultTalisman--; ultBoost = 1.4; }
+      let shield = Math.floor(maxHp * (man.m_frost || 0) * 0.18), ultBoost = 1 + (man.m_thunder || 0) * 0.28;
+      if (state.bag.shieldTalisman > 0) { state.bag.shieldTalisman--; shield += Math.floor(maxHp * 0.45); }
+      if (state.bag.ultTalisman > 0) { state.bag.ultTalisman--; ultBoost += 0.4; }
 
-      const W = 900, H = 560; // 逻辑像素竞技场尺寸（自适应屏幕居中缩放）
+      const W = 900, H = 560;
+      const floor = selectedFloor;
       dg = {
-        W, H,
+        W, H, floor,
         mission: m, diff: df, hero,
         elem: hero.elem,
         p: {
@@ -2595,7 +2654,13 @@
           hp: maxHp, maxHp, shield, maxShield: shield,
           mp: maxMp, maxMp,
           atk, ultBoost,
-          spd: Math.min(340, 210 + ds.moveSpd * 28),
+          spd: Math.min(365, (205 + ds.moveSpd * 26) * (1 + (man.m_dash || 0) * 0.09)),
+          fireInterval: Math.max(0.11, 0.24 / (1 + (man.m_sword || 0) * 0.08)),
+          dashCdBase: Math.max(0.75, 1.7 * Math.pow(0.9, man.m_dash || 0)),
+          mpRegen: 8.5 * (1 + (man.m_mana || 0) * 0.22),
+          critRate: Math.min(0.78, 0.18 + (man.m_crit || 0) * 0.06),
+          critMult: 1.75 + (man.m_crit || 0) * 0.22,
+          rainCount: 10 + (man.m_thunder || 0) * 2,
           projCol: ds.projCol,
           invuln: 0, dashT: 0, dashVx: 0, dashVy: 0,
           fireCd: 0, sk1Cd: 0, sk2Cd: 0, sk3Cd: 0, potCd: 0,
@@ -2606,10 +2671,14 @@
         mobs: [],
         pBullets: [],
         eBullets: [],
-        telegraphs: [], // 地面红色预警圈与激光带！
+        telegraphs: [],
         pickups: [],
         chests: [],
         floats: [],
+        lootManuals: [], // 本局秘境中随机捡到的功法
+        lootArts: [],    // 本局秘境中随机捡到的法宝
+        lootHerb: 0,
+        lootPill: 0,
         elapsed: 0,
         phase2Announced: false,
         kills: 0,
@@ -2645,15 +2714,18 @@
     }
 
     function spawnDgBoss() {
-      const df = dg.diff, m = dg.mission;
-      const baseHp = (m.type === 'boss2' ? 1400 : 820) * df.hpScale + dg.p.atk * (m.type === 'boss2' ? 32 : 22);
+      const df = dg.diff, m = dg.mission, fl = dg.floor;
+      // 真实递增难度曲线（不跟玩家攻击力软缩放！必须靠养成/功法/法宝/走位过关！）
+      const floorHpScale = Math.pow(1.78, fl - 1);
+      const baseHp = (m.type === 'boss2' ? 1350 : 760) * floorHpScale * df.hpScale;
+      const floorSpd = 1 + (fl - 1) * 0.08;
       dg.boss = {
-        name: m.bossName,
+        name: `第${fl}层·${m.bossName}`,
         x: dg.W / 2, y: 120,
         hp: Math.floor(baseHp), maxHp: Math.floor(baseHp),
         phase: 1,
-        spd: 72 * df.spdScale,
-        atkCd: 1.6,
+        spd: 76 * df.spdScale * floorSpd,
+        atkCd: 1.5,
         skillIdx: 0,
         hitFlash: 0,
         charging: false, chargeVx: 0, chargeVy: 0, chargeT: 0
@@ -2661,7 +2733,8 @@
     }
 
     function spawnDgMob(cnt) {
-      const df = dg.diff;
+      const df = dg.diff, fl = dg.floor;
+      const floorHpScale = Math.pow(1.68, fl - 1);
       for (let i = 0; i < cnt; i++) {
         const side = Math.floor(Math.random() * 4);
         let x = 80, y = 80;
@@ -2669,12 +2742,12 @@
         else if (side === 1) { x = 80 + Math.random() * (dg.W - 160); y = dg.H - 55; }
         else if (side === 2) { x = 55; y = 80 + Math.random() * (dg.H - 160); }
         else { x = dg.W - 55; y = 80 + Math.random() * (dg.H - 160); }
-        const ranged = Math.random() < 0.42;
-        const hp = Math.floor((48 + dg.p.atk * 2.2) * df.hpScale);
+        const ranged = Math.random() < (0.42 + Math.min(0.25, (fl - 1) * 0.06));
+        const hp = Math.floor(85 * floorHpScale * df.hpScale);
         dg.mobs.push({
           x, y, hp, maxHp: hp, ranged,
-          spd: (ranged ? 65 : 98) * df.spdScale,
-          fireCd: 1.4 + Math.random() * 1.2,
+          spd: (ranged ? 70 : 108) * df.spdScale * (1 + (fl - 1) * 0.06),
+          fireCd: Math.max(0.9, (1.9 - fl * 0.12) / df.spdScale) + Math.random() * 0.8,
           hitFlash: 0
         });
       }
@@ -2765,7 +2838,7 @@
         beep(720, 0.09, 'triangle', 0.08);
       } else if (num === 2) {
         if (p.sk2Cd > 0 || p.mp < 10) return;
-        p.mp -= 10; p.sk2Cd = 1.7;
+        p.mp -= 10; p.sk2Cd = p.dashCdBase || 1.7;
         let dx = (dgKeys.right ? 1 : 0) - (dgKeys.left ? 1 : 0);
         let dy = (dgKeys.down ? 1 : 0) - (dgKeys.up ? 1 : 0);
         if (dx === 0 && dy === 0) { const a = getDgAimAngle(); dx = Math.cos(a); dy = Math.sin(a); }
@@ -2786,7 +2859,7 @@
         sfxThunder();
         // 法宝大招：全图锁定 Boss 与小怪降下 10 道剑雨！
         const allT = dg.boss ? [dg.boss, ...dg.mobs] : dg.mobs;
-        for (let k = 0; k < 10; k++) {
+        for (let k = 0; k < (p.rainCount || 10); k++) {
           const t = allT.length ? allT[k % allT.length] : { x: p.x + (Math.random() - 0.5) * 260, y: p.y + (Math.random() - 0.5) * 180 };
           const sx = t.x + (Math.random() - 0.5) * 55, sy = t.y + (Math.random() - 0.5) * 55;
           dg.telegraphs.push({ kind: 'player_rain', x: sx, y: sy, r: 44, t: 0.25 + k * 0.05, maxT: 0.35, dmg: p.atk * 2.4 * p.ultBoost });
@@ -2842,7 +2915,7 @@
       if (dg.hurtVignette > 0) dg.hurtVignette = Math.max(0, dg.hurtVignette - dt * 1.4);
 
       // 冷却与回蓝
-      p.mp = Math.min(p.maxMp, p.mp + 8.5 * dt);
+      p.mp = Math.min(p.maxMp, p.mp + (p.mpRegen || 8.5) * dt);
       if (p.invuln > 0) p.invuln -= dt;
       if (p.hurtFlash > 0) p.hurtFlash -= dt;
       if (p.fireCd > 0) p.fireCd -= dt;
@@ -2872,7 +2945,7 @@
       // 飞剑普攻（自动瞄准或按住鼠标）
       const hasEnemies = dg.boss || dg.mobs.length > 0;
       if ((dgMouse.down || (dgAutoFire && hasEnemies)) && p.fireCd <= 0) {
-        p.fireCd = 0.24;
+        p.fireCd = p.fireInterval || 0.24;
         const a = getDgAimAngle();
         p.facing = a;
         dg.pBullets.push({ x: p.x, y: p.y, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, dmg: p.atk, pierce: 0, r: 5, col: p.projCol, life: 1.0 });
@@ -2903,7 +2976,10 @@
             ch.prog += dt * 0.9;
             if (ch.prog >= 1) {
               ch.opened = true; openedCnt++; dg.score += 220; sfxMerge();
-              dg.floats.push({ x: ch.x, y: ch.y - 20, text: '💎开启古箱 +220!', col: '#f4b942', life: 1.1, big: true });
+              dg.lootHerb += 6 * dg.floor; dg.lootPill += 2 * dg.floor;
+              if (Math.random() < 0.45) dg.pickups.push({ x: ch.x, y: ch.y, kind: 'manual' });
+              else dg.pickups.push({ x: ch.x, y: ch.y, kind: 'res' });
+              dg.floats.push({ x: ch.x, y: ch.y - 20, text: '💎开箱爆宝 +220!', col: '#f4b942', life: 1.1, big: true });
             }
           }
         }
@@ -2915,57 +2991,65 @@
         }
       }
 
-      // Boss AI 与多阶段技能预警机制！
+      // Boss AI 与随层数递增的多阶段高难技能预警机制！
+      const floorDmg = Math.pow(1.36, dg.floor - 1) * df.dmgScale;
+      const floorSpd = (1 + (dg.floor - 1) * 0.09) * df.spdScale;
       if (dg.boss) {
         const b = dg.boss;
         if (b.hitFlash > 0) b.hitFlash -= dt;
         if (b.phase === 1 && b.hp <= b.maxHp * 0.5) {
-          b.phase = 2; dg.shake = 0.4; sfxBossHorn();
+          b.phase = 2; dg.shake = 0.45; sfxBossHorn();
           dg.floats.push({ x: b.x, y: b.y - 34, text: '🔥Boss狂暴二阶段!', col: '#ff4d4d', life: 1.5, big: true });
         }
         if (b.charging) {
           b.chargeT -= dt;
           b.x += b.chargeVx * dt; b.y += b.chargeVy * dt;
           b.x = Math.max(50, Math.min(dg.W - 50, b.x)); b.y = Math.max(50, Math.min(dg.H - 50, b.y));
-          if (Math.hypot(b.x - p.x, b.y - p.y) < 42) dgDamagePlayer(28 * df.dmgScale);
+          if (Math.hypot(b.x - p.x, b.y - p.y) < 42) dgDamagePlayer(32 * floorDmg);
           if (b.chargeT <= 0) b.charging = false;
         } else {
           const ang = Math.atan2(p.y - b.y, p.x - b.x);
-          if (Math.hypot(p.x - b.x, p.y - b.y) > 120) {
-            b.x += Math.cos(ang) * b.spd * (b.phase === 2 ? 1.25 : 1) * dt;
-            b.y += Math.sin(ang) * b.spd * (b.phase === 2 ? 1.25 : 1) * dt;
+          if (Math.hypot(p.x - b.x, p.y - b.y) > 115) {
+            b.x += Math.cos(ang) * b.spd * (b.phase === 2 ? 1.28 : 1) * dt;
+            b.y += Math.sin(ang) * b.spd * (b.phase === 2 ? 1.28 : 1) * dt;
           }
-          if (Math.hypot(b.x - p.x, b.y - p.y) < 36) dgDamagePlayer(20 * df.dmgScale);
+          if (Math.hypot(b.x - p.x, b.y - p.y) < 36) dgDamagePlayer(24 * floorDmg);
 
           b.atkCd -= dt;
           if (b.atkCd <= 0) {
-            b.atkCd = (b.phase === 2 ? 1.75 : 2.35) / df.spdScale;
+            b.atkCd = Math.max(0.75, (b.phase === 2 ? 1.55 : 2.15) / floorSpd);
             const sk = b.skillIdx++ % 4;
             if (sk === 0) {
-              // 技能1：扇形/环形妖火弹幕
-              const cnt = b.phase === 2 ? 12 : 7;
+              // 技能1：随层数加码的扇形 / 360°螺旋妖火弹幕
+              const cnt = (b.phase === 2 ? 12 : 7) + Math.min(8, (dg.floor - 1) * 2);
               for (let i = 0; i < cnt; i++) {
-                const a = b.phase === 2 ? (i / cnt) * Math.PI * 2 + dg.elapsed : ang + (i - (cnt - 1) / 2) * 0.22;
-                dg.eBullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * 210 * df.spdScale, vy: Math.sin(a) * 210 * df.spdScale, dmg: 16 * df.dmgScale, r: 7, life: 4 });
+                const a = (b.phase === 2 || dg.floor >= 3) ? (i / cnt) * Math.PI * 2 + dg.elapsed * 2 : ang + (i - (cnt - 1) / 2) * 0.21;
+                dg.eBullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * 225 * floorSpd, vy: Math.sin(a) * 225 * floorSpd, dmg: 19 * floorDmg, r: 7, life: 4 });
               }
             } else if (sk === 1) {
-              // 技能2：红色地面预警落雷圈（2~3个！）
-              const rings = b.phase === 2 ? 3 : 2;
+              // 技能2：红色地面预警落雷圈（高层 3~5 连环落雷！）
+              const rings = (b.phase === 2 ? 3 : 2) + Math.min(3, dg.floor - 1);
+              const warnT = Math.max(0.75, 1.12 - (dg.floor - 1) * 0.06);
               for (let i = 0; i < rings; i++) {
-                dg.telegraphs.push({ kind: 'circle', x: i === 0 ? p.x : p.x + (Math.random() - 0.5) * 180, y: i === 0 ? p.y : p.y + (Math.random() - 0.5) * 140, r: 58, t: 1.15, maxT: 1.15, dmg: 26 * df.dmgScale });
+                dg.telegraphs.push({ kind: 'circle', x: i === 0 ? p.x : p.x + (Math.random() - 0.5) * 200, y: i === 0 ? p.y : p.y + (Math.random() - 0.5) * 150, r: 58 + Math.min(14, dg.floor * 2), t: warnT + i * 0.1, maxT: warnT + i * 0.1, dmg: 29 * floorDmg });
               }
             } else if (sk === 2) {
-              // 技能3：直线红色激光冲锋预警带！
-              dg.telegraphs.push({ kind: 'laser', x: b.x, y: b.y, ang, len: 520, w: 38, t: 1.05, maxT: 1.05, dmg: 30 * df.dmgScale, doCharge: true });
+              // 技能3：直线红光冲锋激光（第2层起发射交叉双激光！）
+              const warnT = Math.max(0.72, 1.02 - (dg.floor - 1) * 0.05);
+              dg.telegraphs.push({ kind: 'laser', x: b.x, y: b.y, ang, len: 560, w: 38, t: warnT, maxT: warnT, dmg: 34 * floorDmg, doCharge: true });
+              if (dg.floor >= 2 || b.phase === 2) {
+                dg.telegraphs.push({ kind: 'laser', x: b.x, y: b.y, ang: ang + 0.45, len: 520, w: 32, t: warnT + 0.1, maxT: warnT + 0.1, dmg: 28 * floorDmg, doCharge: false });
+                dg.telegraphs.push({ kind: 'laser', x: b.x, y: b.y, ang: ang - 0.45, len: 520, w: 32, t: warnT + 0.1, maxT: warnT + 0.1, dmg: 28 * floorDmg, doCharge: false });
+              }
             } else {
-              // 技能4：召唤秘境小怪协同夹击
-              if (dg.mobs.length < 5) spawnDgMob(b.phase === 2 ? 3 : 2);
+              // 技能4：召唤秘境小怪夹击
+              if (dg.mobs.length < 5 + Math.min(3, dg.floor)) spawnDgMob(b.phase === 2 ? 3 : 2);
             }
           }
         }
       }
 
-      // 小怪移动与攻击
+      // 小怪移动与随层数强化的攻击
       for (const mob of dg.mobs) {
         if (mob.hitFlash > 0) mob.hitFlash -= dt;
         const a = Math.atan2(p.y - mob.y, p.x - mob.x);
@@ -2974,12 +3058,16 @@
           mob.x += Math.cos(a) * mob.spd * dt;
           mob.y += Math.sin(a) * mob.spd * dt;
         }
-        if (dist < 24) dgDamagePlayer(14 * df.dmgScale);
+        if (dist < 24) dgDamagePlayer(16 * floorDmg);
         if (mob.ranged) {
           mob.fireCd -= dt;
           if (mob.fireCd <= 0) {
-            mob.fireCd = 2.3 / df.spdScale;
-            dg.eBullets.push({ x: mob.x, y: mob.y, vx: Math.cos(a) * 195 * df.spdScale, vy: Math.sin(a) * 195 * df.spdScale, dmg: 13 * df.dmgScale, r: 5, life: 3.2 });
+            mob.fireCd = Math.max(1.1, 2.2 / floorSpd);
+            const shots = dg.floor >= 3 ? 2 : 1;
+            for (let s = 0; s < shots; s++) {
+              const aa = a + (shots === 2 ? (s === 0 ? -0.14 : 0.14) : 0);
+              dg.eBullets.push({ x: mob.x, y: mob.y, vx: Math.cos(aa) * 205 * floorSpd, vy: Math.sin(aa) * 205 * floorSpd, dmg: 15 * floorDmg, r: 5, life: 3.2 });
+            }
           }
         }
       }
@@ -3048,15 +3136,26 @@
         }
       }
 
-      // 掉落血蓝球磁吸
+      // 掉落血蓝球 & 秘境功法/资源袋磁吸
       for (let i = dg.pickups.length - 1; i >= 0; i--) {
         const pk = dg.pickups[i];
         const dist = Math.hypot(p.x - pk.x, p.y - pk.y);
-        if (dist < 110) { pk.x += ((p.x - pk.x) / (dist || 1)) * 320 * dt; pk.y += ((p.y - pk.y) / (dist || 1)) * 320 * dt; }
-        if (dist < 22) {
+        if (dist < 120) { pk.x += ((p.x - pk.x) / (dist || 1)) * 340 * dt; pk.y += ((p.y - pk.y) / (dist || 1)) * 340 * dt; }
+        if (dist < 24) {
           dg.pickups.splice(i, 1);
           if (pk.kind === 'hp') p.hp = Math.min(p.maxHp, p.hp + Math.floor(p.maxHp * 0.14));
-          else p.mp = Math.min(p.maxMp, p.mp + Math.floor(p.maxMp * 0.22));
+          else if (pk.kind === 'mp') p.mp = Math.min(p.maxMp, p.mp + Math.floor(p.maxMp * 0.22));
+          else if (pk.kind === 'manual') {
+            const man = rollSecretManual(dg.floor, dg.diff.id);
+            state.manuals[man.id] = (state.manuals[man.id] || 0) + 1;
+            dg.lootManuals.push(man);
+            dg.floats.push({ x: p.x, y: p.y - 26, text: `📖拾获《${man.name}》!`, col: '#b78bfa', life: 1.2, big: true });
+            sfxMerge(); continue;
+          } else if (pk.kind === 'res') {
+            const h = 5 * dg.floor, pl = Math.max(1, dg.floor);
+            dg.lootHerb += h; dg.lootPill += pl;
+            dg.floats.push({ x: p.x, y: p.y - 22, text: `🌿+${h} ⚗️+${pl}`, col: '#3dd598', life: 1.0, big: false });
+          }
           sfxCoin(false);
         }
       }
@@ -3067,8 +3166,9 @@
     }
 
     function hitDgEnemy(target, dmg, isBoss) {
-      const crit = Math.random() < 0.22;
-      const finalDmg = Math.floor(dmg * (crit ? 1.8 : 1));
+      const p = dg.p;
+      const crit = Math.random() < (p.critRate || 0.2);
+      const finalDmg = Math.floor(dmg * (crit ? (p.critMult || 1.8) : 1));
       target.hp -= finalDmg; target.hitFlash = 0.1;
       dg.floats.push({ x: target.x + (Math.random() - 0.5) * 18, y: target.y - 20, text: (crit ? '💥' : '') + fmt(finalDmg), col: crit ? '#f4b942' : '#fff', life: 0.75, big: crit });
       if (target.hp <= 0) {
@@ -3080,7 +3180,11 @@
           const idx = dg.mobs.indexOf(target);
           if (idx !== -1) dg.mobs.splice(idx, 1);
           dg.kills++; dg.score += 65;
-          if (Math.random() < 0.45) dg.pickups.push({ x: target.x, y: target.y, kind: Math.random() < 0.5 ? 'hp' : 'mp' });
+          if ((state.manuals?.m_vital || 0) > 0) p.hp = Math.min(p.maxHp, p.hp + 4 * state.manuals.m_vital);
+          const dr = Math.random();
+          if (dr < 0.12) dg.pickups.push({ x: target.x, y: target.y, kind: 'manual' });
+          else if (dr < 0.34) dg.pickups.push({ x: target.x, y: target.y, kind: 'res' });
+          else if (dr < 0.64) dg.pickups.push({ x: target.x, y: target.y, kind: Math.random() < 0.5 ? 'hp' : 'mp' });
           beep(520, 0.05, 'square', 0.04);
         }
       }
@@ -3189,11 +3293,20 @@
         }
       }
 
-      // 掉落血蓝球
+      // 掉落血蓝球 & 秘境功法卷轴/资源袋
       for (const pk of dg.pickups) {
-        dgCtx.fillStyle = pk.kind === 'hp' ? '#3dd598' : '#5cc8ff';
-        dgCtx.fillRect(pk.x - 6, pk.y - 6, 12, 12);
-        dgCtx.fillStyle = '#fff'; dgCtx.fillRect(pk.x - 2, pk.y - 2, 4, 4);
+        if (pk.kind === 'manual') {
+          dgCtx.fillStyle = '#b78bfa'; dgCtx.fillRect(pk.x - 8, pk.y - 8, 16, 16);
+          dgCtx.strokeStyle = '#ffe07d'; dgCtx.lineWidth = 2; dgCtx.strokeRect(pk.x - 8, pk.y - 8, 16, 16);
+          dgCtx.font = '11px sans-serif'; dgCtx.textAlign = 'center'; dgCtx.fillText('📖', pk.x, pk.y + 4);
+        } else if (pk.kind === 'res') {
+          dgCtx.fillStyle = '#f4b942'; dgCtx.fillRect(pk.x - 7, pk.y - 7, 14, 14);
+          dgCtx.fillStyle = '#fff'; dgCtx.fillRect(pk.x - 2, pk.y - 2, 4, 4);
+        } else {
+          dgCtx.fillStyle = pk.kind === 'hp' ? '#3dd598' : '#5cc8ff';
+          dgCtx.fillRect(pk.x - 6, pk.y - 6, 12, 12);
+          dgCtx.fillStyle = '#fff'; dgCtx.fillRect(pk.x - 2, pk.y - 2, 4, 4);
+        }
       }
 
       // 玩家瞬步残影 + 像素弟子本体 + 脚下冲刺光环
@@ -3263,48 +3376,76 @@
       document.getElementById('dungeon-overlay').classList.remove('open');
       dgKeys.up = dgKeys.down = dgKeys.left = dgKeys.right = false;
 
-      const m = dg.mission, df = dg.diff, p = dg.p;
+      const m = dg.mission, df = dg.diff, p = dg.p, fl = dg.floor;
+      const floorMult = +(1 + (fl - 1) * 0.55).toFixed(2);
       const hpRatio = p.hp / p.maxHp;
       const basePts = victory ? m.baseScore : Math.floor(m.baseScore * 0.2);
       const hpBonus = victory ? Math.floor(hpRatio * 500) : 0;
       const speedBonus = victory ? Math.max(0, Math.floor((60 - dg.elapsed) * 10)) : 0;
       const rawTotal = basePts + dg.score + hpBonus + speedBonus;
-      const finalScore = Math.floor(rawTotal * df.mult);
+      const finalScore = Math.floor(rawTotal * df.mult * floorMult);
 
       let grade = 'C', gradeMult = 0.7, gradeCol = '#a6a095';
-      if (!victory) { grade = '败'; gradeMult = 0.25; gradeCol = '#f26457'; }
-      else if (finalScore >= 2400 * df.mult) { grade = 'S'; gradeMult = 1.5; gradeCol = '#f4b942'; }
-      else if (finalScore >= 1700 * df.mult) { grade = 'A'; gradeMult = 1.25; gradeCol = '#b78bfa'; }
-      else if (finalScore >= 1150 * df.mult) { grade = 'B'; gradeMult = 1.0; gradeCol = '#5cc8ff'; }
+      if (!victory) { grade = '败'; gradeMult = 0.2; gradeCol = '#f26457'; }
+      else if (finalScore >= 2400 * df.mult * floorMult) { grade = 'S'; gradeMult = 1.5; gradeCol = '#f4b942'; }
+      else if (finalScore >= 1700 * df.mult * floorMult) { grade = 'A'; gradeMult = 1.25; gradeCol = '#b78bfa'; }
+      else if (finalScore >= 1150 * df.mult * floorMult) { grade = 'B'; gradeMult = 1.0; gradeCol = '#5cc8ff'; }
 
-      const contribGain = Math.max(8, Math.floor(m.baseContrib * df.mult * gradeMult));
-      const essenceGain = Math.max(150, Math.floor(getTotalRate() * (victory ? 30 : 6) * df.mult * gradeMult));
-      const repGain = victory ? Math.floor(15 * df.mult * gradeMult) : 3;
-      const tktGain = victory && (grade === 'S' || grade === 'A' || df.id >= 2) ? (df.id >= 2 ? 2 : 1) : 0;
+      const contribGain = Math.max(6, Math.floor(m.baseContrib * df.mult * floorMult * gradeMult));
+      const essenceGain = Math.max(150, Math.floor(getTotalRate() * (victory ? 32 : 5) * df.mult * floorMult * gradeMult));
+      const herbGain = dg.lootHerb + (victory ? Math.floor(14 * fl * df.mult) : 0);
+      const pillGain = dg.lootPill + (victory ? Math.floor(4 * fl * df.mult) : 0);
+      const repGain = victory ? Math.floor(16 * df.mult * floorMult * gradeMult) : 2;
+      const tktGain = victory && (grade === 'S' || grade === 'A' || fl >= 2 || df.id >= 2) ? (fl >= 3 || df.id >= 2 ? 2 : 1) : 0;
+
+      // 通关随机掉落：法宝 + 秘境绝学功法！层数越高品质越好！
       let droppedArt = null;
-      if (victory && (grade === 'S' || df.id >= 2 || Math.random() < 0.45)) {
-        droppedArt = generateArtifact(Math.min(4, 2 + Math.floor(df.id / 2)));
+      const artMinRar = Math.min(5, 1 + Math.floor((fl + df.id) / 1.8));
+      if (victory && (grade === 'S' || fl >= 2 || df.id >= 1 || Math.random() < 0.6)) {
+        droppedArt = generateArtifact(artMinRar);
         state.artifacts.unshift(droppedArt);
+      }
+      if (victory && (m.type === 'boss2' || fl >= 2 || Math.random() < 0.7)) {
+        const man = rollSecretManual(fl, df.id);
+        state.manuals[man.id] = (state.manuals[man.id] || 0) + 1;
+        dg.lootManuals.push(man);
+      }
+
+      // 解锁下一层更高难度的秘境！
+      let unlockedNext = false;
+      if (victory && fl >= (state.maxFloor || 1)) {
+        state.maxFloor = fl + 1;
+        selectedFloor = state.maxFloor;
+        unlockedNext = true;
       }
 
       state.contrib = (state.contrib || 0) + contribGain;
       state.essence += essenceGain;
+      state.herb += herbGain;
+      state.pill += pillGain;
       state.rep = (state.rep || 0) + repGain;
       state.tickets += tktGain;
-      if (victory) state.stage = Math.max(state.stage, 1 + df.id + 1);
+      if (victory) state.stage = Math.max(state.stage, fl + df.id + 1);
 
-      document.getElementById('dgr-title').textContent = victory ? `🏆 秘境通关 · ${m.name}` : `⚓ 秘境撤离 · ${m.name}`;
+      const manualSummary = dg.lootManuals.length
+        ? `<br/>📖 习得秘境功法：` + dg.lootManuals.map(x => `<span class="${x.cls}">[${x.tierName}]《${x.name}》(第${state.manuals[x.id]}重)</span>`).join('、')
+        : '';
+
+      document.getElementById('dgr-title').textContent = victory ? `🏆 第${fl}层通关 · ${m.name}` : `⚓ 第${fl}层败退 · ${m.name}`;
       const gEl = document.getElementById('dgr-grade');
       gEl.textContent = grade; gEl.style.color = gradeCol;
-      document.getElementById('dgr-score').textContent = `最终评分：${fmt(finalScore)}（${df.name} ×${df.mult}）`;
+      document.getElementById('dgr-score').textContent = `最终评分：${fmt(finalScore)}（第${fl}层×${floorMult} · ${df.name}×${df.mult}）`;
       document.getElementById('dgr-detail').innerHTML =
         `• 出战弟子：<b>${dg.hero.name}</b> ｜ 耗时：${dg.elapsed.toFixed(1)} 秒<br/>` +
         `• 击杀小妖：${dg.kills} 只 ｜ 完美闪避：${dg.dodges} 次 ｜ 剩余血量：${Math.round(hpRatio * 100)}%<br/>` +
-        `• 评级系数：<b>${grade} 级（×${gradeMult}）</b>`;
+        `• 评级系数：<b>${grade} 级（×${gradeMult}）</b>` +
+        (unlockedNext ? `<br/><b style="color:var(--purple);">🔥 已解锁更高难度的【第 ${state.maxFloor} 层秘境】！奖励更丰厚！</b>` : '');
       document.getElementById('dgr-rewards').innerHTML =
-        `🎖️ 宗门贡献 <b>+${fmt(contribGain)}</b> ｜ 💎 灵髓 <b>+${fmt(essenceGain)}</b> ｜ ⭐ 声望 <b>+${repGain}</b>` +
-        (tktGain ? `<br/>🎟️ 天机令 <b>×${tktGain}</b>` : '') +
-        (droppedArt ? `<br/>🎁 掉落法宝：<span class="${RARITIES[droppedArt.rarity].cls}">[${RARITIES[droppedArt.rarity].name}] ${droppedArt.emoji}${droppedArt.name}</span>` : '');
+        `🎖️ 宗门贡献 <b>+${fmt(contribGain)}</b> ｜ 💎 灵髓 <b>+${fmt(essenceGain)}</b> ｜ ⭐ 声望 <b>+${repGain}</b><br/>` +
+        `🌿 灵草 <b>+${fmt(herbGain)}</b> ｜ ⚗️ 灵丹 <b>+${fmt(pillGain)}</b>` +
+        (tktGain ? ` ｜ 🎟️ 天机令 <b>×${tktGain}</b>` : '') +
+        (droppedArt ? `<br/>🎁 掉落装备：<span class="${RARITIES[droppedArt.rarity].cls}">[${RARITIES[droppedArt.rarity].name}] ${droppedArt.emoji}${droppedArt.name}</span>` : '') +
+        manualSummary;
 
       dg = null;
       sfxMerge();
@@ -3485,6 +3626,21 @@
             </div>`;
           }).join('');
       } else {
+        const manualsHtml = `
+          <div class="card" style="background:var(--purple-dim);border-color:var(--purple);">
+            <div class="card-name">📖 秘境绝学功法阁（闯秘境随机掉落叠重！）</div>
+            <div class="card-desc">高阶秘境掉落玄/地/天阶绝学，重复获得自动提升重数并永久强化全宗与秘境战力！</div>
+          </div>` + SECRET_MANUALS.map(mn => {
+            const lv = (state.manuals && state.manuals[mn.id]) || 0;
+            return `<div class="card" style="${lv > 0 ? 'border-color:var(--purple);' : 'opacity:0.55;'}">
+              <div class="card-top">
+                <div class="card-name ${mn.cls}">📖 [${mn.tierName}] 《${mn.name}》</div>
+                <span class="mono" style="font-size:11px;color:var(--gold);font-weight:800;">${lv > 0 ? '第 ' + lv + ' 重' : '未习得'}</span>
+              </div>
+              <div class="card-desc">${mn.desc}</div>
+            </div>`;
+          }).join('');
+
         box.innerHTML = `
           <div class="card" style="background:var(--gold-dim);border-color:var(--gold);">
             <div class="card-name">🏯 第二张像素地图：悬镜丹阁</div>
@@ -3499,7 +3655,7 @@
               <div class="card-top"><div class="card-name">${u.name} <span class="mono" style="color:var(--gold);font-size:11px;">${lv}/${u.maxLv}</span></div><div class="cost-tag mono">${max ? '圆满' : fmt(cost)}</div></div>
               <div class="card-desc">${u.desc}</div>
             </div>`;
-          }).join('');
+          }).join('') + manualsHtml;
       }
       box.scrollTop = prevScroll;
     }
