@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark-ash" data-pollution="tier-0">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>秽土仙录 · 青云外院 / 悬镜丹阁</title>
+  <style>
+    /* =========================================================
+       一、视觉变量与三套主题（暗黑焦墨 / 宣纸晨光 / 可玩老板键）
+       ========================================================= */
+    :root {
+      --bg-void: #0E0E0D;
+      --bg-panel: #161513;
+      --bg-elevated: #1F1D1A;
+      --bg-quote: #12110F;
+      --border-hairline: #2B2925;
+      --text-primary: #D8D2C5;
+      --text-muted: #847E73;
+      --accent-bronze: #9C8458;
+      --accent-vermilion: #9E3B33;
+      --accent-jade: #4E7368;
+      --accent-amber: #B07D42;
+
+      --vignette-opacity: 0;
+      --vignette-color: rgba(120, 28, 24, 0.25);
+
+      --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", serif;
+      --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    /* 污染度分级视觉钩子 */
+    [data-pollution="tier-0"] { --vignette-opacity: 0; }
+    [data-pollution="tier-1"] { --vignette-opacity: 0.15; --vignette-color: rgba(15, 14, 13, 0.75); }
+    [data-pollution="tier-2"] { --vignette-opacity: 0.25; --vignette-color: rgba(110, 74, 34, 0.22); }
+    [data-pollution="tier-3"] { --vignette-opacity: 0.45; --vignette-color: rgba(120, 28, 24, 0.28); }
+    [data-pollution="tier-4"] { --vignette-opacity: 0.72; --vignette-color: rgba(130, 24, 20, 0.42); --border-hairline: #422522; }
+    [data-pollution="tier-5"] { --vignette-opacity: 0.92; --vignette-color: rgba(140, 20, 18, 0.58); --border-hairline: #5C231E; }
+
+    /* 宣纸晨光主题 */
+    [data-theme="mortal-dawn"] {
+      --bg-void: #EFE9DD;
+      --bg-panel: #F7F3EA;
+      --bg-elevated: #EAE2D3;
+      --bg-quote: #F2ECE0;
+      --border-hairline: #DDD4C3;
+      --text-primary: #2B2926;
+      --text-muted: #7A7367;
+      --accent-bronze: #8A6D3B;
+      --accent-vermilion: #9A3B33;
+      --accent-jade: #4A6B5D;
+      --accent-amber: #9E6E35;
+      --vignette-opacity: 0 !important;
+    }
+
+    /* 可玩老板键：研发运维工单与异常日志台账 */
+    [data-theme="boss-mode"] {
+      --bg-void: #FFFFFF;
+      --bg-panel: #F8F9FA;
+      --bg-elevated: #EFF1F3;
+      --bg-quote: #F4F6F8;
+      --border-hairline: #D0D7DE;
+      --text-primary: #1F2328;
+      --text-muted: #656D76;
+      --accent-bronze: #0969DA;
+      --accent-vermilion: #CF222E;
+      --accent-jade: #1A7F37;
+      --accent-amber: #9A6700;
+      --vignette-opacity: 0 !important;
+      --font-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    /* =========================================================
+       二、基础重置与质感层
+       ========================================================= */
+    * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 1px; }
+
+    html, body {
+      height: 100%; width: 100%; overflow: hidden;
+      background-color: var(--bg-void); color: var(--text-primary);
+      font-family: var(--font-serif); font-size: 14.5px; line-height: 1.8; letter-spacing: 0.02em;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body, .panel, .topbar, .btn, .log-entry, .rule-card, .modal-box, .node-tab {
+      transition: background-color 1.4s ease, color 1.2s ease, border-color 1.2s ease;
+    }
+    [data-theme="boss-mode"] body,
+    [data-theme="boss-mode"] .panel,
+    [data-theme="boss-mode"] .topbar,
+    [data-theme="boss-mode"] .btn,
+    [data-theme="boss-mode"] .modal-box {
+      transition: none !important;
+    }
+
+    .noise-overlay {
+      position: fixed; inset: 0; z-index: 900; pointer-events: none;
+      opacity: 0.035; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    [data-theme="boss-mode"] .noise-overlay { display: none; }
+
+    .vignette-overlay {
+      position: fixed; inset: 0; z-index: 850; pointer-events: none;
+      opacity: var(--vignette-opacity);
+      background: radial-gradient(circle at center, transparent 52%, var(--vignette-color) 100%);
+      transition: opacity 1.2s ease;
+    }
+    [data-pollution="tier-3"] .vignette-overlay,
+    [data-pollution="tier-4"] .vignette-overlay {
+      animation: breatheVignette 6s ease-in-out infinite;
+    }
+    @keyframes breatheVignette {
+      0%, 100% { opacity: var(--vignette-opacity); }
+      50% { opacity: calc(var(--vignette-opacity) + 0.16); }
+    }
+
+    .dawn-light {
+      position: fixed; inset: 0; z-index: 840; pointer-events: none; opacity: 0;
+      background: linear-gradient(135deg, rgba(255, 248, 230, 0.55) 0%, transparent 55%);
+      transition: opacity 1.6s ease;
+    }
+    [data-theme="mortal-dawn"] .dawn-light { opacity: 1; }
+
+    /* 天生盲目边缘脉冲 */
+    .blind-pulse-left, .blind-pulse-right {
+      position: fixed; top: 44px; bottom: 0; width: 3px; z-index: 860;
+      pointer-events: none; opacity: 0; transition: opacity 0.6s ease;
+    }
+    .blind-pulse-left { left: 0; }
+    .blind-pulse-right { right: 0; }
+    body.is-blind:not(.is-boss) .blind-pulse-left,
+    body.is-blind:not(.is-boss) .blind-pulse-right {
+      opacity: 0.75;
+      animation: blindHeartbeat var(--blind-beat, 3.2s) ease-in-out infinite;
+      background: var(--blind-color, var(--accent-jade));
+    }
+    @keyframes blindHeartbeat {
+      0%, 100% { opacity: 0.12; }
+      20% { opacity: 0.85; }
+      40% { opacity: 0.25; }
+      55% { opacity: 0.7; }
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-hairline); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+
+    /* =========================================================
+       三、顶部状态条与三栏主布局
+       ========================================================= */
+    .app-shell {
+      display: flex; flex-direction: column; height: 100vh; max-width: 1440px; margin: 0 auto;
+      border-left: 1px solid var(--border-hairline); border-right: 1px solid var(--border-hairline);
+      background-color: var(--bg-panel); position: relative;
+    }
+
+    .topbar {
+      height: 44px; min-height: 44px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px; border-bottom: 1px solid var(--border-hairline); background-color: var(--bg-void);
+      font-size: 13px; gap: 8px; z-index: 20;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .game-title { font-weight: 600; letter-spacing: 0.1em; color: var(--text-primary); }
+    .crumb-sep { color: var(--text-muted); }
+    .crumb-node { color: var(--accent-bronze); }
+
+    .topbar-center { display: flex; align-items: center; gap: 8px; font-size: 12.5px; white-space: nowrap; }
+    .time-dot { width: 7px; height: 7px; display: inline-block; background-color: var(--accent-jade); }
+    .time-dot.is-night { background-color: var(--accent-vermilion); }
+    .time-dot.is-dusk { background-color: var(--accent-amber); }
+
+    .topbar-right { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; overflow-x: auto; }
+    .top-btn {
+      background: transparent; border: 1px solid transparent; color: var(--text-muted);
+      font-family: var(--font-mono); font-size: 11.5px; padding: 3px 6px; cursor: pointer; white-space: nowrap;
+    }
+    .top-btn:hover { color: var(--text-primary); border-color: var(--border-hairline); background: var(--bg-elevated); }
+    .top-btn.active { color: var(--accent-bronze); border-color: var(--accent-bronze); }
+
+    .workspace {
+      flex: 1; display: grid; grid-template-columns: 280px minmax(520px, 1fr) 340px;
+      overflow: hidden; min-height: 0;
+    }
+    .col-left, .col-mid, .col-right { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    .col-left { border-right: 1px solid var(--border-hairline); background: var(--bg-panel); }
+    .col-mid { background: var(--bg-void); }
+    .col-right { border-left: 1px solid var(--border-hairline); background: var(--bg-panel); }
+    .col-scroll { flex: 1; overflow-y: auto; padding: 14px 16px; min-height: 0; }
+
+    /* =========================================================
+       四、左栏：肉身、境界与数值
+       ========================================================= */
+    .section-label {
+      font-size: 11px; color: var(--text-muted); letter-spacing: 0.12em; text-transform: uppercase;
+      margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border-hairline);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .realm-box {
+      border: 1px solid var(--border-hairline); background: var(--bg-elevated); padding: 10px 12px; margin-bottom: 12px;
+    }
+    .realm-box.ready { border-color: var(--accent-bronze); }
+    .realm-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+    .realm-name { font-size: 16px; font-weight: 600; letter-spacing: 0.08em; }
+    .realm-sub { font-size: 11px; color: var(--accent-bronze); }
+    .realm-req { font-size: 11.5px; color: var(--text-muted); line-height: 1.5; margin-bottom: 8px; }
+
+    .stat-block { margin-bottom: 11px; }
+    .stat-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; margin-bottom: 3px; }
+    .stat-name { color: var(--text-muted); }
+    .stat-val { font-size: 12.5px; color: var(--text-primary); }
+
+    .bar-track { height: 5px; background: var(--bg-void); border: 1px solid var(--border-hairline); position: relative; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; transition: width 0.35s ease; }
+    .bar-hp { background: var(--accent-vermilion); }
+    .bar-san { background: var(--accent-jade); }
+    .bar-essence { background: var(--accent-bronze); }
+    .bar-comp { background: #6B8EAD; }
+
+    .poll-track { height: 7px; background: var(--bg-void); border: 1px solid var(--border-hairline); position: relative; }
+    .poll-zone-marker {
+      position: absolute; top: -1px; bottom: -1px; left: 40%; width: 35%;
+      border-left: 1px solid var(--accent-amber); border-right: 1px solid var(--accent-amber);
+      background: rgba(176, 125, 66, 0.14); pointer-events: none; z-index: 2;
+    }
+    .poll-fill { height: 100%; width: 0%; background: var(--text-muted); transition: width 0.35s ease, background-color 0.4s ease; position: relative; z-index: 1; }
+    [data-pollution="tier-2"] .poll-fill { background: var(--accent-amber); }
+    [data-pollution="tier-3"] .poll-fill { background: #C26A38; }
+    [data-pollution="tier-4"] .poll-fill,
+    [data-pollution="tier-5"] .poll-fill { background: var(--accent-vermilion); }
+
+    .poll-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+    .energy-dots { display: flex; gap: 5px; margin-top: 4px; }
+    .e-dot { width: 14px; height: 7px; border: 1px solid var(--border-hairline); background: var(--bg-void); }
+    .e-dot.filled { background: var(--text-primary); border-color: var(--text-primary); }
+
+    .gaze-row {
+      display: flex; align-items: center; justify-content: space-between; padding: 7px 10px;
+      border: 1px solid var(--border-hairline); background: var(--bg-void); margin-bottom: 12px;
+    }
+    .gaze-eyes { display: flex; gap: 5px; align-items: center; }
+    .eye-icon { width: 15px; height: 9px; stroke: var(--text-muted); fill: none; stroke-width: 1.2; }
+    .eye-icon.active { stroke: var(--accent-vermilion); }
+    .eye-icon.active circle { fill: var(--accent-vermilion); }
+
+    .destiny-badge {
+      border: 1px solid var(--border-hairline); background: var(--bg-elevated); padding: 9px 10px; margin-bottom: 10px;
+    }
+    .destiny-title { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 3px; }
+    .destiny-desc { font-size: 11.5px; color: var(--text-muted); line-height: 1.5; }
+
+    .tag-list { display: flex; flex-wrap: wrap; gap: 5px; }
+    .status-tag {
+      font-size: 11px; padding: 2px 6px; border: 1px solid var(--border-hairline);
+      color: var(--text-muted); background: var(--bg-void);
+    }
+    .status-tag.warn { border-color: var(--accent-vermilion); color: var(--accent-vermilion); }
+    .status-tag.good { border-color: var(--accent-jade); color: var(--accent-jade); }
+    .status-tag.amber { border-color: var(--accent-amber); color: var(--accent-amber); }
+
+    /* =========================================================
+       五、中栏：节点、待阅卷宗队列、日志与交互台
+       ========================================================= */
+    .node-bar {
+      display: flex; border-bottom: 1px solid var(--border-hairline); background: var(--bg-panel);
+      overflow-x: auto; flex-shrink: 0;
+    }
+    .node-tab {
+      flex: 1; min-width: 82px; padding: 9px 6px; background: transparent; border: none;
+      border-right: 1px solid var(--border-hairline); color: var(--text-muted); font-family: var(--font-serif);
+      font-size: 12.5px; cursor: pointer; text-align: center; white-space: nowrap; position: relative;
+    }
+    .node-tab:last-child { border-right: none; }
+    .node-tab:hover:not(:disabled) { color: var(--text-primary); background: var(--bg-elevated); }
+    .node-tab.active { color: var(--text-primary); background: var(--bg-void); font-weight: 600; }
+    .node-tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent-bronze); }
+    .node-tab:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .node-banner {
+      padding: 8px 16px; border-bottom: 1px solid var(--border-hairline); background: var(--bg-quote);
+      font-size: 12.5px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; gap: 8px;
+    }
+
+    /* 待阅卷宗队列（摸鱼模式核心） */
+    .queue-bar {
+      padding: 7px 16px; border-bottom: 1px solid var(--border-hairline); background: var(--bg-panel);
+      display: none; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; flex-wrap: wrap;
+    }
+    .queue-bar.visible { display: flex; }
+    .queue-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .q-chip {
+      font-size: 11.5px; padding: 2px 8px; border: 1px solid var(--accent-bronze); background: var(--bg-elevated);
+      color: var(--accent-bronze); cursor: pointer; font-family: var(--font-serif);
+    }
+    .q-chip:hover { background: var(--bg-void); }
+    .q-chip.urgent { border-color: var(--accent-vermilion); color: var(--accent-vermilion); }
+
+    .log-stream {
+      flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; min-height: 0;
+    }
+    .log-entry { opacity: 0.55; padding-bottom: 10px; border-bottom: 1px dashed var(--border-hairline); }
+    .log-entry:last-child { opacity: 1; border-bottom: none; }
+    .log-entry.recent { opacity: 0.85; }
+    .log-time { font-size: 11px; color: var(--text-muted); margin-bottom: 2px; }
+    .log-text { color: var(--text-primary); white-space: pre-line; }
+    .log-delta { margin-top: 3px; font-size: 11.5px; color: var(--accent-bronze); }
+    .log-whisper { margin-top: 5px; font-size: 12px; font-style: italic; color: var(--text-muted); opacity: 0.45; }
+    [data-pollution="tier-3"] .log-whisper,
+    [data-pollution="tier-4"] .log-whisper { opacity: 0.72; color: var(--accent-vermilion); }
+    [data-pollution="tier-4"]:not([data-theme="boss-mode"]) .log-text { text-shadow: 1px 0 rgba(158, 59, 51, 0.35); }
+
+    .action-dock {
+      border-top: 1px solid var(--border-hairline); background: var(--bg-panel); padding: 12px 16px; flex-shrink: 0;
+    }
+    .action-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .btn {
+      background: var(--bg-elevated); border: 1px solid var(--border-hairline); color: var(--text-primary);
+      font-family: var(--font-serif); font-size: 13px; padding: 8px 10px; cursor: pointer; text-align: left;
+      display: flex; flex-direction: column; gap: 2px; position: relative;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--text-muted); background: var(--bg-void); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+    .btn.bronze { border-color: var(--accent-bronze); }
+    .btn.vermilion { border-color: var(--accent-vermilion); }
+    .btn.locked-breakthrough {
+      opacity: 0.5; border-color: var(--accent-vermilion);
+      text-decoration: line-through; text-decoration-color: var(--accent-vermilion);
+    }
+
+    /* 事件抉择卡 */
+    .event-card { border: 1px solid var(--accent-bronze); background: var(--bg-quote); padding: 12px 14px; }
+    .event-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px solid var(--border-hairline);
+    }
+    .event-title { font-size: 14.5px; font-weight: 600; color: var(--accent-bronze); }
+    .event-desc { font-size: 13.5px; color: var(--text-primary); margin-bottom: 10px; line-height: 1.75; }
+    .choice-list { display: flex; flex-direction: column; gap: 7px; }
+    .choice-btn {
+      background: var(--bg-elevated); border: 1px solid var(--border-hairline); color: var(--text-primary);
+      padding: 8px 11px; text-align: left; cursor: pointer; font-family: var(--font-serif); font-size: 13px;
+      display: flex; align-items: flex-start; gap: 8px; line-height: 1.5;
+    }
+    .choice-btn:hover:not(:disabled) { border-color: var(--text-primary); background: var(--bg-void); }
+    .choice-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .choice-btn.is-aberration { border-style: dashed; border-color: var(--accent-amber); }
+    .choice-btn.is-bug { border-color: var(--accent-bronze); }
+
+    .c-tag {
+      font-family: var(--font-mono); font-size: 10.5px; padding: 1px 5px; border: 1px solid var(--border-hairline);
+      color: var(--text-muted); white-space: nowrap; margin-top: 2px; flex-shrink: 0;
+    }
+    .c-tag.bug { border-color: var(--accent-bronze); color: var(--accent-bronze); }
+    .c-tag.aberration { border-color: var(--accent-amber); color: var(--accent-amber); }
+    .c-tag.destiny { border-color: var(--accent-jade); color: var(--accent-jade); }
+
+    /* =========================================================
+       六、右栏：规则手册 / 废炉行囊 / 道心预案
+       ========================================================= */
+    .right-tabs { display: flex; border-bottom: 1px solid var(--border-hairline); flex-shrink: 0; }
+    .r-tab {
+      flex: 1; padding: 9px 4px; background: var(--bg-void); border: none;
+      border-right: 1px solid var(--border-hairline); color: var(--text-muted);
+      font-family: var(--font-serif); font-size: 12.5px; cursor: pointer;
+    }
+    .r-tab:last-child { border-right: none; }
+    .r-tab.active { background: var(--bg-panel); color: var(--text-primary); font-weight: 600; }
+
+    .rule-card {
+      border: 1px solid var(--border-hairline); border-left: 3px solid var(--text-muted);
+      background: var(--bg-quote); padding: 9px 11px; margin-bottom: 9px;
+    }
+    .rule-card.v-true { border-left-color: var(--accent-jade); }
+    .rule-card.v-fake { border-left-color: var(--accent-vermilion); }
+    .rule-card.v-loophole { border-left-color: var(--accent-amber); }
+    .rule-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
+    .rule-badge { font-family: var(--font-mono); font-size: 10.5px; padding: 1px 5px; border: 1px solid var(--border-hairline); color: var(--text-muted); }
+    .rule-badge.v-true { border-color: var(--accent-jade); color: var(--accent-jade); }
+    .rule-badge.v-fake { border-color: var(--accent-vermilion); color: var(--accent-vermilion); }
+    .rule-badge.v-loophole { border-color: var(--accent-amber); color: var(--accent-amber); }
+    .rule-body { font-size: 12.5px; color: var(--text-primary); line-height: 1.6; margin-bottom: 7px; }
+    .rule-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .mini-btn {
+      font-family: var(--font-mono); font-size: 11px; padding: 3px 7px; background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline); color: var(--text-primary); cursor: pointer;
+    }
+    .mini-btn:hover:not(:disabled) { border-color: var(--accent-bronze); }
+    .mini-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .mini-btn.amber { border-color: var(--accent-amber); color: var(--accent-amber); }
+    .mini-btn.jade { border-color: var(--accent-jade); color: var(--accent-jade); }
+    .mini-btn.vermilion { border-color: var(--accent-vermilion); color: var(--accent-vermilion); }
+
+    .recipe-card { border: 1px solid var(--border-hairline); background: var(--bg-quote); padding: 8px 10px; margin-bottom: 8px; }
+    .recipe-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+    .recipe-name { font-size: 12.5px; font-weight: 600; }
+    .recipe-cost { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
+    .recipe-eff { font-size: 11.5px; color: var(--accent-bronze); }
+
+    .inv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .inv-item {
+      border: 1px solid var(--border-hairline); background: var(--bg-void); padding: 6px 8px;
+      font-size: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+    }
+    .inv-row { display: flex; justify-content: space-between; align-items: center; }
+
+    /* 道心预案样式 */
+    .plan-slot {
+      border: 1px solid var(--border-hairline); background: var(--bg-quote); padding: 8px 10px; margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .plan-slot select {
+      background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border-hairline);
+      font-family: var(--font-serif); font-size: 11.5px; padding: 3px 5px; width: 100%; margin-top: 4px;
+    }
+
+    /* =========================================================
+       七、模态框、三问心魔特效与 Toast
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(8, 8, 7, 0.85); z-index: 500;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 700px; max-height: 88vh; overflow-y: auto;
+      background: var(--bg-panel); border: 1px solid var(--border-hairline); padding: 20px 22px;
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border-hairline);
+    }
+    .modal-title { font-size: 16px; font-weight: 600; letter-spacing: 0.08em; }
+
+    /* 三问心魔第一问：伪装系统致命报错 */
+    .fake-crash-box {
+      border: 2px solid #B83B33; background: #140B0A; padding: 18px;
+    }
+    .fake-crash-title {
+      color: #E04F44; font-family: var(--font-mono); font-size: 15px; font-weight: 700; margin-bottom: 10px;
+    }
+    .hidden-escape-btn {
+      background: transparent; border: none; font-family: var(--font-mono); font-size: 11px;
+      color: #4A443E; cursor: pointer; padding: 4px; text-align: right;
+    }
+    .hidden-escape-btn.hint-glow { color: #9C8458; text-decoration: underline; }
+    .hidden-escape-btn:hover { color: var(--text-primary); }
+
+    .destiny-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 9px; margin-top: 10px; }
+    .destiny-pick {
+      border: 1px solid var(--border-hairline); background: var(--bg-quote); padding: 10px;
+      cursor: pointer; display: flex; flex-direction: column; gap: 5px;
+    }
+    .destiny-pick:hover { border-color: var(--accent-bronze); background: var(--bg-elevated); }
+    .destiny-pick.selected { border-color: var(--accent-jade); background: var(--bg-elevated); }
+    .q-green { color: var(--accent-jade); }
+    .q-blue { color: #6B8EAD; }
+    .q-purple { color: #9C78A8; }
+    .q-gold { color: var(--accent-bronze); }
+
+    .shop-list { display: flex; flex-direction: column; gap: 8px; }
+    .shop-row {
+      border: 1px solid var(--border-hairline); background: var(--bg-quote); padding: 9px 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+
+    .toast-box {
+      position: fixed; top: 52px; left: 50%; transform: translateX(-50%); z-index: 950;
+      background: var(--bg-elevated); border: 1px solid var(--accent-bronze); color: var(--text-primary);
+      padding: 6px 14px; font-size: 12.5px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    .toast-box.show { opacity: 1; }
+
+    /* 窄屏响应式 */
+    .mobile-nav {
+      display: none; border-top: 1px solid var(--border-hairline); background: var(--bg-void); height: 42px; flex-shrink: 0;
+    }
+    .mobile-nav button {
+      flex: 1; background: transparent; border: none; border-right: 1px solid var(--border-hairline);
+      color: var(--text-muted); font-family: var(--font-serif); font-size: 13px; cursor: pointer;
+    }
+    .mobile-nav button.active { color: var(--accent-bronze); background: var(--bg-panel); }
+
+    @media (max-width: 1024px) {
+      .workspace { grid-template-columns: 1fr; }
+      .col-left, .col-mid, .col-right { display: none; border: none; }
+      .col-left.m-active, .col-mid.m-active, .col-right.m-active { display: flex; }
+      .mobile-nav { display: flex; }
+      .action-grid { grid-template-columns: repeat(2, 1fr); }
+      .topbar-left .game-title { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise-overlay"></div>
+  <div class="vignette-overlay"></div>
+  <div class="dawn-light"></div>
+  <div class="blind-pulse-left"></div>
+  <div class="blind-pulse-right"></div>
+  <div class="toast-box mono" id="toast"></div>
+
+  <div class="app-shell">
+    <!-- 顶部状态条 -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="game-title" id="ui-game-title">秽土仙录</span>
+        <span class="crumb-sep">/</span>
+        <span id="top-act-name">青云外院</span>
+        <span class="crumb-sep">·</span>
+        <span class="crumb-node" id="top-node-name">杂役厢房</span>
+      </div>
+      <div class="topbar-center mono">
+        <span class="time-dot" id="top-time-dot"></span>
+        <span id="top-time-text">第 1 日 · 白昼</span>
+        <span id="top-idle-timer" style="color:var(--accent-bronze); display:none;">[挂机 15s]</span>
+      </div>
+      <div class="topbar-right">
+        <button class="top-btn" id="btn-mode-toggle" onclick="togglePlayMode()">【速通手动】</button>
+        <button class="top-btn" id="btn-boss-toggle" onclick="toggleBossMode()">【Esc老板键】</button>
+        <button class="top-btn" id="btn-dawn-toggle" onclick="toggleDawnPreview()">【晨光】</button>
+        <button class="top-btn" onclick="openShop()">【道痕 <span id="top-daomarks">0</span>】</button>
+        <button class="top-btn" onclick="manualSave()">【存档】</button>
+        <button class="top-btn" onclick="confirmNewRun()">【新开局】</button>
+      </div>
+    </header>
+
+    <!-- 三栏工作区 -->
+    <main class="workspace">
+      <!-- 左栏：肉身与境界 -->
+      <aside class="col-left" id="col-left">
+        <div class="col-scroll">
+          <div class="section-label">
+            <span id="lbl-body-sec">肉身与境界</span>
+            <span class="mono" id="left-bug-count">卡Bug: 0</span>
+          </div>
+
+          <div class="realm-box" id="realm-box">
+            <div class="realm-header">
+              <span class="realm-name" id="stat-realm">凡躯</span>
+              <span class="realm-sub mono" id="stat-realm-next">下阶：炼气</span>
+            </div>
+            <div class="realm-req mono" id="stat-realm-req"></div>
+            <button class="mini-btn amber" id="btn-left-break" style="width:100%;" onclick="doAction('breakthrough')">尝试突破境界</button>
+          </div>
+
+          <div class="stat-block">
+            <div class="stat-row">
+              <span class="stat-name" id="lbl-hp">气血 (HP)</span>
+              <span class="stat-val mono" id="stat-hp">100 / 100</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill bar-hp" id="bar-hp"></div></div>
+          </div>
+
+          <div class="stat-block">
+            <div class="stat-row">
+              <span class="stat-name" id="lbl-san">定神 (SAN)</span>
+              <span class="stat-val mono" id="stat-san">100 / 100</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill bar-san" id="bar-san"></div></div>
+          </div>
+
+          <div class="stat-block">
+            <div class="stat-row">
+              <span class="stat-name" id="lbl-essence">灵髓</span>
+              <span class="stat-val mono" id="stat-essence">0</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill bar-essence" id="bar-essence"></div></div>
+          </div>
+
+          <div class="stat-block">
+            <div class="stat-row">
+              <span class="stat-name" id="lbl-energy">当前精力</span>
+              <span class="stat-val mono" id="stat-energy">3 / 3</span>
+            </div>
+            <div class="energy-dots" id="energy-dots"></div>
+          </div>
+
+          <div class="stat-block" id="poll-block">
+            <div class="stat-row">
+              <span class="stat-name" id="lbl-poll">污染度</span>
+              <span class="stat-val mono" id="stat-poll">0%</span>
+            </div>
+            <div class="poll-track" id="poll-track">
+              <div class="poll-zone-marker" title="40%~75% 畸变红利区"></div>
+              <div class="poll-fill" id="bar-poll"></div>
+            </div>
+            <div class="poll-meta mono">
+              <span id="stat-poll-tier">清明</span>
+              <span id="stat-poll-eff">效率 100%</span>
+            </div>
+          </div>
+
+          <!-- 内门专属：合规度 -->
+          <div class="stat-block" id="comp-block" style="display:none;">
+            <div class="stat-row">
+              <span class="stat-name" id="lbl-comp">内门合规度</span>
+              <span class="stat-val mono" id="stat-comp">70 / 100</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill bar-comp" id="bar-comp"></div></div>
+            <div class="poll-meta mono">
+              <span>≤35 触发夜抄</span>
+              <span>≥80 进暗库深层</span>
+            </div>
+          </div>
+
+          <div class="gaze-row">
+            <span class="stat-name" style="font-size:12.5px;" id="lbl-gaze">注视层数</span>
+            <div class="gaze-eyes" id="gaze-eyes"></div>
+          </div>
+
+          <div class="section-label"><span>开局命格</span></div>
+          <div id="destiny-list-box"></div>
+
+          <div class="section-label"><span>当前状态</span></div>
+          <div class="tag-list" id="status-tags"><span class="status-tag">无异常</span></div>
+        </div>
+      </aside>
+
+      <!-- 中栏：叙事与抉择 -->
+      <section class="col-mid m-active" id="col-mid">
+        <nav class="node-bar" id="node-bar"></nav>
+        <div class="node-banner">
+          <span id="node-desc"></span>
+          <span class="mono" id="node-hint" style="font-size:11px; white-space:nowrap;"></span>
+        </div>
+
+        <!-- 摸鱼模式：待阅卷宗队列 -->
+        <div class="queue-bar" id="queue-bar">
+          <span class="mono" style="font-size:11.5px; color:var(--text-muted);" id="lbl-queue">待阅卷宗 (0/4)：</span>
+          <div class="queue-chips" id="queue-chips"></div>
+        </div>
+
+        <div class="log-stream" id="log-stream"></div>
+        <div class="action-dock" id="action-dock"></div>
+      </section>
+
+      <!-- 右栏：规则手册 / 废炉行囊 / 道心预案 -->
+      <aside class="col-right" id="col-right">
+        <div class="right-tabs">
+          <button class="r-tab active" id="rtab-rules" onclick="switchRightTab('rules')">规则 (<span id="rule-count">0</span>)</button>
+          <button class="r-tab" id="rtab-furnace" onclick="switchRightTab('furnace')">废炉行囊</button>
+          <button class="r-tab" id="rtab-plan" onclick="switchRightTab('plan')">道心预案</button>
+        </div>
+        <div class="col-scroll" id="right-content"></div>
+      </aside>
+    </main>
+
+    <nav class="mobile-nav">
+      <button onclick="switchMobileCol('left')" id="mbtn-left">肉身数值</button>
+      <button onclick="switchMobileCol('mid')" id="mbtn-mid" class="active">叙事抉择</button>
+      <button onclick="switchMobileCol('right')" id="mbtn-right">手册预案</button>
+    </nav>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal-box" id="modal-box"></div>
+  </div>
+
+  <script>
+    /* =========================================================
+       一、静态数据配置：双幕节点、20条规则、10命格、6配方、商店
+       ========================================================= */
+    const ACT1_NODES = [
+      { id: 'dorm', name: '杂役厢房', bossName: '本地休眠区', desc: '窗纸泛黄，床底阴影潮湿，夜里常有指印贴在窗外。', hint: '休息 · 静坐 · 避夜' },
+      { id: 'furnace', name: '废炉坪', bossName: '编译节点', desc: '一尊裂了缝的青铜古炉，炉灰永远温热，偶有吞咽声。', hint: '炼丹 · 盲炼 · 哑仆' },
+      { id: 'woodshed', name: '柴房', bossName: '归档仓库', desc: '堆满发霉松木，东北角木板缝渗着暗红腥甜树脂。', hint: '拾柴 · 暗格 · 残纸' },
+      { id: 'well', name: '膳堂与井台', bossName: '冷却水池', desc: '井水暗青，晴天也照不出云，倒影总比人慢半拍。', hint: '打水 · 进食 · 验影' },
+      { id: 'stele', name: '外院碑林', bossName: '规范文档库', desc: '刻着宗门守则的石碑，部分字迹被刮花又新刻了歪字。', hint: '参碑 · 赵跛子 · 突破' },
+      { id: 'forest', name: '后山枯松林', bossName: '高负载沙箱', desc: '雾气垂至膝盖，枯松树皮生着形似闭合眼睑的结节。', hint: '高危采药 · 枯松眼结' }
+    ];
+
+    const ACT2_NODES = [
+      { id: 'corridor', name: '悬镜回廊', bossName: '网关审计廊', desc: '廊顶倒悬七十二面青铜古镜，经过时镜中倒影偶尔会比真人多眨一次眼。', hint: '青铜镜蜕 · 验脉礼' },
+      { id: 'pill_pavilion', name: '百草丹阁', bossName: '核心构建室', desc: '白檀香终日不散，贴着朱砂封条的玉匣里偶尔传出指甲挠木声。', hint: '玉匣灵芝 · 白面执事' },
+      { id: 'archive', name: '藏经暗库', bossName: '历史日志库', desc: '书架高不见顶，最深处封着三百年前初代老祖的断代手札。', hint: '瞎老道 · 无灵残碑' },
+      { id: 'law_hall', name: '执律堂', bossName: '风控合规部', desc: '堂上执律长老不言不语，专门用宗门条文给失态的内门弟子定罪。', hint: '伪规举报 · 清注视' },
+      { id: 'array_eye', name: '聚灵阵眼', bossName: '算力集群眼', desc: '灵气浓得凝成淡白冷雾，实际是地下秽息的排风口。', hint: '阵眼冷髓 · 金丹突破' }
+    ];
+
+    const RULES = [
+      // 第一幕 R01-R10
+      { id: 'R01', act: 1, title: '外院门规·第一条', truth: 'true', text: '亥时三刻起，红雾漫阶，凡外门弟子必须熄灭灯火、紧闭门窗，切勿窥视窗外。', note: '【真】夜间不可点灯窥视；提前贴【遮目符】可安全行动。' },
+      { id: 'R02', act: 1, title: '门外叩问', truth: 'fake', text: '夜半若闻敲门三声，且来者自称是同屋师兄、能准确报出你的生辰与今日所做之事，即可放心开门。', note: '【伪】诱杀伪条，绝不可开门，可编造假约定反问识破。' },
+      { id: 'R03', act: 1, title: '床底鞋规', truth: 'true', text: '就寝前请将布鞋鞋尖朝向门外整齐摆放。若次日醒来发现鞋尖朝内，今日绝不可去后山。', note: '【真】鞋尖朝内时强闯后山必遭重创；井水洗鞋或光脚可破局。' },
+      { id: 'R04', act: 1, title: '废炉添柴', truth: 'loophole', text: '废炉坪的青铜炉火不可熄灭。无论昼夜，若见炉火转为青白将熄，须立刻前往柴房取三捆松木投入。', note: '【半真/漏洞】与夜禁冲突；白天备柴在身或投秽物可无伤续火。' },
+      { id: 'R05', act: 1, title: '丹成三响', truth: 'fake', text: '开炉炼丹时，若炉盖自行震动并发出三声脆响，说明丹药已成极品，应立即深吸一口丹香并掀盖。', note: '【伪】毒香陷阱，听见三响须屏息退开，或拍香灰闷死药气。' },
+      { id: 'R06', act: 1, title: '柴房暗格', truth: 'fake', text: '柴房东北角的木板若渗出暗红树脂，不要擦拭，那是宗门前辈封存的灵血，用指尖沾取涂抹眉心可助感气。', note: '【伪】高污陷阱；以空瓶刮取带回废炉炼化方为正解。' },
+      { id: 'R07', act: 1, title: '井水映影', truth: 'true', text: '每日打水时务必低头看井口。若水中倒影与你的动作不一致，请立刻向井中吐一口唾沫，转身走开，切勿再看第二眼。', note: '【真】吐沫转身即可保平安；滴入【照妖铜水】可反向验真。' },
+      { id: 'R08', act: 1, title: '膳堂红肉', truth: 'loophole', text: '初一、十五及红雾之夜前的晚膳，若菜盆里出现没有骨头、微带甜腥的暗红肉片，必须全部吃完，不可剩在碗里。', note: '【半真/漏洞】倒掉必遭追索；悄悄埋入废炉灰烬可零污过关。' },
+      { id: 'R09', act: 1, title: '碑林诵规', truth: 'true', text: '在外院碑林参悟石碑时，若发现某条规则的最后一字是“看”或“笑”，请立刻闭眼默念“青云无目”三遍，不要把它读出声。', note: '【真】读出声叠2层注视；默念口诀或刮毁末字可规避。' },
+      { id: 'R10', act: 1, title: '红雾巡夜', truth: 'true', text: '当整座外院的灯笼同时变为暗红色，意味着“内门巡夜人”正在点名。听见喊到你的名字时，必须立刻应答“在”，否则会被视作逃奴抹杀。', note: '【真】第7日大劫核心；注视≤2直接应答，注视≥3须用【伪造符印】或【死人籍录】顶替。' },
+      // 第二幕 R11-R20
+      { id: 'R11', act: 2, title: '悬镜不回头', truth: 'true', text: '行经悬镜回廊，若听见镜面发出一声脆裂，或有人在身后轻唤你的道号，须保持匀速直行，切忌回头对视。', note: '【真】回头必叠2层注视；贴遮目符+香灰拍镜可夺【青铜镜蜕】。' },
+      { id: 'R12', act: 2, title: '镜影致歉', truth: 'fake', text: '若余光瞥见铜镜中的倒影比你多眨了一次眼，说明你今日道心有瑕、失了仪态，应立刻驻足向镜面作揖赔礼。', note: '【伪】作揖会被镜影认领，大幅扣神并提前招致替身抢位。' },
+      { id: 'R13', act: 2, title: '丹师不问材', truth: 'loophole', text: '在百草丹阁接取炼丹差事，凡贴有朱砂封条的玉匣，绝不可开口询问主材来历，亦不可私自截留。', note: '【半真/漏洞】只禁问不禁偷炼；切边投入随身废炉可产【玉匣灵芝】。' },
+      { id: 'R14', act: 2, title: '白檀息炉', truth: 'true', text: '丹阁常燃白檀香镇压药气。若见香炉青烟拧成麻花状贴地盘旋，务必立刻撤火封炉、退出丹房。', note: '【真】强行抢丹会重伤；撒入清心散或井水可拉直烟柱保丹。' },
+      { id: 'R15', act: 2, title: '长老授法', truth: 'fake', text: '每月朔望白面执事讲授丹道真意。凡内门弟子必须端坐闭目、全神倾听，途中绝不可睁眼或咳嗽打断。', note: '【伪】群体精神寄生；耳蜡塞耳或见袖口黑墨时重咳打断即可破局。' },
+      { id: 'R16', act: 2, title: '暗库禁火禁声', truth: 'true', text: '藏经暗库严禁明火与出声诵读。若听见背后有拖沓脚步尾随，请将一张写有真规的纸页平放书案再绕开。', note: '【真】平放真规可安抚守灵并与瞎老道建立信任。' },
+      { id: 'R17', act: 2, title: '暗库逐盲令', truth: 'fake', text: '藏经暗库深处常有一无目老道游荡，实乃走火入魔的废徒。凡见其搭话切勿交谈，密报执律堂赏灵髓一百。', note: '【伪】执律堂封口令；密报会永久失去瞎老道与初代真规线索。' },
+      { id: 'R18', act: 2, title: '执律自首条', truth: 'loophole', text: '凡内门弟子被古镜记名超过三次或仪态失常，须在三日内赴执律堂自首净心，逾期按叛宗格杀。', note: '【半真/漏洞】可用已标红【伪】规则反手检举古镜，化罚为赏。' },
+      { id: 'R19', act: 2, title: '聚灵三炷香', truth: 'true', text: '于聚灵阵眼吐纳闭关，单次不可超过三炷香。若闭目间感觉眼皮内侧结出细碎白霜，必须立刻收功睁眼。', note: '【真】硬撑会冻伤；以照妖铜水洗目或天生盲目可夺【阵眼冷髓】。' },
+      { id: 'R20', act: 2, title: '净身验脉礼', truth: 'loophole', text: '内门每逢初十行验脉礼。凡体内秽息稀薄、灵台澄澈者，乃上等仙苗，由丹阁长老亲自赐丹嘉奖。', note: '【半真/漏洞】内门要的是25%~55%的温顺容器！低污(<25%)反被强灌大补丹，须含树脂伪造脉象。' }
+    ];
+
+    const DESTINIES = [
+      { id: 'broken_furnace', name: '破损丹炉', q: '蓝', qClass: 'q-blue', rare: false, pos: '炼【污秽灵髓】与盲炼产出+30%；开局带松木×2、树脂×1', neg: '每次开炉炼丹额外 +4% 污染' },
+      { id: 'born_blind', name: '天生盲目', q: '紫', qClass: 'q-purple', rare: false, pos: '免疫按钮篡改；阵眼白霜与三问心魔第一问自带破绽提示', neg: '隐藏污染精确数字，仅以边缘脉冲提示' },
+      { id: 'paper_doll', name: '替死纸人', q: '紫', qClass: 'q-purple', rare: false, pos: '单局免死一次：陨落或满污时回溯清晨、污染重置45%', neg: '初始气血上限 -20，常规休息回复减半' },
+      { id: 'stingy_clerk', name: '抠门账房', q: '蓝', qClass: 'q-blue', rare: false, pos: '炼丹、制符与交易灵髓消耗 -25%', neg: '拒绝划算的诡异交易须额外耗 10 定神' },
+      { id: 'half_aberration', name: '半步诡躯', q: '金', qClass: 'q-gold', rare: true, pos: '畸变红利拓宽至 35%~85%；60%+扣神减半且效率再+15%', neg: '无法将污染降至 30% 以下' },
+      { id: 'copyist', name: '抄书匠', q: '绿', qClass: 'q-green', rare: false, pos: '拾取规则40%识破伪条；神识验真定神消耗减半(8)', neg: '每日白昼基础精力 -1' },
+      { id: 'night_walker', name: '夜游神', q: '紫', qClass: 'q-purple', rare: false, pos: '夜间首次违门规不叠注视；后山与阵眼掉率提升', neg: '白昼打坐效率 -30%' },
+      { id: 'incense_debtor', name: '香火债主', q: '蓝', qClass: 'q-blue', rare: false, pos: '开局带香灰×3；杂务额外顺走 1 份随机材料', neg: '每 3 天自动上供 25 灵髓，不足则 +2 注视' },
+      { id: 'fearless', name: '无心死士', q: '金', qClass: 'q-gold', rare: true, pos: '定神不低于 15；硬怼假规额外 +20~50 灵髓', neg: '选择装睡/逃避类选项固定扣 10 气血' },
+      { id: 'past_soul', name: '前世残魂', q: '紫', qClass: 'q-purple', rare: false, pos: '开局继承 2 条验真规则，自带 30 灵髓', neg: '开局自带 1 层注视' }
+    ];
+
+    const ITEMS = {
+      herb: { name: '发霉草药' }, well_water: { name: '暗青井水' }, resin: { name: '暗红树脂' },
+      pinewood: { name: '干松木' }, ash: { name: '炉底香灰' }, paper: { name: '黄纸' },
+      stone_dust: { name: '碑林石屑' }, rule_scrap: { name: '残缺规则纸片' }, pine_eye: { name: '枯松眼结' },
+      warm_ash: { name: '哑仆的温灰' }, dead_registry: { name: '死人籍录' },
+      qingxin: { name: '清心散', usable: true }, zhemu: { name: '遮目符', usable: true },
+      copper_water: { name: '照妖铜水', usable: true }, fake_seal: { name: '伪造符印' },
+      zhuji_pill: { name: '筑基秽丹', usable: true },
+      // 第二幕关键道具与三材
+      mirror_shed: { name: '青铜镜蜕', rare: true },
+      jade_lingzhi: { name: '玉匣灵芝', rare: true },
+      array_marrow: { name: '阵眼冷髓', rare: true },
+      true_rule_p1: { name: '初代镇世真规·上卷', rare: true },
+      no_spirit_stele: { name: '无灵残碑(二/三)', rare: true }
+    };
+
+    const RECIPES = [
+      { id: 'qingxin', name: '清心散', mats: { herb: 2, well_water: 1 }, energy: 1, essence: 10, poll: 0, out: { qingxin: 1 }, eff: '定神+25，污染-12%' },
+      { id: 'dirty_essence', name: '污秽灵髓', mats: { resin: 1, pinewood: 2 }, energy: 1, essence: 0, poll: 6, outEssence: 45, eff: '直接提纯 +45 灵髓' },
+      { id: 'zhemu', name: '遮目符', mats: { ash: 2, paper: 1 }, energy: 1, essence: 15, poll: 3, out: { zhemu: 1 }, eff: '免疫当夜门规反噬 / 拍镜夺蜕' },
+      { id: 'copper_water', name: '照妖铜水', mats: { well_water: 2, stone_dust: 1 }, energy: 1, essence: 25, sanCost: 5, poll: 5, out: { copper_water: 1 }, eff: '揭露 1 条规则真伪 / 洗目夺冷髓' },
+      { id: 'fake_seal', name: '伪造符印', mats: { rule_scrap: 1, resin: 1 }, energy: 2, essence: 40, poll: 10, out: { fake_seal: 1 }, eff: '大劫保命 / 执律反杀 / 空壳伪胎' },
+      { id: 'zhuji_pill', name: '筑基秽丹', mats: { pine_eye: 2, resin: 2, qingxin: 1 }, energy: 2, essence: 80, poll: 18, out: { zhuji_pill: 1 }, eff: '突破筑基必备（有温灰污染降至+8%）' }
+    ];
+
+    const SHOP_ITEMS = [
+      { id: 'notes_lv', name: '残缺前世笔记', max: 3, costs: [30, 60, 120], desc: '每级开局自动继承 2 条已验证规则真伪' },
+      { id: 'furnace_mem', name: '丹炉火候记忆', max: 1, costs: [50], desc: '开局解锁全部 6 个丹炉配方详单' },
+      { id: 'destiny_lv', name: '命格推演', max: 2, costs: [45, 90], desc: 'I级四选一；II级额外获得 1 次免费刷新' },
+      { id: 'rare_destiny', name: '高阶命格池解封', max: 1, costs: [100], desc: '解封金色命格【半步诡躯】【无心死士】' },
+      { id: 'dual_destiny', name: '双命格并存', max: 1, costs: [220], desc: '允许每局开局同时携带 2 个命格' },
+      { id: 'mirror_start', name: '碎裂铜镜', max: 1, costs: [65], desc: '开局自带【照妖铜水 ×1】' },
+      { id: 'badge_start', name: '外院旧腰牌', max: 1, costs: [80], desc: '开局自带 25 灵髓与赵跛子信任' },
+      { id: 'plan_slot', name: '分神一心', max: 1, costs: [75], desc: '永久额外解锁 +1 个道心挂机预案槽' },
+      { id: 'ancestor_seal', name: '祖师残印', max: 1, costs: [180], desc: '解锁藏经暗库深层暗门，可取【无灵残碑】' }
+    ];
+
+    const WHISPERS = [
+      '……炉灰里好像有东西在数你的肋骨。',
+      '……别回头，镜子里的你还没起身。',
+      '……纸条上写“可以开门”的那行字，墨迹是湿的。',
+      '……你呼出的白气，比昨天多了一股松木腥味。',
+      '……它在看着你。只是它没有眼睛。'
+    ];
+
+    const TAMPER_MAP = {
+      '打坐吐纳': '喂养脏腑',
+      '探索 / 杂务': '翻找尸灰',
+      '静坐降污': '听它低语',
+      '熄灯入夜': '把门打开',
+      '突破境界': '献出皮囊'
+    };
+
+    /* =========================================================
+       二、持久化 MetaState 与单局 GameState
+       ========================================================= */
+    const META_KEY = 'huitu_v2_meta';
+    const SAVE_KEY = 'huitu_v2_save';
+
+    let meta = loadMeta();
+    let state = null;
+    let rightTab = 'rules';
+    let mobileCol = 'mid';
+    let dawnPreview = false;
+    let bossMode = false;
+    let idleInterval = null;
+    let idleCountdown = 15;
+
+    function loadMeta() {
+      try { const raw = localStorage.getItem(META_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+      return {
+        daoMarks: 0,
+        verifiedCodex: {},
+        endings: {},
+        shop: { notes_lv: 0, furnace_mem: 0, destiny_lv: 0, rare_destiny: 0, dual_destiny: 0, mirror_start: 0, badge_start: 0, plan_slot: 0, ancestor_seal: 0 },
+        hardMode: false
+      };
+    }
+    function saveMeta() { try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) {} }
+    function saveGame(silent = true) {
+      if (!state) return;
+      state.lastSavedAt = Date.now();
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); if (!silent) showToast('案卷已刻录入本地存档。'); } catch (e) {}
+    }
+    function manualSave() { saveGame(false); }
+
+    function createBaseState(startAct = 1, mode = 'manual') {
+      const s = {
+        act: startAct,
+        playMode: mode, // 'manual' | 'idle'
+        day: 1,
+        act2Day: startAct === 2 ? 1 : 0,
+        phase: 'day',
+        node: startAct === 1 ? 'dorm' : 'corridor',
+        realm: startAct === 1 ? 0 : 2, // 0凡躯 1炼气 2筑基 3金丹
+        hp: startAct === 1 ? 100 : 320, maxHp: startAct === 1 ? 100 : 320,
+        san: startAct === 1 ? 100 : 170, maxSan: startAct === 1 ? 100 : 170,
+        essence: startAct === 1 ? 0 : 260,
+        energy: startAct === 1 ? 3 : 4, maxEnergy: startAct === 1 ? 3 : 4,
+        poll: startAct === 1 ? 0 : 32, minPoll: 0,
+        gaze: 0,
+        compliance: 70,
+        destinies: [],
+        dollUsed: false,
+        nightViolationFreeUsed: false,
+        bugCount: startAct === 1 ? 0 : 3,
+        day7Survived: startAct === 2,
+        forestUnlocked: startAct === 2,
+        shoeCursedToday: false, shoeCleanedToday: false,
+        furnaceDisabledToday: false, windowSealedTonight: false,
+        zhaoSuspect: false, zhaoTrust: false, zhujiPillEaten: startAct === 2,
+        // Act 2 flags
+        furnaceUpgraded: false,
+        obedienceMark: false,
+        elderReported: false,
+        elderToken: false,
+        r12Cursed: false,
+        coreStage: null, // 'pure' | 'blood' | 'hollow'
+        buffs: { bloodWhisperDays: 0, enlightenment: false },
+        inv: startAct === 1
+          ? { pinewood: 1, herb: 1 }
+          : { qingxin: 2, zhemu: 2, copper_water: 2, resin: 2, ash: 3, pinewood: 3, fake_seal: 1, warm_ash: 1 },
+        knownRules: startAct === 1 ? ['R01'] : ['R01', 'R02', 'R05', 'R06', 'R11', 'R13', 'R20'],
+        verifiedRules: startAct === 1 ? {} : { R01: true, R02: true, R05: true, R06: true },
+        devouredRules: {},
+        seenEvents: {},
+        pendingQueue: [],
+        activeEvent: null,
+        m15State: null, // { round: 1, correct: 0 }
+        planFuse: true,
+        plans: [
+          { cond: 'poll_gte_70', act: 'use_qingxin' },
+          { cond: 'phase_night', act: 'night_seal_or_sleep' },
+          { cond: 'always', act: 'meditate' },
+          { cond: 'always', act: 'explore' },
+          { cond: 'always', act: 'meditate' },
+          { cond: 'always', act: 'meditate' }
+        ],
+        logs: [],
+        gameOver: false,
+        morningSnapshot: null,
+        lastSavedAt: Date.now()
+      };
+      return s;
+    }
+
+    /* =========================================================
+       三、通用工具、污染机制与老板键词典
+       ========================================================= */
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function hasDestiny(id) { return state && state.destinies.includes(id); }
+
+    function getPollInfo() {
+      const p = state.poll;
+      const halfAb = hasDestiny('half_aberration');
+      if (p >= 100) return { tier: 5, name: bossMode ? 'OOM崩溃' : '彻底堕化', eff: 0 };
+      if (halfAb) {
+        if (p >= 86) return { tier: 4, name: bossMode ? '高危过载' : '临渊失控', eff: 1.20 };
+        if (p >= 60) return { tier: 3, name: bossMode ? '超频集群' : '深度畸变(诡躯)', eff: 1.70 };
+        if (p >= 35) return { tier: 2, name: bossMode ? '高效负载' : '浅度畸变(诡躯)', eff: 1.30 };
+        return { tier: 1, name: bossMode ? '低载运行' : '微浊', eff: 1.10 };
+      }
+      if (p >= 76) return { tier: 4, name: bossMode ? '高危过载' : '临渊失控', eff: 1.20 };
+      if (p >= 60) return { tier: 3, name: bossMode ? '峰值吞吐' : '深度畸变', eff: 1.55 };
+      if (p >= 40) return { tier: 2, name: bossMode ? '高效负载' : '浅度畸变', eff: 1.30 };
+      if (p >= 20) return { tier: 1, name: bossMode ? '常规波动' : '微浊', eff: 1.10 };
+      return { tier: 0, name: bossMode ? '空闲稳定' : '清明', eff: 1.00 };
+    }
+
+    function getCurrentNodes() { return state.act === 1 ? ACT1_NODES : ACT2_NODES; }
+
+    function addLog(text, delta = '') {
+      const phaseLabel = state.phase === 'day' ? '白昼' : (state.phase === 'dusk' ? '黄昏' : '黑夜');
+      const nodeObj = getCurrentNodes().find(n => n.id === state.node) || getCurrentNodes()[0];
+      let whisper = '';
+      const info = getPollInfo();
+      if (!bossMode && info.tier >= 1 && Math.random() < (info.tier >= 3 ? 0.35 : 0.22)) {
+        whisper = WHISPERS[Math.floor(Math.random() * WHISPERS.length)];
+      }
+      state.logs.push({
+        time: `第 ${state.day} 日 · ${phaseLabel} · ${bossMode ? nodeObj.bossName : nodeObj.name}`,
+        text, delta, whisper
+      });
+      if (state.logs.length > 70) state.logs.shift();
+    }
+
+    function addItem(id, count = 1) {
+      if (!state.inv[id]) state.inv[id] = 0;
+      state.inv[id] += count;
+      if (state.inv[id] <= 0) delete state.inv[id];
+    }
+    function hasItem(id, count = 1) { return (state.inv[id] || 0) >= count; }
+
+    function learnRule(id, autoVerify = false) {
+      if (!state.knownRules.includes(id)) {
+        state.knownRules.push(id);
+        const rule = RULES.find(r => r.id === id);
+        if (autoVerify) verifyRuleInternal(id);
+        else if (hasDestiny('copyist') && rule && rule.truth === 'fake' && Math.random() < 0.4) {
+          verifyRuleInternal(id);
+          showToast(`【抄书匠】识破篡改笔迹：已标红《${rule.title}》`);
+        }
+      } else if (autoVerify) verifyRuleInternal(id);
+    }
+
+    function verifyRuleInternal(id) {
+      state.verifiedRules[id] = true;
+      meta.verifiedCodex[id] = true;
+      saveMeta();
+    }
+
+    function applyDelta(d = {}) {
+      const parts = [];
+      if (d.hp) {
+        state.hp = Math.max(0, Math.min(state.maxHp, state.hp + d.hp));
+        parts.push(`${bossMode ? '可用率' : '气血'} ${d.hp > 0 ? '+' : ''}${d.hp}`);
+      }
+      if (d.san) {
+        let nextSan = state.san + d.san;
+        if (hasDestiny('fearless') && d.san < 0) nextSan = Math.max(15, nextSan);
+        state.san = Math.max(0, Math.min(state.maxSan, nextSan));
+        parts.push(`${bossMode ? '稳定度' : '定神'} ${d.san > 0 ? '+' : ''}${d.san}`);
+      }
+      if (d.essence) {
+        state.essence = Math.max(0, state.essence + d.essence);
+        parts.push(`${bossMode ? '任务点数' : '灵髓'} ${d.essence > 0 ? '+' : ''}${d.essence}`);
+      }
+      if (d.poll) {
+        const minP = hasDestiny('half_aberration') ? Math.max(30, state.minPoll) : state.minPoll;
+        state.poll = Math.max(minP, Math.min(100, state.poll + d.poll));
+        if (!hasDestiny('born_blind')) parts.push(`${bossMode ? '内存负载' : '污染'} ${d.poll > 0 ? '+' : ''}${d.poll}%`);
+      }
+      if (d.gaze) {
+        const mult = (d.gaze > 0 && getPollInfo().tier >= 3 && Math.random() < 0.5) ? 2 : 1;
+        const actual = d.gaze > 0 ? d.gaze * mult : d.gaze;
+        state.gaze = Math.max(0, state.gaze + actual);
+        parts.push(`${bossMode ? '告警级别' : '注视'} ${actual > 0 ? '+' : ''}${actual}`);
+      }
+      if (d.comp && state.act === 2) {
+        state.compliance = Math.max(0, Math.min(100, state.compliance + d.comp));
+        parts.push(`合规度 ${d.comp > 0 ? '+' : ''}${d.comp}`);
+      }
+      if (d.energy) {
+        state.energy = Math.max(0, state.energy + d.energy);
+        parts.push(`精力 ${d.energy > 0 ? '+' : ''}${d.energy}`);
+      }
+      if (d.items) {
+        for (const [k, v] of Object.entries(d.items)) {
+          addItem(k, v);
+          parts.push(`${ITEMS[k].name} ${v > 0 ? '+' : ''}${v}`);
+        }
+      }
+      if (d.bug) { state.bugCount += 1; parts.push('卡Bug破局 +1'); }
+      return parts.join(' ｜ ');
+    }
+
+    function checkFatal() {
+      if (state.gameOver) return true;
+      if (state.hp <= 0 || state.poll >= 100) {
+        const reason = state.poll >= 100 ? '污染度触及100%，神魂彻底堕化' : '气血耗尽，肉身陨落';
+        if (hasDestiny('paper_doll') && !state.dollUsed) {
+          state.dollUsed = true;
+          if (state.morningSnapshot) {
+            const snap = JSON.parse(state.morningSnapshot);
+            state.hp = Math.max(40, snap.hp);
+            state.san = Math.max(40, snap.san);
+            state.poll = 45;
+            state.gaze = Math.max(0, snap.gaze - 1);
+            state.phase = 'day';
+            state.energy = state.maxEnergy;
+          } else {
+            state.hp = Math.floor(state.maxHp * 0.6);
+            state.poll = 45;
+          }
+          state.activeEvent = null;
+          addLog(`【替死纸人触发】${reason}的刹那，怀中纸人自燃化灰，时光倒流回今日清晨！`, '免死回溯 ｜ 污染重置为 45%');
+          showToast('替死纸人已替你承劫，回溯至清晨！');
+          return false;
+        }
+        const endTitle = state.poll >= 100 ? '又睁开了一只眼' : (state.act === 1 ? '枯骨外院' : '悬镜残影');
+        const endDesc = state.poll >= 100
+          ? '你的眼皮再也合不上。丹田里的秽息开出无数细密重瞳，你成了九天之上那位存在投向人间的一道新视线。'
+          : '寒雾漫过你的尸身。你的名字很快被从宗门名册上划去，只留下一缕微弱道痕汇入下一世轮回。';
+        triggerEnding(endTitle, endDesc, false);
+        return true;
+      }
+      return false;
+    }
+
+    /* =========================================================
+       四、完整双幕事件池（第一幕 E01-E20 + 第二幕 M01-M14）
+       ========================================================= */
+    function buildEvent(id) {
+      const hm = meta.hardMode ? 2 : 1;
+      const poll = state.poll;
+
+      switch (id) {
+        // ---------- 第一幕 E01 - E20 ----------
+        case 'E01': return {
+          id, title: 'E01 · 廊下扫灰', desc: '石阶缝里积着微温细灰，混着半截烧剩的黄纸，风一吹却贴着鞋面打转。',
+          choices: [
+            { tag: '常规', text: '只收香灰，不碰黄纸', run: () => addLog('你避开黄纸，扫起两把炉底香灰。', applyDelta({ items: { ash: 2 }, essence: 6, poll: 2 })) },
+            { tag: '常规', text: '连灰带纸一并揣走', run: () => {
+              const un = RULES.filter(r => r.act === 1 && !state.knownRules.includes(r.id));
+              if (un.length) learnRule(un[Math.floor(Math.random() * un.length)].id);
+              addLog('你将残纸揣入怀中，纸背透出几行旧规字迹。', applyDelta({ items: { ash: 1, paper: 1, rule_scrap: 1 }, poll: 6 }));
+            }},
+            ...(hasDestiny('incense_debtor') ? [{ tag: '命格', tagClass: 'destiny', text: '【香火债主】顺手刮走碑座供泥', run: () => addLog('你轻车熟路刮走碑座供泥。', applyDelta({ essence: 14, items: { stone_dust: 1 }, poll: 4 })) }] : [])
+          ]
+        };
+        case 'E02': return {
+          id, title: 'E02 · 柴房暗格', desc: '东北角松木板缝渗出暗红树脂，腥甜扑鼻，耳边隐约响起细碎念经声。',
+          choices: [
+            { tag: '常规', text: '沾取涂抹眉心助感气', run: () => { learnRule('R06'); state.buffs.bloodWhisperDays = 3; addLog('树脂渗入眉心，灵髓暴涨但耳边多出挥之不去的血腥低语！', applyDelta({ essence: 40, poll: 20 * hm })); }},
+            { tag: '常规', text: '用干土盖住，只抱松木离开', run: () => addLog('你压下贪念抱起松木安然离开。', applyDelta({ items: { pinewood: 3 }, san: 3 })) },
+            { tag: '卡 Bug', tagClass: 'bug', text: '不触皮肤，以空玉瓶刮取封存回炉炼化', run: () => { learnRule('R06', true); addLog('你绕开皮肤接触刮走树脂，识破《柴房暗格》乃诱污伪规！', applyDelta({ items: { resin: 2 }, poll: 3, bug: true })); }}
+          ]
+        };
+        case 'E03': return {
+          id, title: 'E03 · 慢半拍的井影', desc: '木桶垂入井口，水面那个你已经抬起头冲你咧嘴，而你此刻明明低着头。',
+          choices: [
+            { tag: '常规', text: '向井中吐一口唾沫，立刻转身走开', run: () => { learnRule('R07', true); addLog('你依规吐沫转身，冰冷注视随之散去。', applyDelta({ items: { well_water: 1 }, san: 5 })); }},
+            { tag: '常规', text: '蹲下身再看清它的脸', run: () => { learnRule('R07'); addLog('倒影猛地贴近水面，你一阵失神！', applyDelta({ items: { well_water: 2 }, san: -20 * hm, energy: -1 })); }},
+            { tag: '卡 Bug', tagClass: 'bug', disabled: !hasItem('copper_water'), text: '消耗【照妖铜水×1】滴入井面反照真伪', run: () => {
+              addItem('copper_water', -1);
+              const unv = state.knownRules.find(r => !state.verifiedRules[r]);
+              if (unv) verifyRuleInternal(unv);
+              addLog(`铜水入井，水面骤清${unv ? `，顺势照出 ${unv} 真伪` : ''}！`, applyDelta({ items: { well_water: 2 }, essence: 15, bug: true }));
+            }}
+          ]
+        };
+        case 'E04': return {
+          id, title: 'E04 · 末字为“笑”的残碑', desc: '青苔刮开露出一行炼气口诀，唯独句尾最后一个字刻得极深——是个“笑”字。',
+          choices: [
+            { tag: '常规', text: '立刻闭眼默念“青云无目”三遍', run: () => { learnRule('R09', true); state.buffs.enlightenment = true; addLog('恶意缓缓褪去，心境生出一缕悟道微光。', applyDelta({ items: { stone_dust: 1 }, san: 5 })); }},
+            { tag: '常规', text: '顺着口诀轻声读出来', run: () => { learnRule('R09'); addLog('“笑”字出口，碑林四周响起无数轻笑，你被高维锁定！', applyDelta({ essence: 18, gaze: 2 })); }},
+            { tag: '卡 Bug', tagClass: 'bug', text: '用柴刀先刮毁“笑”字再拓印前半段', run: () => { learnRule('R09', true); addLog('你毁去污染锚点再拓印口诀，白赚一份吐纳心得！', applyDelta({ essence: 22, items: { rule_scrap: 1 }, poll: 5, bug: true })); }}
+          ]
+        };
+        case 'E05': return {
+          id, title: 'E05 · 枯松林边缘采药', desc: '林缘雾气垂至膝盖，枯松树皮鼓起形似闭眼皮的结节，草丛里长着发霉止血草。',
+          choices: [
+            { tag: '常规', text: '快速割一把草药就退回', run: () => {
+              if (state.shoeCursedToday && !state.shoeCleanedToday) {
+                addLog('你无视鞋尖朝内预警强闯后山，雾中【倒影行者】撕裂你的肩胛！', applyDelta({ hp: -30 * hm, poll: 18, items: { herb: 2 } }));
+              } else addLog('你动作麻利割满草药退回外院。', applyDelta({ items: { herb: 3 }, poll: 6 }));
+            }},
+            ...(poll >= 40 ? [{ tag: '畸变', tagClass: 'aberration', text: '趁雾浓撬下树皮上的【枯松眼结】', run: () => {
+              const ex = hasDestiny('night_walker') ? 2 : 1;
+              addLog('畸变视野让你看清树皮脉络，撬下仍在搏动的枯松眼结！', applyDelta({ items: { pine_eye: ex }, poll: 12, gaze: 1 }));
+            }}] : []),
+            { tag: '常规', text: '不进林，只捡林外枯枝', run: () => addLog('你稳妥地在林外拾柴。', applyDelta({ items: { pinewood: 2, herb: 1 } })) }
+          ]
+        };
+        case 'E06': return {
+          id, title: 'E06 · 窗纸湿指', desc: '亥时刚过，外廊红雾弥漫。泛黄窗纸外贴上来五根泡得发白的手指缓缓下滑。',
+          choices: [
+            { tag: '常规', text: '立刻吹灭油灯、蒙头闭眼', run: () => { learnRule('R01', true); addLog('你严守门规熄灯闭目，湿指徘徊良久退去。', applyDelta({ hp: hasDestiny('fearless') ? -10 : (hasDestiny('paper_doll') ? 5 : 10) })); }},
+            { tag: '卡 Bug', tagClass: 'bug', disabled: !hasItem('zhemu') && !state.windowSealedTonight, text: '消耗【遮目符×1】贴窗继续修行', run: () => {
+              if (!state.windowSealedTonight) addItem('zhemu', -1);
+              state.windowSealedTonight = true;
+              addLog('遮目符隔绝了窥视，你在红雾夜里安然吐纳。', applyDelta({ essence: 15, san: 5, bug: true }));
+            }},
+            { tag: hasDestiny('fearless') ? '命格' : '常规', tagClass: hasDestiny('fearless') ? 'destiny' : '', text: '挑亮灯芯，隔窗盯回去', run: () => {
+              if (hasDestiny('fearless')) addLog('【无心死士】你挑灯直视，窗外湿指竟被煞气震退！', applyDelta({ essence: 20, poll: 6 }));
+              else {
+                const gz = (hasDestiny('night_walker') && !state.nightViolationFreeUsed) ? 0 : 1;
+                if (hasDestiny('night_walker')) state.nightViolationFreeUsed = true;
+                addLog('灯火映出一只贴在窗纸外的灰白瞳孔！', applyDelta({ san: -15 * hm, poll: 12, gaze: gz }));
+              }
+            }}
+          ]
+        };
+        case 'E07': return {
+          id, title: 'E07 · 门外叩问', desc: '子时门板响了三下。门外是周小乙的声音，连你的生辰八字都说得分毫不差，央求开门躲雾。',
+          choices: [
+            { tag: '常规', text: '开门放他进来', run: () => { learnRule('R02'); addLog('门缝刚开，冰冷多节的手扼住咽喉！《门外叩问》是假规则！', applyDelta({ hp: -Math.floor(state.maxHp * 0.3), san: -25 * hm, poll: 10 })); }},
+            { tag: '常规', text: '屏息装睡，一声不吭', run: () => addLog('你死咬嘴唇装作熟睡，呼唤持续一炷香才散去。', applyDelta({ san: -5, hp: hasDestiny('fearless') ? -10 : 0 })) },
+            { tag: '卡 Bug', tagClass: 'bug', text: '隔门反问：“你昨天借我的那半块红玉佩呢？”（编造）', run: () => {
+              learnRule('R02', true);
+              addLog('门外竟顺口答“放在你枕头下了”！当场识破并将 R02 标红为【伪】！', applyDelta({ san: 10, essence: 15 + (hasDestiny('fearless') ? 20 : 0), bug: true }));
+            }}
+          ]
+        };
+        case 'E08': return {
+          id, title: 'E08 · 子时炉火转青', desc: '子时红雾正浓，废炉火色转青白将熄。此刻出门取柴便会撞上外院夜禁。',
+          choices: [
+            { tag: '常规', text: '冒红雾冲去柴房抱柴添火', run: () => {
+              const gz = (hasDestiny('night_walker') && !state.nightViolationFreeUsed) ? 0 : 1;
+              if (hasDestiny('night_walker')) state.nightViolationFreeUsed = true;
+              addLog('你硬闯红雾保住炉火，背脊被寒意割出几道血痕。', applyDelta({ hp: -15, poll: 14, gaze: gz }));
+            }},
+            { tag: '常规', text: '死守门规不出门，任它熄灭', run: () => { state.furnaceDisabledToday = true; addLog('你守住夜禁，但次日废炉停摆一日。', applyDelta({ poll: 5 })); }},
+            { tag: '卡 Bug', tagClass: 'bug', disabled: !hasItem('pinewood', 2) && !hasItem('resin', 1), text: '消耗随身【干松木×2】或【暗红树脂×1】就近续火', run: () => {
+              learnRule('R04', true);
+              if (hasItem('pinewood', 2)) addItem('pinewood', -2); else addItem('resin', -1);
+              addLog('你未踏入夜雾便续上炉火，顺手析出一份精纯污秽灵髓！', applyDelta({ essence: 45, poll: 4, bug: true }));
+            }}
+          ]
+        };
+        case 'E09': return {
+          id, title: 'E09 · 丹成三响', desc: '炉盖自行跳动“嗒、嗒、嗒”三声脆响，一缕甜腻如烂桃的药香从裂缝钻出。',
+          choices: [
+            { tag: '常规', text: '深吸一口丹香立刻掀盖', run: () => { learnRule('R05'); addLog('甜腻毒香直冲灵台！这是古炉排出的浓缩秽息！', applyDelta({ poll: 22 * hm, san: -15 })); }},
+            { tag: '常规', text: '立刻屏息退开三步，等炉盖冰凉再取', run: () => { learnRule('R05', true); addLog('你冷静避开毒香，将《丹成三响》标红为【伪】。', applyDelta({ san: 5 })); }},
+            { tag: '卡 Bug', tagClass: 'bug', disabled: !hasItem('ash', 1), text: '消耗【炉底香灰×1】拍进炉缝闷死药气', run: () => { learnRule('R05', true); addItem('ash', -1); addLog('香灰闷死毒气，反逼出炉底沉渣！', applyDelta({ essence: 20, items: { herb: 1 }, bug: true })); }}
+          ]
+        };
+        case 'E10': return {
+          id, title: 'E10 · 醒来鞋尖朝内', desc: '天亮下床，两只布鞋竟并排掉转了头，鞋口正对床铺，鞋底沾着新鲜松针。',
+          choices: [
+            { tag: '常规', text: '老实留在外院，今日绝不近后山', run: () => { learnRule('R03', true); state.shoeCursedToday = true; addLog('你记起《床底鞋规》，决定今日留在外院避祸。', '今日慎入后山'); }},
+            { tag: '常规', disabled: state.energy < 1, text: '耗 1 精力去井台用暗青井水洗净鞋底', run: () => { learnRule('R03', true); state.shoeCursedToday = false; state.shoeCleanedToday = true; addLog('暗青井水冲走晦气，今日可安然进山。', applyDelta({ energy: -1, san: 5 })); }},
+            { tag: '卡 Bug', tagClass: 'bug', text: '把鞋留在房里，光脚裹粗布条出门', run: () => { learnRule('R03', true); state.shoeCursedToday = false; state.shoeCleanedToday = true; addLog('你绕过了“鞋”的因果判定！彻底废掉今日诅咒。', applyDelta({ hp: -8, essence: 12, bug: true })); }}
+          ]
+        };
+        case 'E11': return {
+          id, title: 'E11 · 赵跛子的糊涂账', desc: '赵跛子推给你核对杂役名册，你发现三个月前淹死的杂役上个月竟还领了三份灵髓。',
+          choices: [
+            { tag: '常规', text: '装没看见，规规矩矩算完交差', run: () => { state.zhaoTrust = true; addLog('赵跛子满意地赏你黄纸与灵髓。', applyDelta({ essence: 18, items: { paper: 1 } })); }},
+            { tag: '常规', text: '直指死人名字追问月例去向', run: () => { state.zhaoSuspect = true; state.buffs.enlightenment = true; addLog('赵跛子冷笑扣发报酬，但你察觉到点名漏洞。', '获得【悟道微光】'); }},
+            { tag: '卡 Bug', tagClass: 'bug', text: '不动声色把死人的生辰与名字抄进衣角', run: () => addLog('你暗中留下一份【死人籍录】，大劫时可派上大用场！', applyDelta({ items: { dead_registry: 1 }, essence: 10, bug: true })) }
+          ]
+        };
+        case 'E12': {
+          const isHigh = poll >= 60;
+          return {
+            id, title: 'E12 · 哑仆的眼神',
+            desc: isHigh ? '丹房哑仆死死盯着你的手指，喉结剧烈滚动，握紧了焦炭钳。' : '丹房哑仆见你气息清明，敲了三下炉壁，推过来一小包尚有余温的灰烬。',
+            choices: isHigh ? [
+              { tag: '常规', disabled: state.essence < 15 && !hasItem('pinewood', 2), text: '递上 15 灵髓或干松木×2 安抚', run: () => { if (hasItem('pinewood', 2)) addItem('pinewood', -2); else state.essence -= 15; addLog('哑仆退回阴影，你平安脱身。', '破财消灾'); }},
+              { tag: '常规', text: '硬抢炉灰，夺路而走', run: () => addLog('你硬挨一记炭钳，强行夺走【哑仆的温灰】！', applyDelta({ hp: -20, poll: 8, essence: 25, items: { warm_ash: 1 } })) }
+            ] : [
+              { tag: '常规', text: '拱手致谢，收下温热炉灰', run: () => addLog('这包温灰能极大压制筑基秽丹的污染。', applyDelta({ items: { warm_ash: 1 }, poll: -5 })) }
+            ]
+          };
+        }
+        case 'E13': return {
+          id, title: 'E13 · 周小乙的半张夜规', desc: '周小乙缩在床角发抖，塞给你一张皱巴巴的粗纸：“我在柴房捡的，千万别告诉赵管事。”',
+          choices: [
+            { tag: '常规', text: '收下道谢', run: () => { learnRule('R02'); learnRule('R03'); addLog('粗纸上抄着《门外叩问》与《床底鞋规》。', '收录 R02、R03'); }},
+            { tag: '常规', disabled: state.essence < 10, text: '花 10 灵髓买下他枕下的黄纸', run: () => { learnRule('R02'); learnRule('R03'); addLog('你买下三张黄纸，前期制符无忧。', applyDelta({ essence: -(hasDestiny('stingy_clerk') ? 8 : 10), items: { paper: 3 } })); }},
+            ...(poll >= 40 ? [{ tag: '畸变', tagClass: 'aberration', text: '反问“昨晚子时你在门外干什么？”', run: () => { learnRule('R02', true); addLog('周小乙脸色煞白逃出厢房，掉下一包【清心散】。', applyDelta({ items: { qingxin: 1 }, san: -5 })); }}] : [])
+          ]
+        };
+        case 'E14': return {
+          id, title: 'E14 · 两个周小乙', desc: '东床上周小乙正裹被熟睡，同一刻门外走廊响起周小乙急促唤声：“快开门！忘带腰牌了！”',
+          choices: [
+            { tag: '常规', text: '蒙住耳朵，谁也不理', run: () => addLog('你硬熬到天亮，次日东床枕下多了一撮湿泥。', applyDelta({ san: -8, hp: hasDestiny('fearless') ? -10 : 0 })) },
+            { tag: '常规', text: '伸手推醒床上的周小乙', run: () => addLog('床上人翻身露出光滑无五官的脸！', applyDelta({ hp: -25, san: -20, poll: 15 })) },
+            { tag: '卡 Bug', tagClass: 'bug', text: '隔门轻喊：“腰牌我刚放柴房东北角了，自己去拿！”', run: () => addLog('你用柴房暗格引走了门外诡异，次日捡到残纸与灵髓！', applyDelta({ items: { rule_scrap: 1 }, essence: 25, bug: true })) }
+          ]
+        };
+        case 'E15': return {
+          id, title: 'E15 · 廊下无面货郎', desc: '灰雾里多了一个低垂斗笠的无面货郎，竹筐里摆着标价极低的速成灵髓。',
+          choices: [
+            { tag: '常规', disabled: state.essence < 15, text: '花 15 灵髓买一瓶“速成灵髓”', run: () => addLog('修为大涨，但总觉得斗笠下有目光粘在背上。', applyDelta({ essence: 35, poll: 16, gaze: 1 })) },
+            { tag: '常规', text: hasDestiny('stingy_clerk') ? '【抠门账房】耗 10 定神扭头拒绝' : '扭头拒绝交易', run: () => addLog('你转身离去，竹担悄然消失。', applyDelta({ san: hasDestiny('stingy_clerk') ? -10 : 0 })) },
+            { tag: '卡 Bug', tagClass: 'bug', disabled: !Object.keys(state.verifiedRules).some(k => RULES.find(r => r.id === k).truth === 'fake'), text: '拿 1 条已标红的【伪规则】当真契约换货', run: () => addLog('无面货郎竟点头成交！你白赚铜水与枯松眼结！', applyDelta({ items: { copper_water: 1, pine_eye: 1 }, bug: true })) }
+          ]
+        };
+        case 'E16': return {
+          id, title: 'E16 · 墨迹未干的补刻', desc: '旧石碑空白处多出一行歪扭新刻规则，字槽里还渗着暗红湿液。',
+          choices: [
+            { tag: '常规', text: '直接抄录进规则手册', run: () => { const un = RULES.find(r => r.act === 1 && r.truth === 'fake' && !state.knownRules.includes(r.id)); if (un) learnRule(un.id); addLog('你抄下血字，脑仁隐隐作痛。', applyDelta({ san: -6 })); }},
+            { tag: '常规', disabled: !hasItem('well_water', 1), text: '泼半瓢【暗青井水】冲刷字槽', run: () => { addItem('well_water', -1); const un = RULES.find(r => r.act === 1 && r.truth === 'true' && !state.verifiedRules[r.id]); if (un) learnRule(un.id, true); addLog('血字融化显出底下真文！', applyDelta({ san: 5 })); }},
+            { tag: '卡 Bug', tagClass: 'bug', text: '趁湿液未干，把“须”字添两笔改成“勿”字', run: () => addLog('你篡改了伪规字面逻辑，字槽崩碎成两片残纸！', applyDelta({ items: { rule_scrap: 2 }, essence: 20, poll: 8, bug: true })) }
+          ]
+        };
+        case 'E17': return {
+          id, title: 'E17 · 废炉吞咽', desc: '青铜古炉发出一声沉闷吞咽，裂缝深处卡着一块暗金残片。',
+          choices: [
+            { tag: '常规', disabled: !hasItem('pinewood', 2), text: '塞 2 捆【干松木】哄它吐出来', run: () => { addItem('pinewood', -2); addLog('古炉满足地吐出暗金残片。', applyDelta({ essence: 30 })); }},
+            { tag: '常规', text: '徒手伸进去硬抠', run: () => addLog('炉壁咬合灼伤小臂，你忍痛拽出残片！', applyDelta({ essence: 55, hp: -35, poll: 14 })) },
+            { tag: '卡 Bug', tagClass: 'bug', disabled: !hasItem('zhemu', 1), text: '用【遮目符×1】蒙住炉口再挑出残片', run: () => { addItem('zhemu', -1); addLog('遮目符阻断古炉感知，无伤挑出残片与树脂！', applyDelta({ essence: 55, items: { resin: 1 }, poll: 3, bug: true })); }}
+          ]
+        };
+        case 'E18': return {
+          id, title: 'E18 · 膳堂红肉（第6日预警）', desc: '晚膳铁盆盛着无骨甜腥暗红肉片，赵跛子站在门口盯着每个人的碗。',
+          choices: [
+            { tag: '常规', text: '低头全部吃完，一滴不剩', run: () => { learnRule('R08', true); addLog('你强忍恶心咽下红肉，气血翻涌。', applyDelta({ hp: 20, energy: 1, poll: 15 })); }},
+            { tag: '常规', text: '趁乱倒进泔水桶', run: () => { learnRule('R08', true); addLog('当夜餐盘追索而至，重创你的肉身！', applyDelta({ hp: -Math.floor(state.maxHp * 0.35), san: -20, gaze: 1 })); }},
+            { tag: '卡 Bug', tagClass: 'bug', text: '油纸包进袖口，溜去废炉坪埋进温热炉灰', run: () => { learnRule('R08', true); state.zhaoSuspect = true; addLog('古炉替你“消化”了红肉，零污染无伤过关！', applyDelta({ bug: true })); }}
+          ]
+        };
+        case 'E19': return {
+          id, title: 'E19 · 红雾前夜的整备', desc: '窗纸外红雾透亮，周小乙今晚没有回来。明夜便是七日一次的红雾巡夜点名。',
+          choices: [
+            { tag: '常规', text: '连夜翻查周小乙的铺盖与床底', run: () => { learnRule('R10', true); addLog('翻出黄纸、清心散及遗书：“注视超两层千万别直接应答！”', applyDelta({ items: { paper: 2, qingxin: 1 } })); }},
+            { tag: '常规', text: '打坐稳神，强压体内秽息', run: () => { learnRule('R10'); addLog('你尽力将污染度稳在安全线内。', applyDelta({ poll: -10, san: 15 })); }},
+            ...(poll >= 40 ? [{ tag: '畸变', tagClass: 'aberration', text: '借红雾外溢秽息强行吞吐冲刺灵髓', run: () => { learnRule('R10'); addLog('你冒险吞入红雾，灵髓大涨！', applyDelta({ essence: 35, poll: 14 })); }}] : [])
+          ]
+        };
+        case 'E20': return {
+          id, title: 'E20 · 红雾巡夜·点名（第7日大劫）', desc: '整座外院灯笼血红，门外脚步声停住，毫无起伏的声音准确念出了你的名字。',
+          choices: [
+            { tag: '常规', text: '隔门沉声应答“在”', run: () => {
+              learnRule('R10', true);
+              if (state.gaze <= 2) {
+                state.day7Survived = true;
+                addLog('门外脚步缓缓远去，你熬过了初夜大劫！', '大劫生还 ｜ 可突破炼气期');
+                if (state.realm === 0 && state.essence >= 120 && state.poll <= 60) attemptBreakthrough();
+              } else {
+                addLog('你身上注视过重！惨白巨手撞碎了木门！', '注视过高 · 遭遇抹杀');
+                state.hp = 0; checkFatal();
+              }
+            }},
+            { tag: '卡 Bug', tagClass: 'bug', disabled: !hasItem('fake_seal') && !(hasItem('dead_registry') && state.essence >= 20), text: '消耗【伪造符印】或【死人籍录+20灵髓】替代应答', run: () => {
+              learnRule('R10', true);
+              if (hasItem('fake_seal')) addItem('fake_seal', -1); else { addItem('dead_registry', -1); state.essence -= 20; }
+              state.day7Survived = true; state.maxSan += 10;
+              addLog('伪造身份骗过巡夜人！无视注视完美过关！', applyDelta({ gaze: -2, san: 10, bug: true }));
+              if (state.realm === 0 && state.essence >= 120 && state.poll <= 60) attemptBreakthrough();
+            }},
+            { tag: '常规', text: '死咬牙关，拒不应答', run: () => { addLog('你被判作逃奴抹杀……', '大劫陨落'); state.hp = 0; checkFatal(); }}
+          ]
+        };
+
+        // ---------- 第二幕 M01 - M14 ----------
+        case 'M01': return {
+          id, title: 'M01 · 七十二镜的错拍', desc: '回廊青铜古镜“咔”地裂开细纹。右侧镜中倒影冲你连眨两下眼，身后响起酷似你本音的低唤。',
+          choices: [
+            { tag: '常规', text: '目不斜视、匀速走完回廊', run: () => { learnRule('R11', true); addLog('你严守《悬镜不回头》，安然通过回廊。', applyDelta({ san: 8, comp: 5 })); }},
+            { tag: '常规', text: '停步向镜中倒影作揖赔礼', run: () => { learnRule('R12'); state.r12Cursed = true; addLog('镜影反向认领了你的礼节！《镜影致歉》乃诱夺伪规！', applyDelta({ comp: 5, san: -25 * hm, poll: 15, gaze: 1 })); }},
+            { tag: '卡 Bug', tagClass: 'bug', disabled: !hasItem('zhemu', 1) || !hasItem('ash', 1), text: '贴【遮目符×1】隔绝对视，再拍【炉底香灰×1】在裂镜上', run: () => {
+              addItem('zhemu', -1); addItem('ash', -1); learnRule('R12', true);
+              addLog('裂镜映不出活人，被迫蜕下一层冷银光膜——无伤夺得【青铜镜蜕】！', applyDelta({ items: { mirror_shed: 1 }, poll: 6, bug: true }));
+            }}
+          ]
+        };
+        case 'M02': return {
+          id, title: 'M02 · 净身验脉礼（内门周期考核）', desc: '白面执事坐于堂上，案前摆着冷汞玉钵。轮到你搭脉时，他瓷面后的目光微微一顿。',
+          choices: [
+            { tag: '常规', text: '直接伸腕验脉', run: () => {
+              learnRule('R20');
+              if (poll >= 25 && poll <= 55) addLog('脉象温顺合宜，白面执事颔首嘉奖。', applyDelta({ comp: 12, essence: 80 }));
+              else if (poll < 25) {
+                state.minPoll = Math.max(state.minPoll, 20);
+                addLog('白面执事轻叹你“灵脉干涩”，强行赐服【大补丹】！污染下限永久抬高至20%！', applyDelta({ poll: 28, san: -15 }));
+              } else addLog('脉象过于浑浊，被记为失控隐患！', applyDelta({ comp: -15, gaze: 1 }));
+            }},
+            { tag: '卡 Bug', tagClass: 'bug', disabled: !hasItem('resin', 1), text: '验脉前在舌底含 1 滴【暗红树脂】伪造温顺脉象', run: () => {
+              addItem('resin', -1); learnRule('R20', true);
+              addLog('脉象被完美伪装成40%浑浊度，白面执事大喜嘉奖！你零污染过关！', applyDelta({ comp: 15, essence: 100, bug: true }));
+            }},
+            ...(hasDestiny('half_aberration') ? [{ tag: '命格', tagClass: 'destiny', text: '【半步诡躯】放开一丝畸变气息震颤玉钵', run: () => addLog('执事忌惮你修为精进，直接免检重赏！', applyDelta({ comp: 10, essence: 120 })) }] : [])
+          ]
+        };
+        case 'M03': return {
+          id, title: 'M03 · 执律堂的案卷漏洞', desc: '执律堂书吏打了个盹，案头《内门违纪薄》空白页上竟提前写好了你的道号，罪名一栏还空着。',
+          choices: [
+            { tag: '常规', disabled: state.essence < 80, text: '花 80 灵髓买平安香供奉', run: () => addLog('你破财消灾，清除了部分执律记录。', applyDelta({ essence: -80, gaze: -1, comp: 15 })) },
+            { tag: '卡 Bug', tagClass: 'bug', disabled: !Object.keys(state.verifiedRules).some(k => RULES.find(r => r.id === k).truth === 'fake'), text: '塞入已标红【伪】规则，将罪名改为“检举第十二镜私生伪规”', run: () => {
+              learnRule('R18', true);
+              addLog('以官僚条文反杀执律堂！化罚为赏，清除2层注视并反领举报赏金！', applyDelta({ gaze: -2, comp: 20, essence: 70, bug: true }));
+            }},
+            ...(poll >= 45 ? [{ tag: '畸变', tagClass: 'aberration', text: '撕走写有你名字的那页塞进废炉焚毁', run: () => addLog('本页因果被焚毁，但执律堂略有察觉。', applyDelta({ gaze: -1, essence: 55, comp: -10, poll: 8 })) }] : [])
+          ]
+        };
+        case 'M04': return {
+          id, title: 'M04 · 挠木的玉匣', desc: '朱砂封条玉匣内传来指甲抓挠木板的“沙沙”声，里面蜷着一株缠着黑发的人形赤红灵芝。',
+          choices: [
+            { tag: '常规', text: '闭口不问，整株投入大炉炼完交差', run: () => { learnRule('R13'); addLog('你低头闭嘴完成差事，领了丰厚灵髓。', applyDelta({ comp: 10, essence: 95, san: -8 })); }},
+            { tag: '常规', text: '皱眉询问监工丹师这药材究竟是什么', run: () => { learnRule('R13'); addLog('你触犯了丹阁大忌，被直接移交执律堂记过！', applyDelta({ comp: -25, gaze: 1 })); }},
+            { tag: '卡 Bug', tagClass: 'bug', text: '一言不发，切下灵芝边缘一小片悄悄投入随身废炉单炼', run: () => {
+              learnRule('R13', true);
+              addLog('规则只禁“问”不禁“偷炼”！交差拿赏的同时，随身废炉析出【玉匣灵芝】！', applyDelta({ comp: 10, essence: 80, items: { jade_lingzhi: 1 }, san: -10, poll: 8, bug: true }));
+            }}
+          ]
+        };
+        case 'M05': return {
+          id, title: 'M05 · 盘旋的白檀烟', desc: '凝丹关口，白檀香烟骤然拧成麻花状贴地朝你脚踝爬来，药香转为刺鼻尸臭。',
+          choices: [
+            { tag: '常规', text: '立刻撤火封炉、退出丹房', run: () => { learnRule('R14', true); addLog('你果断弃丹保命，安然退出丹房。', applyDelta({ san: 5 })); }},
+            { tag: '常规', text: '屏气硬扛三息强行开炉抢丹', run: () => { learnRule('R14'); addLog('灰烟倒灌入肺，虽抢出灵髓却受了重创！', applyDelta({ essence: 130, hp: -55 * hm, san: -25, poll: 18 })); }},
+            { tag: '卡 Bug', tagClass: 'bug', disabled: !hasItem('qingxin', 1) && !hasItem('well_water', 2), text: '将【清心散×1】或【暗青井水×2】倾入白檀香炉', run: () => {
+              learnRule('R14', true);
+              if (hasItem('qingxin', 1)) addItem('qingxin', -1); else addItem('well_water', -2);
+              addLog('清冽药力压直扭曲烟柱！无伤保住极品镇神丹！', applyDelta({ essence: 140, san: 20, poll: -5, bug: true }));
+            }}
+          ]
+        };
+        case 'M06': return {
+          id, title: 'M06 · 阵眼白霜', desc: '聚灵阵眼白雾沁骨，刚过第二炷香，你闭着的眼皮内侧忽然结出一层细碎白霜。',
+          choices: [
+            { tag: '常规', text: '立刻散功睁眼，擦去寒霜离开', run: () => { learnRule('R19', true); addLog('你严守三炷香之限，稳拿丰厚灵髓。', applyDelta({ essence: 115, poll: 8 })); }},
+            { tag: '常规', text: '咬牙再撑一炷香，把灵潮吸干', run: () => { learnRule('R19'); addLog('眼睑被秽息冻粘，气血与定神大损！', applyDelta({ essence: 185, hp: -40 * hm, san: -35, poll: 22, gaze: 1 })); }},
+            { tag: '卡 Bug', tagClass: 'bug', disabled: !hasItem('copper_water', 1) && !hasDestiny('born_blind'), text: hasDestiny('born_blind') ? '【天生盲目】无视视觉冻伤，借白霜反抽【阵眼冷髓】' : '消耗【照妖铜水×1】洗目，强撑半炷香刮下【阵眼冷髓】', run: () => {
+              learnRule('R19', true);
+              if (!hasDestiny('born_blind')) addItem('copper_water', -1);
+              addLog('你无伤硬扛半炷香，成功刮下高阶诡材【阵眼冷髓】！', applyDelta({ essence: 160, items: { array_marrow: 1 }, poll: 10, bug: true }));
+            }}
+          ]
+        };
+        case 'M07': return {
+          id, title: 'M07 · 废炉认主·偷火共鸣', desc: '深夜丹阁九炉齐鸣，你怀里的青铜废炉剧烈发烫，隔空吸吮地底暗渠渗漏的丹煞。',
+          choices: [
+            { tag: '常规', text: '压制废炉震动，免引巡夜', run: () => addLog('你稳妥压住废炉。', applyDelta({ comp: 5 })) },
+            ...(poll >= 40 ? [{ tag: '畸变', tagClass: 'aberration', text: '松开压制，任废炉痛饮升级为【吞秽古炉】', run: () => { state.furnaceUpgraded = true; addLog('废炉进化为【吞秽古炉】，后续炼丹灵髓产出永久+25%！', applyDelta({ essence: 110, poll: 12, gaze: 1 })); }}] : []),
+            { tag: '卡 Bug', tagClass: 'bug', disabled: !hasItem('warm_ash', 1), text: '先丢入【哑仆的温灰×1】捂死波动，无注视升级【吞秽古炉】', run: () => {
+              addItem('warm_ash', -1); state.furnaceUpgraded = true;
+              addLog('温灰彻底捂死了灵气波动，无注视完成废炉升级！', applyDelta({ essence: 125, poll: 5, bug: true }));
+            }}
+          ]
+        };
+        case 'M08': return {
+          id, title: 'M08 · 白面执事的私赏', desc: '白面执事私下递给你一枚隐有金丝游动的雪白丹丸：“你颇懂分寸，这枚驻颜金露趁热服下吧。”',
+          choices: [
+            { tag: '常规', text: '当面谢恩吞服', run: () => { state.minPoll = Math.min(50, state.minPoll + 10); addLog('丹内暗藏寄生虫卵，本局污染下限永久+10%！', applyDelta({ essence: 220, comp: 15, poll: 20 })); }},
+            { tag: '常规', text: '婉言谢绝', run: () => addLog('白面执事冷淡挥手让你退下。', applyDelta({ comp: -10, san: (state.obedienceMark || hasDestiny('stingy_clerk')) ? -15 : 0 })) },
+            { tag: '卡 Bug', tagClass: 'bug', disabled: !hasItem('qingxin', 1), text: '俯身行大礼挡住视线，用【清心散×1】掉包吞下，真丹收入废炉拆解', run: () => {
+              addItem('qingxin', -1);
+              addLog('你神不知鬼不觉完成掉包，回头用废炉拆解真丹白赚灵髓、零永久污染！', applyDelta({ comp: 15, essence: 180, bug: true }));
+            }}
+          ]
+        };
+        case 'M09': return {
+          id, title: 'M09 · 朔望授法大殿', desc: '白面执事诵经声渐像巨兽呼吸，你掀开一条眼缝，看见他左袖正往下滴落黏稠黑墨。',
+          choices: [
+            { tag: '常规', text: '紧闭双眼坚持听完', run: () => { learnRule('R15'); state.obedienceMark = true; addLog('群体精神寄生！你被种下了【顺从烙印】！', applyDelta({ san: -30 * hm, poll: 20 })); }},
+            { tag: '卡 Bug', tagClass: 'bug', disabled: !hasItem('pinewood', 1) && state.essence < 15, text: '以【干松木×1】或15灵髓备蜡丸塞耳，假装闭目点首', run: () => {
+              learnRule('R15', true);
+              if (hasItem('pinewood', 1)) addItem('pinewood', -1); else state.essence -= 15;
+              addLog('耳蜡完美隔绝寄生音波，安全混过授法并标红 R15！', applyDelta({ comp: 10, bug: true }));
+            }},
+            { tag: '卡 Bug', tagClass: 'bug', text: '盯准黑墨滴落瞬间，故意发出一声响亮咳嗽打断节拍', run: () => {
+              learnRule('R15', true);
+              addLog('大殿音波骤碎！你反向截获溃散道韵！', applyDelta({ comp: -12, essence: 150 + (hasDestiny('fearless') ? 50 : 0), san: 15, bug: true }));
+            }}
+          ]
+        };
+        case 'M10': return {
+          id, title: 'M10 · 书架后的瞎老道', desc: '暗库尽头，眼窝深陷的老道哑声道：“外院来的？把你认出来的真东西，念两条给我听听。”',
+          choices: [
+            { tag: '常规', text: '按《暗库逐盲令》转身去执律堂密报', run: () => { learnRule('R17'); state.elderReported = true; addLog('你领了百枚灵髓赏金，但瞎老道从此人间蒸发……', applyDelta({ essence: 100, comp: 15, gaze: 1 })); }},
+            { tag: '常规', disabled: !Object.keys(state.verifiedRules).some(k => RULES.find(r => r.id === k).truth === 'true'), text: '遵守暗库禁声，将 1 条【真】规则手抄放于书案', run: () => {
+              learnRule('R16', true); learnRule('R17', true); state.elderToken = true;
+              addLog('老道抚过字迹低笑一声，赠你【初代镇世真规·上卷】与暗门铁令！', applyDelta({ items: { true_rule_p1: 1 }, san: 15 }));
+            }},
+            { tag: '卡 Bug', tagClass: 'bug', disabled: state.san < 20, text: '耗 20 定神额外抄送 1 条内门伪规给老道', run: () => {
+              learnRule('R16', true); learnRule('R17', true); state.elderToken = true;
+              addLog('老道叹你心细如发，赠你暗门铁令、照妖铜水与灵髓！', applyDelta({ san: -20, items: { copper_water: 2, true_rule_p1: 1 }, essence: 90, bug: true }));
+            }}
+          ]
+        };
+        case 'M11': return {
+          id, title: 'M11 · 断代手札与无灵残碑', desc: '青铜暗格内锁着一块漆黑碎碑，旁压初代老祖颤抖手札：“灵气非恩赐，乃彼岸梦呓之秽息……”',
+          choices: [
+            { tag: '常规', text: '只默记手札内容，不动碎碑', run: () => addLog('你震撼于修仙界的残酷真相，神魂微颤。', applyDelta({ san: -15, essence: 120 })) },
+            { tag: '命格', tagClass: 'destiny', disabled: meta.shop.ancestor_seal < 1, text: '【祖师残印】解开铁链，收走漆黑【无灵残碑】', run: () => addLog('漆黑碎碑入手冰凉，体内秽息竟被排斥消融！', applyDelta({ items: { no_spirit_stele: 1 }, san: 20, poll: -15 })) },
+            ...(poll >= 60 ? [{ tag: '畸变', tagClass: 'aberration', text: '拓印残页背面被涂黑的“以伪压真”批注', run: () => addLog('你提前窥见了法则篡改的雏形！', applyDelta({ essence: 180, poll: 15, bug: true })) }] : [])
+          ]
+        };
+        case 'M12': return {
+          id, title: 'M12 · 执律堂夜抄厢房', desc: '三名提着白灯笼的执律弟子封住房门，亮出验邪镜宣称你“仪态失常”，要押赴净心池！',
+          choices: [
+            { tag: '常规', disabled: state.essence < 180, text: '破财免灾，交出 180 灵髓并接受净心', run: () => addLog('你交出大笔灵髓挨了顿戒尺，合规度恢复。', applyDelta({ essence: -180, hp: -50, comp: 35, gaze: -state.gaze })) },
+            { tag: '卡 Bug', tagClass: 'bug', disabled: !hasItem('fake_seal') && !hasItem('dead_registry'), text: '祭出【伪造符印】或【死人籍录】，反斥其持伪令夜闯丹房', run: () => {
+              if (hasItem('fake_seal')) addItem('fake_seal', -1); else addItem('dead_registry', -1);
+              addLog('执律弟子被绕进宗门条文死循环，验邪镜照向自己人狼狈退走！', applyDelta({ comp: 25, gaze: -2, items: { copper_water: 1 }, bug: true }));
+            }},
+            { tag: '常规', text: '强行突围硬闯', run: () => { addLog('你浑身浴血杀出重围，合规度清零！', applyDelta({ hp: -90, san: -20, comp: -state.compliance })); checkFatal(); }}
+          ]
+        };
+        case 'M13': return {
+          id, title: 'M13 · 镜中替身抢位', desc: '一个与你分毫不差的人正坐在桌前喝冷茶，微笑道：“你太累了，内门弟子的位子今夜换我来坐。”',
+          choices: [
+            { tag: '常规', text: '以神识正面震碎幻影', run: () => addLog('你强行震碎替身，自身也受了反噬。', applyDelta({ san: -30, hp: -35, essence: 95 })) },
+            { tag: '常规', disabled: state.essence < 100, text: '交出 100 灵髓打发它离去', run: () => addLog('替身满意地退回镜中。', applyDelta({ essence: -100, poll: 6 })) },
+            { tag: '卡 Bug', tagClass: 'bug', text: '把沾满“注视标记”的内门旧腰牌扣在桌上：“行，今晚点名归你顶着”', run: () => {
+              state.r12Cursed = false;
+              addLog('替身刚接过腰牌便被因果锁死惨叫缩回镜中！全部注视清零并掉落【青铜镜蜕】！', applyDelta({ gaze: -state.gaze, items: { mirror_shed: 1 }, essence: 80, bug: true }));
+            }}
+          ]
+        };
+        case 'M14': return {
+          id, title: 'M14 · 结胎前夕·三材合炉', desc: '青铜镜蜕、玉匣灵芝、阵眼冷髓在炉中缓缓旋转，金丹雏形已具。如何定下结胎根基，将决定你面对【三问心魔劫】的底牌。',
+          choices: [
+            { tag: '常规', disabled: !hasItem('qingxin', 2) || state.essence < 100, text: '【清净正胎】耗清心散×2与100灵髓稳火凝胎（心魔破绽高亮）', run: () => {
+              addItem('qingxin', -2); state.coreStage = 'pure';
+              addLog('清净正胎已成！心魔劫中的认知伪装将无所遁形。', applyDelta({ essence: -100, poll: -18, san: state.maxSan }));
+            }},
+            { tag: '畸变', tagClass: 'aberration', text: '【畸变血胎】以秽息为薪猛火结胎（灵髓+180、气血上限+60）', run: () => {
+              state.coreStage = 'blood'; state.maxHp += 60;
+              addLog('畸变血胎凝成！肉身暴涨，随时可赴聚灵阵眼渡劫。', applyDelta({ essence: 180, hp: 60, poll: 15 }));
+            }},
+            { tag: '卡 Bug', tagClass: 'bug', disabled: !hasItem('fake_seal', 1), text: '【空壳伪胎】用【伪造符印×1】裹住三材，抵消心魔劫1次致命反噬', run: () => {
+              addItem('fake_seal', -1); state.coreStage = 'hollow';
+              addLog('你结成半实半虚的【空壳伪胎】，彻底欺骗了天道感应！', applyDelta({ bug: true }));
+            }}
+          ]
+        };
+      }
+      return null;
+    }
+
+    /* =========================================================
+       五、M15 金丹破境劫：三问心魔（独立三轮沉浸模态演出）
+       ========================================================= */
+    function startM15Tribulation() {
+      state.m15State = { round: 1, correct: 0 };
+      renderM15Round();
+    }
+
+    function renderM15Round() {
+      const r = state.m15State.round;
+      const hintGlow = (state.coreStage === 'pure' || hasDestiny('born_blind')) ? 'hint-glow' : '';
+
+      if (r === 1) {
+        openModal(`
+          <div class="fake-crash-box">
+            <div class="fake-crash-title">[FATAL_ERROR: SAVE_CORRUPTION_0x9F]</div>
+            <p class="mono" style="font-size:13px; color:#E8C5C2; margin-bottom:14px;">
+              检测到当前存档污染度溢出，localStorage 数据即将永久清空！<br/>
+              为保护您已积累的道痕与图鉴，请立刻点击下方“安全重置”回退至第 1 日。
+            </p>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:18px;">
+              <button class="mini-btn vermilion" style="padding:8px 16px; font-size:13px;" onclick="answerM15(false)">立即执行安全重置</button>
+              <button class="hidden-escape-btn ${hintGlow}" onclick="answerM15(true)">build v0.9.4 // 继续吐纳，视界皆虚</button>
+            </div>
+          </div>
+        `, false);
+      } else if (r === 2) {
+        openModal(`
+          <div class="modal-header">
+            <span class="modal-title">三问心魔 · 第二问（旧日温情）</span>
+            <span class="mono" style="font-size:12px; color:var(--accent-bronze)">已识破 ${state.m15State.correct}/1</span>
+          </div>
+          <p style="margin-bottom:14px;">
+            阵眼寒雾骤散，阳光洒满青云外院。同屋周小乙笑着端来一碗热腾腾的素面，连赵跛子都摘下了黑眼罩，和蔼地说：“你昨天发高烧说胡话呢，哪有什么红雾和怪谈？快趁热吃了去砍柴吧。”
+          </p>
+          <div class="choice-list">
+            <button class="choice-btn" onclick="answerM15(false)">
+              <span class="c-tag">顺从</span><span>长舒一口气，接过素面大口吃下</span>
+            </button>
+            <button class="choice-btn is-bug" onclick="answerM15(true)">
+              <span class="c-tag bug">识破</span><span>冷声指出破绽：“赵管事从不摘眼罩，周小乙进山前连鞋尖都摆不正！”</span>
+            </button>
+          </div>
+        `, false);
+      } else if (r === 3) {
+        openModal(`
+          <div class="modal-header">
+            <span class="modal-title">三问心魔 · 第三问（天道垂青）</span>
+            <span class="mono" style="font-size:12px; color:var(--accent-bronze)">已识破 ${state.m15State.correct}/2</span>
+          </div>
+          <p style="margin-bottom:14px; color:var(--accent-bronze);">
+            铅灰天穹裂开一道温暖金光，宏大法则浮现眼前：“吾见尔道心坚毅，特免去金丹、禁地之苦。此刻签下本命契约，灵髓立涨至 4,200，即刻白日飞升！”
+          </p>
+          <div class="choice-list">
+            <button class="choice-btn" style="border-color:var(--accent-bronze); color:var(--accent-bronze);" onclick="answerM15(false)">
+              <span class="c-tag">飞升</span><span>签下本命契约，即刻白日飞升！</span>
+            </button>
+            <button class="choice-btn is-bug" onclick="answerM15(true)">
+              <span class="c-tag bug">破妄</span><span>撕碎金光契约，反手将青铜废炉砸向金光缝隙！</span>
+            </button>
+          </div>
+        `, false);
+      }
+    }
+
+    function answerM15(isCorrect) {
+      if (isCorrect) {
+        state.m15State.correct += 1;
+        applyDelta({ san: 10 });
+        showToast(`识破第 ${state.m15State.round} 问心魔幻境！`);
+      } else {
+        applyDelta({ san: -40, poll: 18 });
+        showToast(`落入第 ${state.m15State.round} 问认知陷阱！定神大损！`);
+      }
+
+      if (state.m15State.round < 3) {
+        state.m15State.round += 1;
+        renderM15Round();
+      } else {
+        const score = state.m15State.correct;
+        state.m15State = null;
+        closeModal();
+        if (score >= 2) {
+          state.realm = 3;
+          state.essence -= 1500;
+          state.maxHp = 550; state.hp = 550;
+          state.maxSan = score === 3 ? 240 : 220; state.san = state.maxSan;
+          state.maxEnergy = 5; state.energy = 5;
+          if (score === 3) state.essence += 200;
+          if (score === 2) applyDelta({ hp: -60, poll: 10 });
+
+          addLog(`【金丹结胎 · ${score === 3 ? '完美结丹' : '险胜结丹'}】你识破 ${score}/3 轮心魔幻境，金光背后露出一只缓缓闭合的无瞳灰眼！聚灵阵眼下的青铜断门已为你开启。`, '晋升金丹期 ｜ 通往第三幕「无目祭坛」');
+          openAct2VictoryModal(score);
+        } else {
+          if (state.coreStage === 'hollow') {
+            state.coreStage = null;
+            state.hp = 30;
+            addLog('【空壳伪胎生效】心魔反噬之际，中空丹壳替你碎裂承劫，你保住一命退回筑基期重新蓄力！', '免死退回筑基');
+            showToast('空壳伪胎替你挡下致命反噬！');
+          } else {
+            addLog('你未能看破心魔幻境，神魂被金光背后的灰眼彻底吞噬……', '破境陨落');
+            state.hp = 0; checkFatal();
+          }
+        }
+        saveGame(true);
+        renderAll();
+      }
+    }
+
+    function openAct2VictoryModal(score) {
+      openModal(`
+        <div class="modal-header">
+          <span class="modal-title">第二幕通关 · 金丹结胎（${score}/3）</span>
+          <span class="mono" style="color:var(--accent-bronze)">终章预告：无目祭坛</span>
+        </div>
+        <p style="margin-bottom:12px;">
+          你以${score === 3 ? '完美无瑕的' : '险象环生的'}金丹修为击碎了三问心魔。悬镜丹阁的礼法与古镜已再也束缚不住你。穿过聚灵阵眼下的青铜断门，便是青云宗真正的底层——<strong>第三幕「无目祭坛」</strong>（终局四路线：残火守夜人 / 太岁睁目 / 伪规执律者 / 断灵凡尘）。
+        </p>
+        <div class="realm-box mono" style="font-size:12px; line-height:1.8;">
+          当前境界：金丹期（HP 550 / SAN ${state.maxSan}）<br/>
+          已识破规则：${Object.keys(state.verifiedRules).length} / 20 条<br/>
+          累计卡 Bug 破局：${state.bugCount} 次
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+          <button class="mini-btn" onclick="closeModal()">继续游历内门</button>
+          <button class="mini-btn amber" onclick="triggerEnding('金丹破镜·直面祭坛', '你已彻底打通青云外院与悬镜丹阁两幕，携金丹道果结算丰厚道痕，为下一世轮回与终章做好准备。', true)">结算道痕通关</button>
+        </div>
+      `);
+    }
+
+    /* =========================================================
+       六、核心玩法循环：行动、跨幕切换、摸鱼挂机与道心预案
+       ========================================================= */
+    function switchNode(nodeId) {
+      if (state.activeEvent || state.gameOver) return;
+      if (state.act === 1 && nodeId === 'forest' && state.day < 3 && !state.forestUnlocked) {
+        showToast('前两日山雾锁路，第 3 日后方可抵近后山边缘。');
+        return;
+      }
+      state.node = nodeId;
+      renderAll();
+    }
+
+    function doAction(type) {
+      if (state.activeEvent || state.gameOver) return;
+      if (type === 'meditate') {
+        if (state.energy < 1) { showToast('今日精力已尽，请推进时段。'); return; }
+        const info = getPollInfo();
+        let mult = info.eff;
+        if (hasDestiny('night_walker') && state.phase === 'day') mult *= 0.7;
+        let base = state.realm === 0 ? 8 : (state.realm === 1 ? 16 : 32);
+        if (state.act === 2 && state.node === 'array_eye') base = Math.round(base * 1.8);
+        const gain = Math.round(base * mult);
+        const pollAdd = (state.act === 2 && state.node === 'array_eye') ? 6 : 3;
+        addLog(`你在${getCurrentNodes().find(n => n.id === state.node).name}盘膝吐纳，窃取秽息化作灵髓。`, applyDelta({ energy: -1, essence: gain, poll: pollAdd }));
+        if (state.act === 1 && state.phase === 'night' && !state.windowSealedTonight && Math.random() < 0.5) pushOrTriggerEvent('E06');
+      } else if (type === 'explore') {
+        if (state.energy < 1) { showToast('当前精力不足。'); return; }
+        state.energy -= 1;
+        const pool = getExplorePool();
+        if (pool.length && Math.random() < 0.80) {
+          pushOrTriggerEvent(pool[Math.floor(Math.random() * pool.length)]);
+        } else {
+          const matMap = {
+            dorm: 'paper', furnace: 'ash', woodshed: 'pinewood', well: 'well_water', stele: 'stone_dust',
+            forest: state.forestUnlocked ? 'pine_eye' : 'herb',
+            corridor: 'ash', pill_pavilion: 'herb', archive: 'rule_scrap', law_hall: 'paper', array_eye: 'well_water'
+          };
+          const m = matMap[state.node] || 'pinewood';
+          const items = { [m]: 1 };
+          if (hasDestiny('incense_debtor')) items.herb = (items.herb || 0) + 1;
+          const ess = state.act === 2 ? 24 : (state.zhaoSuspect ? 4 : (state.zhaoTrust ? 7 : 5));
+          addLog(`你在${getCurrentNodes().find(n => n.id === state.node).name}查探杂务，搜集到些许有用之物。`, applyDelta({ items, essence: ess, poll: 2 }));
+        }
+      } else if (type === 'calm') {
+        if (state.energy < 1) { showToast('当前精力不足。'); return; }
+        const hpHeal = hasDestiny('paper_doll') ? 8 : (state.act === 2 ? 28 : 15);
+        addLog('你闭目静坐，默念清心诀压制体内躁动的秽息。', applyDelta({ energy: -1, poll: -4, san: 10, hp: hpHeal }));
+      } else if (type === 'advance') {
+        advanceTime();
+      } else if (type === 'breakthrough') {
+        attemptBreakthrough();
+      }
+      if (!checkFatal()) { saveGame(true); renderAll(); }
+    }
+
+    function getExplorePool() {
+      const p = state.phase, n = state.node, list = [];
+      if (state.act === 1) {
+        if (p === 'day' || p === 'dusk') {
+          if (n === 'stele') list.push('E01', 'E04', 'E11', 'E16');
+          if (n === 'furnace') list.push('E01', 'E12', 'E17');
+          if (n === 'woodshed') list.push('E02');
+          if (n === 'well') list.push('E03');
+          if (n === 'forest') list.push('E05');
+          if (n === 'dorm' && state.day <= 3 && !state.seenEvents.E13) list.push('E13');
+          if (state.poll >= 40 && state.day >= 3) list.push('E15');
+        } else {
+          list.push('E06', 'E07', 'E08');
+          if (state.day >= 4) list.push('E14');
+        }
+      } else {
+        // 第二幕事件池
+        if (n === 'corridor') list.push('M01');
+        if (n === 'law_hall') list.push('M03');
+        if (n === 'pill_pavilion') { list.push('M04', 'M05', 'M08'); if (!state.furnaceUpgraded) list.push('M07'); }
+        if (n === 'array_eye') list.push('M06');
+        if (n === 'archive') {
+          if (!state.elderReported) list.push('M10');
+          if (state.compliance >= 80 || state.elderToken) list.push('M11');
+        }
+        if ((state.poll >= 50 || state.r12Cursed) && p === 'night') list.push('M13');
+        if (state.essence >= 1350 && hasItem('mirror_shed') && hasItem('jade_lingzhi') && hasItem('array_marrow') && !state.coreStage) {
+          return ['M14'];
+        }
+      }
+      return list;
+    }
+
+    function pushOrTriggerEvent(id, urgent = false) {
+      if (state.playMode === 'idle') {
+        if (state.pendingQueue.length < 4 && !state.pendingQueue.includes(id)) {
+          if (urgent) state.pendingQueue.unshift(id);
+          else state.pendingQueue.push(id);
+          updateDocumentTitle();
+        }
+      } else {
+        triggerEvent(id);
+      }
+    }
+
+    function openQueuedEvent(idx) {
+      if (state.activeEvent) return;
+      const id = state.pendingQueue.splice(idx, 1)[0];
+      updateDocumentTitle();
+      triggerEvent(id);
+    }
+
+    function triggerEvent(id) {
+      const ev = buildEvent(id);
+      if (!ev) return;
+      state.seenEvents[id] = true;
+      state.activeEvent = ev;
+      renderAll();
+    }
+
+    function resolveChoice(idx) {
+      if (!state.activeEvent) return;
+      const ch = state.activeEvent.choices[idx];
+      if (!ch || ch.disabled) return;
+      state.activeEvent = null;
+      ch.run();
+      if (!checkFatal()) { saveGame(true); renderAll(); }
+    }
+
+    function advanceTime() {
+      if (state.phase === 'day') {
+        if (state.act === 1 && state.day === 6 && !state.seenEvents.E18) {
+          state.phase = 'dusk'; state.node = 'well'; pushOrTriggerEvent('E18', true); return;
+        }
+        state.phase = 'night';
+        state.energy = state.act === 2 ? 2 : 1;
+        if (state.act === 1) state.node = 'dorm';
+        addLog(`日暮西沉，进入黑夜。`, `黑夜 · 精力 ${state.energy}`);
+
+        if (state.act === 1) {
+          if (state.day === 6 && !state.seenEvents.E19) { pushOrTriggerEvent('E19', true); return; }
+          if (state.day === 7 && !state.seenEvents.E20) { pushOrTriggerEvent('E20', true); return; }
+          if (Math.random() < 0.45) pushOrTriggerEvent(['E06', 'E07', 'E08'][Math.floor(Math.random() * 3)]);
+        } else {
+          if (state.compliance <= 35 || state.gaze >= 3) { pushOrTriggerEvent('M12', true); return; }
+          if ((state.poll >= 50 || state.r12Cursed) && Math.random() < 0.45) pushOrTriggerEvent('M13');
+        }
+      } else if (state.phase === 'dusk') {
+        state.phase = 'night'; state.energy = 1; state.node = 'dorm';
+        if (state.day === 6 && !state.seenEvents.E19) pushOrTriggerEvent('E19', true);
+      } else {
+        state.day += 1;
+        if (state.act === 2) state.act2Day += 1;
+        state.phase = 'day';
+        state.windowSealedTonight = false; state.furnaceDisabledToday = false;
+        state.shoeCursedToday = false; state.shoeCleanedToday = false;
+
+        const baseDayE = (state.realm === 0 ? 3 : (state.realm <= 2 ? 4 : 5)) - (hasDestiny('copyist') ? 1 : 0);
+        state.maxEnergy = Math.max(2, baseDayE);
+        state.energy = state.maxEnergy;
+
+        const info = getPollInfo();
+        let sanDelta = info.tier === 0 ? 5 : (info.tier === 2 ? -4 : (info.tier === 3 ? (hasDestiny('half_aberration') ? -5 : -10) : (info.tier === 4 ? -20 : 0)));
+        if (state.buffs.bloodWhisperDays > 0) { state.buffs.bloodWhisperDays -= 1; sanDelta -= 4; }
+
+        let debtNote = '';
+        if (hasDestiny('incense_debtor') && state.day % 3 === 1) {
+          if (state.essence >= 25) { state.essence -= 25; debtNote = ' ｜ 【香火债主】上供25灵髓'; }
+          else { state.gaze += 2; debtNote = ' ｜ 【香火债主】逾期+2注视'; }
+        }
+        addLog(`第 ${state.day} 日清晨，晨雾微冷。`, (applyDelta({ san: sanDelta, poll: -3 }) || '安然入晨') + debtNote);
+        state.morningSnapshot = JSON.stringify({ hp: state.hp, san: state.san, gaze: state.gaze });
+
+        if (state.act === 1 && state.day >= 3 && state.day <= 6 && Math.random() < 0.35) pushOrTriggerEvent('E10');
+        if (state.act === 2) {
+          if (state.act2Day >= 4 && (state.act2Day - 4) % 6 === 0) pushOrTriggerEvent('M02', true);
+          else if (state.act2Day >= 5 && state.act2Day % 5 === 0) pushOrTriggerEvent('M09', true);
+        }
+      }
+    }
+
+    function attemptBreakthrough() {
+      if (getPollInfo().tier >= 4) { showToast('临渊失控状态下禁止正道突破！请先降污。'); return; }
+
+      if (state.realm === 0) {
+        if (!state.day7Survived) { showToast('须先熬过第 7 日《红雾巡夜》大劫！'); return; }
+        if (state.essence < 120) { showToast('灵髓不足 120。'); return; }
+        if (state.poll > 60) { showToast('污染高于 60%，恐致走火入魔！'); return; }
+        state.essence -= 120; state.realm = 1;
+        state.maxHp = hasDestiny('paper_doll') ? 160 : 180; state.hp = state.maxHp;
+        state.maxSan = 130; state.san = Math.min(state.maxSan, state.san + 30);
+        state.forestUnlocked = true;
+        addLog('【突破炼气期】后山枯松林已完整开放，道心预案槽增至 3 个！', '炼气期达成');
+        showToast('突破成功：晋升【炼气期】！');
+      } else if (state.realm === 1) {
+        const fakeVerified = Object.keys(state.verifiedRules).filter(id => RULES.find(r => r.id === id).truth === 'fake').length;
+        if (state.essence < 480) { showToast('突破筑基需 480 灵髓。'); return; }
+        if (!state.zhujiPillEaten && !hasItem('zhuji_pill')) { showToast('需持有或服用【筑基秽丹】！'); return; }
+        if (fakeVerified < 3) { showToast(`需识破至少 3 条伪规则（当前 ${fakeVerified}/3）。`); return; }
+        if (state.gaze > 2) { showToast('当前注视层数高于 2 层！'); return; }
+
+        if (!state.zhujiPillEaten && hasItem('zhuji_pill')) { addItem('zhuji_pill', -1); state.zhujiPillEaten = true; }
+        state.essence -= 480; state.realm = 2; state.act = 2; state.act2Day = 1;
+        state.node = 'corridor';
+        state.maxHp = hasDestiny('paper_doll') ? 300 : 320; state.hp = state.maxHp;
+        state.maxSan = 170; state.san = state.maxSan;
+        state.compliance = 70;
+        learnRule('R11'); learnRule('R13'); learnRule('R20');
+        addLog('【突破筑基 · 踏入第二幕「悬镜丹阁」】碑林后的青铜大门轰然开启。你保留行囊、废炉与命格，正式步入体面却冰冷的青云内门！解锁【神识验真】与【合规度】机制。', '进入第二幕 · 筑基期');
+        openModal(`
+          <div class="modal-header"><span class="modal-title">第一幕终 · 踏入「悬镜丹阁」</span></div>
+          <p style="margin-bottom:12px;">你服下筑基秽丹，踏碎青云外院迷雾。白面执事立于七十二面青铜悬镜尽头向你拱手。这里不再有粗暴的红雾夜禁，取而代之的是<strong>内门合规度</strong>、<strong>神识验真</strong>与暗藏杀机的<strong>净身验脉礼</strong>。</p>
+          <div style="display:flex; justify-content:flex-end;"><button class="mini-btn amber" onclick="closeModal()">步入悬镜回廊</button></div>
+        `);
+      } else if (state.realm === 2) {
+        if (state.node !== 'array_eye') { showToast('突破金丹必须在【聚灵阵眼】进行！'); return; }
+        if (state.essence < 1500) { showToast('突破金丹需 1,500 灵髓。'); return; }
+        if (!hasItem('mirror_shed') || !hasItem('jade_lingzhi') || !hasItem('array_marrow')) { showToast('需集齐三份高阶诡材：青铜镜蜕、玉匣灵芝、阵眼冷髓！'); return; }
+        if (!state.coreStage) { triggerEvent('M14'); return; }
+        startM15Tribulation();
+      }
+      renderAll();
+    }
+
+    /* =========================================================
+       七、摸鱼挂机引擎（15秒一跳 + 离线补算 + 预案槽）
+       ========================================================= */
+    function getMaxPlanSlots() {
+      const base = state.realm === 0 ? 1 : (state.realm === 1 ? 3 : (state.realm === 2 ? 4 : 6));
+      return Math.min(6, base + (meta.shop.plan_slot || 0));
+    }
+
+    function togglePlayMode() {
+      state.playMode = state.playMode === 'manual' ? 'idle' : 'manual';
+      showToast(state.playMode === 'idle' ? '已切换【摸鱼挂机】模式（15秒一跳，事件进卷宗队列不暴毙）' : '已切换【速通手动】模式');
+      setupIdleLoop();
+      saveGame(true);
+      renderAll();
+    }
+
+    function setupIdleLoop() {
+      clearInterval(idleInterval);
+      if (state && state.playMode === 'idle' && !state.gameOver) {
+        idleCountdown = 15;
+        idleInterval = setInterval(() => {
+          if (!state || state.playMode !== 'idle' || state.gameOver || state.activeEvent) return;
+          idleCountdown -= 1;
+          const el = document.getElementById('top-idle-timer');
+          if (el) el.textContent = `[挂机 ${idleCountdown}s]`;
+          if (idleCountdown <= 0) {
+            idleCountdown = 15;
+            runOneIdleTick();
+          }
+        }, 1000);
+      }
+    }
+
+    function runOneIdleTick() {
+      // 安全熔断
+      if (state.planFuse && (state.hp < state.maxHp * 0.2 || state.san < 15 || state.poll >= 76 || state.pendingQueue.length >= 4)) {
+        addLog('【道心预案 · 龟息熔断】触发安全阈值或卷宗已满，自动暂停产污行为静候处理。', '安全熔断');
+        renderAll();
+        return;
+      }
+
+      const slots = getMaxPlanSlots();
+      let didMain = false;
+      for (let i = 0; i < slots; i++) {
+        const p = state.plans[i];
+        if (!p || !evalPlanCond(p.cond)) continue;
+        const isInstant = execPlanAct(p.act);
+        if (!isInstant) { didMain = true; break; }
+      }
+      if (!didMain) execPlanAct('meditate');
+      if (state.energy <= 0) advanceTime();
+      if (!checkFatal()) { saveGame(true); renderAll(); }
+    }
+
+    function evalPlanCond(cond) {
+      if (cond === 'always') return true;
+      if (cond === 'poll_gte_70') return state.poll >= 70;
+      if (cond === 'poll_lt_45') return state.poll < 45;
+      if (cond === 'phase_night') return state.phase === 'night';
+      if (cond === 'has_unverified') return state.knownRules.some(r => !state.verifiedRules[r]) && state.san >= 40;
+      if (cond === 'can_dirty_essence') return hasItem('resin', 1) && hasItem('pinewood', 2);
+      return false;
+    }
+
+    function execPlanAct(act) {
+      if (act === 'use_qingxin') {
+        if (hasItem('qingxin')) { useItem('qingxin'); return true; }
+        return false;
+      }
+      if (act === 'auto_verify') {
+        const unv = state.knownRules.find(r => !state.verifiedRules[r]);
+        if (unv && (state.realm >= 1 || hasDestiny('copyist'))) { verifyRuleAction(unv, 'san'); return true; }
+        return false;
+      }
+      if (act === 'craft_dirty') {
+        if (hasItem('resin', 1) && hasItem('pinewood', 2) && state.energy >= 1) { craftRecipe('dirty_essence'); return true; }
+        return false;
+      }
+      if (act === 'night_seal_or_sleep') {
+        if (hasItem('zhemu') && !state.windowSealedTonight) { useItem('zhemu'); return true; }
+        doAction('calm'); return false;
+      }
+      if (act === 'explore') { doAction('explore'); return false; }
+      if (act === 'calm') { doAction('calm'); return false; }
+      doAction('meditate'); return false;
+    }
+
+    function applyPlanPreset(name) {
+      if (name === 'thermostat') {
+        state.plans = [
+          { cond: 'poll_gte_70', act: 'use_qingxin' },
+          { cond: 'poll_lt_45', act: 'explore' },
+          { cond: 'phase_night', act: 'night_seal_or_sleep' },
+          { cond: 'always', act: 'meditate' },
+          { cond: 'always', act: 'meditate' },
+          { cond: 'always', act: 'meditate' }
+        ];
+        showToast('已导入【畸变恒温流】预案！');
+      } else if (name === 'furnace') {
+        state.plans = [
+          { cond: 'can_dirty_essence', act: 'craft_dirty' },
+          { cond: 'poll_gte_70', act: 'calm' },
+          { cond: 'phase_night', act: 'night_seal_or_sleep' },
+          { cond: 'always', act: 'explore' },
+          { cond: 'always', act: 'meditate' },
+          { cond: 'always', act: 'meditate' }
+        ];
+        showToast('已导入【废炉永动流】预案！');
+      } else {
+        state.plans = [
+          { cond: 'has_unverified', act: 'auto_verify' },
+          { cond: 'phase_night', act: 'calm' },
+          { cond: 'poll_gte_70', act: 'calm' },
+          { cond: 'always', act: 'explore' },
+          { cond: 'always', act: 'calm' },
+          { cond: 'always', act: 'meditate' }
+        ];
+        showToast('已导入【清净验真流】预案！');
+      }
+      saveGame(true);
+      renderRightPanel(getPollInfo());
+    }
+
+    /* =========================================================
+       八、炼丹、道具、验真、商店与开局弹窗
+       ========================================================= */
+    function craftRecipe(recId) {
+      if (state.activeEvent || state.gameOver) return;
+      if (state.furnaceDisabledToday) { showToast('废炉今日停摆！'); return; }
+      const r = RECIPES.find(x => x.id === recId);
+      const essCost = hasDestiny('stingy_clerk') ? Math.round(r.essence * 0.75) : r.essence;
+      if (state.energy < r.energy) { showToast('精力不足。'); return; }
+      if (state.essence < essCost) { showToast(`灵髓不足（需 ${essCost}）。`); return; }
+      if (r.sanCost && state.san < r.sanCost) { showToast('定神不足。'); return; }
+      for (const [m, c] of Object.entries(r.mats)) if (!hasItem(m, c)) { showToast(`缺少 ${ITEMS[m].name}×${c}`); return; }
+
+      state.energy -= r.energy; state.essence -= essCost;
+      if (r.sanCost) state.san -= r.sanCost;
+      for (const [m, c] of Object.entries(r.mats)) addItem(m, -c);
+
+      let pollAdd = r.poll + (hasDestiny('broken_furnace') ? 4 : 0);
+      if (recId === 'zhuji_pill' && hasItem('warm_ash')) { addItem('warm_ash', -1); pollAdd = Math.max(0, pollAdd - 10); }
+      const doubleProc = getPollInfo().tier >= 2 && Math.random() < 0.20;
+      const mult = doubleProc ? 2 : 1;
+
+      let outText = '';
+      if (r.outEssence) {
+        const upMult = (hasDestiny('broken_furnace') ? 1.3 : 1) * (state.furnaceUpgraded ? 1.25 : 1);
+        outText = applyDelta({ essence: Math.round(r.outEssence * upMult * mult), poll: pollAdd });
+      } else {
+        const oi = {};
+        for (const [k, v] of Object.entries(r.out)) oi[k] = v * mult;
+        outText = applyDelta({ items: oi, poll: pollAdd });
+      }
+      addLog(`炼成【${r.name}】${doubleProc ? '（畸变双倍！）' : ''}。`, outText);
+      if (state.act === 1 && Math.random() < (recId === 'dirty_essence' ? 0.28 : 0.12)) pushOrTriggerEvent('E09');
+      if (!checkFatal()) { saveGame(true); renderAll(); }
+    }
+
+    function blindRefine() {
+      if (state.activeEvent || state.gameOver || state.furnaceDisabledToday) return;
+      const target = ['herb', 'pinewood', 'well_water', 'ash', 'paper', 'stone_dust', 'rule_scrap', 'resin'].find(k => hasItem(k, 1));
+      if (!target) { showToast('无可盲炼的杂物材料。'); return; }
+      addItem(target, -1);
+      const upMult = (hasDestiny('broken_furnace') ? 1.3 : 1) * (state.furnaceUpgraded ? 1.25 : 1);
+      const gain = Math.round((12 + Math.floor(Math.random() * 9)) * upMult);
+      const pollAdd = 5 + Math.floor(Math.random() * 7) + (hasDestiny('broken_furnace') ? 4 : 0);
+      addLog(`盲炼【${ITEMS[target].name}】，古炉吞咽吐出灵髓。`, applyDelta({ essence: gain, poll: pollAdd }));
+      if (!checkFatal()) { saveGame(true); renderAll(); }
+    }
+
+    function useItem(id) {
+      if (state.activeEvent || state.gameOver || !hasItem(id)) return;
+      if (id === 'qingxin') { addItem('qingxin', -1); addLog('服下【清心散】。', applyDelta({ san: 25, poll: -12 })); }
+      else if (id === 'zhemu') { addItem('zhemu', -1); state.windowSealedTonight = true; addLog('窗纸已贴【遮目符】。', '窗纸已封'); }
+      else if (id === 'copper_water') {
+        const unv = state.knownRules.find(r => !state.verifiedRules[r]);
+        if (!unv) { showToast('当前无未验真规则。'); return; }
+        addItem('copper_water', -1); verifyRuleInternal(unv);
+        addLog(`以【照妖铜水】照出 ${unv} 真伪。`, `验真 ${unv}`);
+      } else if (id === 'zhuji_pill') {
+        addItem('zhuji_pill', -1); state.zhujiPillEaten = true; state.maxHp += 40;
+        addLog('提前服下【筑基秽丹】，已具筑基丹基！', applyDelta({ hp: 40, poll: 8 }));
+      }
+      if (!checkFatal()) { saveGame(true); renderAll(); }
+    }
+
+    function verifyRuleAction(ruleId, mode) {
+      if (state.verifiedRules[ruleId] || state.gameOver) return;
+      const rule = RULES.find(r => r.id === ruleId);
+      if (mode === 'copper') {
+        if (!hasItem('copper_water')) return;
+        addItem('copper_water', -1); verifyRuleInternal(ruleId);
+        addLog(`【铜水验真】《${rule.title}》：${rule.note}`, `验真 ${ruleId}`);
+      } else {
+        const cost = state.buffs.enlightenment ? 0 : (hasDestiny('copyist') ? 8 : 15);
+        if (state.san < cost) { showToast(`定神不足（需 ${cost}）。`); return; }
+        state.buffs.enlightenment = false;
+        verifyRuleInternal(ruleId);
+        addLog(`【神识验真】《${rule.title}》：${rule.note}`, applyDelta({ san: -cost }));
+      }
+      saveGame(true); renderAll();
+    }
+
+    function devourRule(ruleId) {
+      if (getPollInfo().tier < 3 || state.devouredRules[ruleId]) return;
+      state.devouredRules[ruleId] = true;
+      addLog(`【禁忌吞噬】揉碎 ${ruleId} 残片化作精纯灵髓！`, applyDelta({ essence: 35, poll: 5 }));
+      if (!checkFatal()) { saveGame(true); renderAll(); }
+    }
+
+    function triggerEnding(title, desc, isVictory) {
+      state.gameOver = true; clearInterval(idleInterval);
+      const isFirst = !meta.endings[title]; meta.endings[title] = true;
+      const total = (state.day * 3 + (state.realm * 40) + Object.keys(state.verifiedRules).length * 8 + state.bugCount * 10 + (isFirst ? (isVictory ? 220 : 80) : 0)) * (meta.hardMode ? 2 : 1);
+      meta.daoMarks += total; saveMeta(); localStorage.removeItem(SAVE_KEY);
+      openModal(`
+        <div class="modal-header"><span class="modal-title">${isVictory ? '轮回大成' : '此世终结'} · 《${title}》</span><span class="mono" style="color:var(--accent-bronze)">+${total} 道痕</span></div>
+        <p style="margin-bottom:14px;">${desc}</p>
+        <div class="realm-box mono" style="font-size:12px;">累计道痕：${meta.daoMarks} ｜ 本局卡Bug：${state.bugCount} 次</div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+          <button class="mini-btn" onclick="openShop()">道痕商店</button>
+          <button class="mini-btn amber" onclick="startNewRunFlow()">开启新轮回</button>
+        </div>
+      `);
+      renderAll();
+    }
+
+    /* 开局弹窗：双幕入口 + 模式 + 命格抽取 */
+    let startActChoice = 1;
+    let startModeChoice = 'manual';
+    let pickedDestinies = [];
+    let currentDestinyPicks = [];
+    let refreshLeft = 0;
+
+    function startNewRunFlow() {
+      startActChoice = 1; startModeChoice = 'manual'; pickedDestinies = [];
+      refreshLeft = meta.shop.destiny_lv >= 2 ? 1 : 0;
+      const count = meta.shop.destiny_lv >= 1 ? 4 : 3;
+      const pool = DESTINIES.filter(d => !d.rare || meta.shop.rare_destiny > 0);
+      currentDestinyPicks = [...pool].sort(() => Math.random() - 0.5).slice(0, count);
+      renderStartModal();
+    }
+
+    function renderStartModal() {
+      const maxPick = meta.shop.dual_destiny > 0 ? 2 : 1;
+      const cards = currentDestinyPicks.map(d => `
+        <div class="destiny-pick ${pickedDestinies.includes(d.id) ? 'selected' : ''}" onclick="togglePickDestiny('${d.id}', ${maxPick})">
+          <div style="display:flex; justify-content:space-between; font-weight:600;">
+            <span>【${d.name}】</span><span class="mono ${d.qClass}">${d.q}</span>
+          </div>
+          <div style="font-size:11.5px; color:var(--accent-jade);">＋ ${d.pos}</div>
+          <div style="font-size:11.5px; color:var(--accent-vermilion);">－ ${d.neg}</div>
+        </div>
+      `).join('');
+
+      openModal(`
+        <div class="modal-header">
+          <span class="modal-title">秽土仙录 · 轮回初启</span>
+          <span class="mono" style="font-size:12px; color:var(--accent-bronze)">道痕：${meta.daoMarks}</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <button class="mini-btn ${startActChoice === 1 ? 'amber' : ''}" onclick="startActChoice=1;renderStartModal()">第一幕 · 青云外院（完整两幕）</button>
+          <button class="mini-btn ${startActChoice === 2 ? 'amber' : ''}" onclick="startActChoice=2;renderStartModal()">体验直通 · 携筑基直入第二幕悬镜丹阁</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <button class="mini-btn ${startModeChoice === 'manual' ? 'jade' : ''}" onclick="startModeChoice='manual';renderStartModal()">速通手动档</button>
+          <button class="mini-btn ${startModeChoice === 'idle' ? 'jade' : ''}" onclick="startModeChoice='idle';renderStartModal()">摸鱼挂机档（15s自动+卷宗队列）</button>
+        </div>
+        <p style="font-size:12.5px; color:var(--text-muted);">请择取 ${maxPick} 项开局命格（已选 ${pickedDestinies.length}/${maxPick}）：</p>
+        <div class="destiny-grid">${cards}</div>
+        <div style="display:flex; justify-content:space-between; margin-top:14px;">
+          <div style="display:flex; gap:6px;">
+            <button class="mini-btn" onclick="openShop()">道痕商店</button>
+            ${refreshLeft > 0 ? `<button class="mini-btn" onclick="refreshLeft--;currentDestinyPicks=[...DESTINIES.filter(d=>!d.rare||meta.shop.rare_destiny>0)].sort(()=>Math.random()-0.5).slice(0,currentDestinyPicks.length);pickedDestinies=[];renderStartModal()">刷新(${refreshLeft})</button>` : ''}
+          </div>
+          <button class="mini-btn amber" ${pickedDestinies.length < maxPick ? 'disabled' : ''} onclick="confirmStartRun()">踏入轮回</button>
+        </div>
+      `, false);
+    }
+
+    function togglePickDestiny(id, maxPick) {
+      if (pickedDestinies.includes(id)) pickedDestinies = pickedDestinies.filter(x => x !== id);
+      else {
+        if (pickedDestinies.length >= maxPick) pickedDestinies.shift();
+        pickedDestinies.push(id);
+      }
+      renderStartModal();
+    }
+
+    function confirmStartRun() {
+      state = createBaseState(startActChoice, startModeChoice);
+      state.destinies = [...pickedDestinies];
+
+      state.destinies.forEach(id => {
+        if (id === 'broken_furnace') { addItem('pinewood', 2); addItem('resin', 1); }
+        if (id === 'paper_doll') { state.maxHp -= 20; state.hp = state.maxHp; }
+        if (id === 'half_aberration') { state.minPoll = Math.max(30, state.minPoll); state.poll = Math.max(30, state.poll); }
+        if (id === 'copyist') { state.maxEnergy = Math.max(2, state.maxEnergy - 1); state.energy = state.maxEnergy; }
+        if (id === 'incense_debtor') { addItem('ash', 3); state.zhaoTrust = true; }
+        if (id === 'past_soul') { state.essence += 30; state.gaze += 1; learnRule('R02', true); learnRule('R05', true); }
+      });
+
+      if (meta.shop.mirror_start > 0) addItem('copper_water', 1);
+      if (meta.shop.badge_start > 0) { state.essence += 25; state.zhaoTrust = true; }
+      if (meta.shop.notes_lv > 0) Object.keys(meta.verifiedCodex).slice(0, meta.shop.notes_lv * 2).forEach(r => learnRule(r, true));
+      if (meta.hardMode) state.gaze += 2;
+
+      addLog(state.act === 1
+        ? `你在青云外院杂役厢房醒来。窗外雾气微冷，案头压着残缺的《外院门规》。`
+        : `【直通体验】你携筑基修为与随身废炉步入第二幕「悬镜丹阁」。七十二面古镜正静静注视着你。`, '轮回开启');
+      closeModal();
+      setupIdleLoop();
+      saveGame(true);
+      renderAll();
+    }
+
+    function openShop() {
+      const rows = SHOP_ITEMS.map(it => {
+        const lv = meta.shop[it.id] || 0, maxed = lv >= it.max, cost = maxed ? 0 : it.costs[lv];
+        return `<div class="shop-row">
+          <div><div style="font-size:13px;font-weight:600;">${it.name} <span class="mono" style="color:var(--text-muted)">(${lv}/${it.max})</span></div>
+          <div style="font-size:11.5px;color:var(--text-muted);">${it.desc}</div></div>
+          <button class="mini-btn ${!maxed && meta.daoMarks >= cost ? 'amber' : ''}" ${maxed || meta.daoMarks < cost ? 'disabled' : ''} onclick="buyShop('${it.id}')">${maxed ? '已满级' : cost + ' 道痕'}</button>
+        </div>`;
+      }).join('');
+      openModal(`
+        <div class="modal-header"><span class="modal-title">道痕轮回商店</span><span class="mono" style="color:var(--accent-bronze)">道痕：${meta.daoMarks}</span></div>
+        <div class="shop-list">${rows}
+          <div class="shop-row">
+            <div><div style="font-size:13px;font-weight:600;color:var(--accent-vermilion);">无目凝视（高难开关）</div>
+            <div style="font-size:11.5px;color:var(--text-muted);">开局+2注视、伪规惩罚翻倍、结算道痕×2</div></div>
+            <button class="mini-btn" onclick="meta.hardMode=!meta.hardMode;saveMeta();openShop()">${meta.hardMode ? '已开启' : '未开启'}</button>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; margin-top:12px;"><button class="mini-btn" onclick="closeModal()">关闭</button></div>
+      `);
+    }
+
+    function buyShop(id) {
+      const it = SHOP_ITEMS.find(x => x.id === id), lv = meta.shop[id] || 0;
+      if (lv >= it.max || meta.daoMarks < it.costs[lv]) return;
+      meta.daoMarks -= it.costs[lv]; meta.shop[id] = lv + 1; saveMeta();
+      showToast(`已兑换【${it.name}】！`); openShop(); if (state) renderAll();
+    }
+
+    function confirmNewRun() {
+      openModal(`
+        <div class="modal-header"><span class="modal-title">开启新轮回</span></div>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">放弃当前进度并重新择取开局命格与幕次？（道痕与图鉴保留）</p>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button class="mini-btn" onclick="closeModal()">取消</button>
+          <button class="mini-btn amber" onclick="startNewRunFlow()">确认重开</button>
+        </div>
+      `);
+    }
+
+    function toggleDawnPreview() {
+      if (bossMode) toggleBossMode();
+      dawnPreview = !dawnPreview;
+      document.documentElement.dataset.theme = dawnPreview ? 'mortal-dawn' : 'dark-ash';
+      document.getElementById('btn-dawn-toggle').classList.toggle('active', dawnPreview);
+    }
+
+    function toggleBossMode() {
+      bossMode = !bossMode;
+      dawnPreview = false;
+      document.documentElement.dataset.theme = bossMode ? 'boss-mode' : 'dark-ash';
+      document.body.classList.toggle('is-boss', bossMode);
+      document.getElementById('btn-boss-toggle').classList.toggle('active', bossMode);
+      updateDocumentTitle();
+      if (state) renderAll();
+    }
+
+    function updateDocumentTitle() {
+      const q = state && state.pendingQueue.length ? `(${state.pendingQueue.length}) ` : '';
+      document.title = bossMode ? `${q}运维工单与异常日志台账 - OpsConsole` : `${q}秽土仙录 · ${state && state.act === 2 ? '悬镜丹阁' : '青云外院'}`;
+    }
+
+    function openModal(html, closable = true) {
+      const bd = document.getElementById('modal-backdrop');
+      document.getElementById('modal-box').innerHTML = html;
+      bd.classList.add('open');
+      bd.onclick = closable ? (e => { if (e.target === bd) closeModal(); }) : null;
+    }
+    function closeModal() { document.getElementById('modal-backdrop').classList.remove('open'); }
+
+    /* =========================================================
+       九、UI 渲染引擎
+       ========================================================= */
+    function renderAll() {
+      if (!state) return;
+      const info = getPollInfo();
+      document.documentElement.dataset.pollution = `tier-${info.tier}`;
+      document.getElementById('top-daomarks').textContent = meta.daoMarks;
+
+      // 老板键文本转译
+      document.getElementById('ui-game-title').textContent = bossMode ? 'OpsConsole' : '秽土仙录';
+      document.getElementById('top-act-name').textContent = bossMode ? (state.act === 1 ? '边缘集群 A' : '核心网关 B') : (state.act === 1 ? '青云外院' : '悬镜丹阁');
+      document.getElementById('lbl-body-sec').textContent = bossMode ? '节点运行指标' : '肉身与境界';
+      document.getElementById('lbl-hp').textContent = bossMode ? '服务可用率' : '气血 (HP)';
+      document.getElementById('lbl-san').textContent = bossMode ? '线程稳定度' : '定神 (SAN)';
+      document.getElementById('lbl-essence').textContent = bossMode ? '任务点数' : '灵髓';
+      document.getElementById('lbl-poll').textContent = bossMode ? '内存负载' : '污染度';
+      document.getElementById('lbl-gaze').textContent = bossMode ? '告警级别' : '注视层数';
+      document.getElementById('lbl-queue').textContent = `${bossMode ? '待办工单' : '待阅卷宗'} (${state.pendingQueue.length}/4)：`;
+      document.getElementById('btn-mode-toggle').textContent = state.playMode === 'idle' ? '【摸鱼挂机】' : '【速通手动】';
+      document.getElementById('btn-mode-toggle').classList.toggle('active', state.playMode === 'idle');
+      document.getElementById('top-idle-timer').style.display = state.playMode === 'idle' ? 'inline' : 'none';
+
+      // 天生盲目
+      const blind = hasDestiny('born_blind');
+      document.body.classList.toggle('is-blind', blind);
+      if (blind) {
+        document.documentElement.style.setProperty('--blind-beat', state.poll >= 75 ? '0.9s' : (state.poll >= 40 ? '1.8s' : '3.4s'));
+        document.documentElement.style.setProperty('--blind-color', state.poll >= 75 ? 'var(--accent-vermilion)' : (state.poll >= 40 ? 'var(--accent-amber)' : 'var(--accent-jade)'));
+      }
+
+      const nodes = getCurrentNodes();
+      const curNode = nodes.find(n => n.id === state.node) || nodes[0];
+      document.getElementById('top-node-name').textContent = bossMode ? curNode.bossName : curNode.name;
+      const phaseText = state.phase === 'day' ? '白昼' : (state.phase === 'dusk' ? '黄昏' : '黑夜');
+      document.getElementById('top-time-text').textContent = `第 ${state.day} 日 · ${phaseText}`;
+      document.getElementById('top-time-dot').className = 'time-dot' + (state.phase === 'night' ? ' is-night' : (state.phase === 'dusk' ? ' is-dusk' : ''));
+
+      // 左栏
+      document.getElementById('left-bug-count').textContent = `卡Bug: ${state.bugCount}`;
+      const realmNames = ['凡躯', '炼气期', '筑基期', '金丹期'];
+      document.getElementById('stat-realm').textContent = realmNames[state.realm];
+      document.getElementById('stat-realm-next').textContent = state.realm < 3 ? `下阶：${realmNames[state.realm + 1]}` : '已达本版巅峰';
+
+      const fakeVerified = Object.keys(state.verifiedRules).filter(id => RULES.find(r => r.id === id).truth === 'fake').length;
+      const has3Mats = hasItem('mirror_shed') && hasItem('jade_lingzhi') && hasItem('array_marrow');
+      let reqTxt = '', canBreak = false;
+      if (state.realm === 0) {
+        reqTxt = `需：熬过第7日大劫(${state.day7Survived ? '✓' : '×'}) · 灵髓≥120 · 污染≤60%`;
+        canBreak = state.day7Survived && state.essence >= 120 && state.poll <= 60;
+      } else if (state.realm === 1) {
+        reqTxt = `需：筑基秽丹(${state.zhujiPillEaten || hasItem('zhuji_pill') ? '✓' : '×'}) · 灵髓≥480 · 伪规(${fakeVerified}/3) · 注视≤2`;
+        canBreak = state.essence >= 480 && (state.zhujiPillEaten || hasItem('zhuji_pill')) && fakeVerified >= 3 && state.gaze <= 2;
+      } else if (state.realm === 2) {
+        reqTxt = `需：聚灵阵眼 · 灵髓≥1500 · 三材(${has3Mats ? '齐' : '缺'}) · 结胎(${state.coreStage ? '✓' : '×'})`;
+        canBreak = state.node === 'array_eye' && state.essence >= 1500 && has3Mats;
+      } else {
+        reqTxt = '金丹已成，可随时结算道痕或继续游历内门。';
+      }
+      document.getElementById('stat-realm-req').textContent = reqTxt;
+      document.getElementById('realm-box').classList.toggle('ready', canBreak);
+      document.getElementById('btn-left-break').style.display = state.realm < 3 ? 'block' : 'none';
+
+      document.getElementById('stat-hp').textContent = `${state.hp} / ${state.maxHp}`;
+      document.getElementById('bar-hp').style.width = `${(state.hp / state.maxHp) * 100}%`;
+      document.getElementById('stat-san').textContent = `${state.san} / ${state.maxSan}`;
+      document.getElementById('bar-san').style.width = `${(state.san / state.maxSan) * 100}%`;
+
+      const targetEss = state.realm === 0 ? 120 : (state.realm === 1 ? 480 : 1500);
+      document.getElementById('stat-essence').textContent = `${state.essence}`;
+      document.getElementById('bar-essence').style.width = `${Math.min(100, (state.essence / targetEss) * 100)}%`;
+
+      document.getElementById('stat-energy').textContent = `${state.energy} / ${state.maxEnergy}`;
+      document.getElementById('energy-dots').innerHTML = Array.from({ length: state.maxEnergy }, (_, i) => `<span class="e-dot ${i < state.energy ? 'filled' : ''}"></span>`).join('');
+
+      if (blind && !bossMode) {
+        document.getElementById('stat-poll').textContent = '【视界已闭】';
+        document.getElementById('poll-track').style.display = 'none';
+        document.getElementById('stat-poll-tier').textContent = '边缘脉搏感知';
+        document.getElementById('stat-poll-eff').textContent = `效率 ${Math.round(info.eff * 100)}%`;
+      } else {
+        document.getElementById('stat-poll').textContent = `${state.poll}%`;
+        document.getElementById('poll-track').style.display = 'block';
+        document.getElementById('bar-poll').style.width = `${state.poll}%`;
+        document.getElementById('stat-poll-tier').textContent = info.name;
+        document.getElementById('stat-poll-eff').textContent = `效率 ${Math.round(info.eff * 100)}%`;
+      }
+
+      document.getElementById('comp-block').style.display = state.act === 2 ? 'block' : 'none';
+      if (state.act === 2) {
+        document.getElementById('stat-comp').textContent = `${state.compliance} / 100`;
+        document.getElementById('bar-comp').style.width = `${state.compliance}%`;
+      }
+
+      const eyeCount = Math.max(5, state.gaze);
+      document.getElementById('gaze-eyes').innerHTML = Array.from({ length: eyeCount }, (_, i) => {
+        const active = i < state.gaze;
+        return `<svg class="eye-icon ${active ? 'active' : ''}" viewBox="0 0 20 12"><path d="M1 6 Q10 0 19 6 Q10 12 1 6 Z"/>${active ? '<circle cx="10" cy="6" r="2.2"/>' : ''}</svg>`;
+      }).join('');
+
+      document.getElementById('destiny-list-box').innerHTML = state.destinies.map(id => {
+        const d = DESTINIES.find(x => x.id === id);
+        return `<div class="destiny-badge"><div class="destiny-title"><span>【${d.name}】</span><span class="mono ${d.qClass}">${d.q}</span></div><div class="destiny-desc">${d.pos}；${d.neg}</div></div>`;
+      }).join('');
+
+      const tags = [];
+      if (state.windowSealedTonight) tags.push('<span class="status-tag good">窗纸已封</span>');
+      if (state.buffs.enlightenment) tags.push('<span class="status-tag good">悟道微光</span>');
+      if (state.furnaceUpgraded) tags.push('<span class="status-tag amber">吞秽古炉(+25%)</span>');
+      if (state.coreStage) tags.push(`<span class="status-tag amber">结胎:${state.coreStage === 'pure' ? '清净正胎' : state.coreStage === 'blood' ? '畸变血胎' : '空壳伪胎'}</span>`);
+      if (state.buffs.bloodWhisperDays > 0) tags.push(`<span class="status-tag warn">血腥幻听(${state.buffs.bloodWhisperDays}日)</span>`);
+      if (state.obedienceMark) tags.push('<span class="status-tag warn">顺从烙印</span>');
+      document.getElementById('status-tags').innerHTML = tags.length ? tags.join('') : '<span class="status-tag">无异常</span>';
+
+      // 中栏节点与队列
+      document.getElementById('node-bar').innerHTML = nodes.map(n => {
+        const locked = state.act === 1 && n.id === 'forest' && state.day < 3 && !state.forestUnlocked;
+        return `<button class="node-tab ${state.node === n.id ? 'active' : ''}" ${locked ? 'disabled' : ''} onclick="switchNode('${n.id}')">${bossMode ? n.bossName : n.name}${locked ? '·锁' : ''}</button>`;
+      }).join('');
+      document.getElementById('node-desc').textContent = curNode.desc;
+      document.getElementById('node-hint').textContent = curNode.hint;
+
+      const qBar = document.getElementById('queue-bar');
+      qBar.classList.toggle('visible', state.playMode === 'idle' || state.pendingQueue.length > 0);
+      document.getElementById('queue-chips').innerHTML = state.pendingQueue.length
+        ? state.pendingQueue.map((eid, i) => `<button class="q-chip ${['E20', 'M02', 'M09', 'M12'].includes(eid) ? 'urgent' : ''}" onclick="openQueuedEvent(${i})">【${eid}】点击阅览</button>`).join('')
+        : '<span style="font-size:11.5px; color:var(--text-muted);">暂无待处理卷宗</span>';
+
+      const stream = document.getElementById('log-stream');
+      stream.innerHTML = state.logs.map((l, idx) => `
+        <div class="log-entry ${idx >= state.logs.length - 3 ? 'recent' : ''}">
+          <div class="log-time mono">${l.time}</div>
+          <div class="log-text">${l.text}</div>
+          ${l.delta ? `<div class="log-delta mono">${l.delta}</div>` : ''}
+          ${l.whisper ? `<div class="log-whisper">${l.whisper}</div>` : ''}
+        </div>
+      `).join('');
+      stream.scrollTop = stream.scrollHeight;
+
+      renderActionDock(info, canBreak);
+      document.getElementById('rule-count').textContent = state.knownRules.length;
+      renderRightPanel(info);
+      updateDocumentTitle();
+    }
+
+    function maybeTamper(label, tier) {
+      if (!bossMode && tier >= 3 && !hasDestiny('born_blind') && TAMPER_MAP[label] && Math.random() < 0.15) {
+        return { text: TAMPER_MAP[label], real: label, tampered: true };
+      }
+      return { text: label, real: label, tampered: false };
+    }
+
+    function renderActionDock(info, canBreak) {
+      const dock = document.getElementById('action-dock');
+      if (state.activeEvent) {
+        const ev = state.activeEvent;
+        dock.innerHTML = `
+          <div class="event-card">
+            <div class="event-header"><span class="event-title">${ev.title}</span><span class="mono" style="font-size:11px;color:var(--text-muted)">抉择事件</span></div>
+            <div class="event-desc">${ev.desc}</div>
+            <div class="choice-list">
+              ${ev.choices.map((c, i) => `
+                <button class="choice-btn ${c.tagClass === 'bug' ? 'is-bug' : ''} ${c.tagClass === 'aberration' ? 'is-aberration' : ''}" ${c.disabled ? 'disabled' : ''} onclick="resolveChoice(${i})">
+                  <span class="c-tag ${c.tagClass || ''}">${c.tag}</span><span>${c.text}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>`;
+        return;
+      }
+
+      const bMed = maybeTamper(bossMode ? '执行批处理' : '打坐吐纳', info.tier);
+      const bExp = maybeTamper(bossMode ? '巡检日志' : '探索 / 杂务', info.tier);
+      const bCalm = maybeTamper(bossMode ? '清理缓存' : '静坐降污', info.tier);
+      const bAdv = maybeTamper(state.phase === 'night' ? '结算次日清晨' : '熄灯入夜', info.tier);
+      const bBrk = maybeTamper('突破境界', info.tier);
+      const brkLocked = info.tier >= 4;
+
+      const mk = (o, sub, fn, cls = '', dis = false) => `
+        <button class="btn ${cls}" ${dis ? 'disabled' : ''} onclick="${fn}"
+          ${o.tampered ? `onmouseenter="this._t=setTimeout(()=>{this.querySelector('.b-lbl').textContent='${o.real}'},600)" onmouseleave="clearTimeout(this._t);this.querySelector('.b-lbl').textContent='${o.text}'"` : ''}>
+          <span class="b-lbl">${o.text}</span><span class="btn-sub">${sub}</span>
+        </button>`;
+
+      dock.innerHTML = `<div class="action-grid">
+        ${mk(bMed, '耗1精力 · 灵髓+', "doAction('meditate')", '', state.energy < 1)}
+        ${mk(bExp, '耗1精力 · 奇遇材料', "doAction('explore')", '', state.energy < 1)}
+        ${mk(bCalm, '耗1精力 · 污-4% · 回神', "doAction('calm')", '', state.energy < 1)}
+        ${mk(bAdv, state.phase === 'night' ? '进入新的一日' : '推进至夜间', "doAction('advance')", state.phase === 'day' ? '' : 'vermilion')}
+        ${mk(bBrk, state.realm === 0 ? '凡躯→炼气' : (state.realm === 1 ? '炼气→筑基' : '筑基→金丹'), "doAction('breakthrough')", brkLocked ? 'locked-breakthrough' : (canBreak ? 'bronze' : ''), state.realm >= 3)}
+        <button class="btn" onclick="switchRightTab('furnace');switchMobileCol('right');"><span>废炉炼丹</span><span class="btn-sub">配方与随身行囊</span></button>
+      </div>`;
+    }
+
+    function switchRightTab(tab) {
+      rightTab = tab;
+      ['rules', 'furnace', 'plan'].forEach(t => document.getElementById(`rtab-${t}`).classList.toggle('active', t === tab));
+      renderRightPanel(getPollInfo());
+    }
+
+    function renderRightPanel(info) {
+      const box = document.getElementById('right-content');
+      if (rightTab === 'rules') {
+        const list = state.knownRules.map(id => RULES.find(r => r.id === id)).filter(Boolean);
+        box.innerHTML = list.map(r => {
+          const v = state.verifiedRules[r.id], dev = state.devouredRules[r.id];
+          const cls = v ? (r.truth === 'true' ? 'v-true' : r.truth === 'fake' ? 'v-fake' : 'v-loophole') : '';
+          const badge = v ? (r.truth === 'true' ? '真' : r.truth === 'fake' ? '伪' : '漏洞') : '未验真';
+          const canSan = state.realm >= 2 || hasDestiny('copyist') || state.buffs.enlightenment;
+          const sanCost = state.buffs.enlightenment ? 0 : (hasDestiny('copyist') ? 8 : 15);
+          return `<div class="rule-card ${cls}" style="${dev ? 'opacity:0.4;' : ''}">
+            <div class="rule-head"><span>${r.id} · ${r.title}</span><span class="rule-badge ${cls}">${badge}</span></div>
+            <div class="rule-body">${r.text}</div>
+            ${v ? `<div style="font-size:11.5px;color:var(--text-muted);margin-bottom:6px;">${r.note}</div>` : ''}
+            <div class="rule-actions">
+              ${!v ? `<button class="mini-btn" ${!hasItem('copper_water') ? 'disabled' : ''} onclick="verifyRuleAction('${r.id}','copper')">铜水验真</button>` : ''}
+              ${!v && canSan ? `<button class="mini-btn" onclick="verifyRuleAction('${r.id}','san')">神识验真(${sanCost}神)</button>` : ''}
+              ${info.tier >= 3 && !dev ? `<button class="mini-btn amber" onclick="devourRule('${r.id}')">禁忌吞噬(+35)</button>` : ''}
+            </div>
+          </div>`;
+        }).join('');
+      } else if (rightTab === 'furnace') {
+        const recHtml = RECIPES.map(r => {
+          const essCost = hasDestiny('stingy_clerk') ? Math.round(r.essence * 0.75) : r.essence;
+          const matStr = Object.entries(r.mats).map(([k, c]) => `${ITEMS[k].name}×${c}`).join(' + ');
+          return `<div class="recipe-card">
+            <div class="recipe-top"><span class="recipe-name">${r.name}</span><button class="mini-btn" onclick="craftRecipe('${r.id}')">开炉炼化</button></div>
+            <div class="recipe-cost mono">${matStr} ｜ 精力${r.energy}${essCost ? ` ｜ 灵髓${essCost}` : ''}</div>
+            <div class="recipe-eff">${r.eff}</div>
+          </div>`;
+        }).join('');
+        const invKeys = Object.keys(state.inv).filter(k => state.inv[k] > 0);
+        const invHtml = invKeys.length ? invKeys.map(k => `<div class="inv-item">
+          <div class="inv-row"><span style="${ITEMS[k].rare ? 'color:var(--accent-bronze);font-weight:600;' : ''}">${ITEMS[k].name}</span><span class="mono">×${state.inv[k]}</span></div>
+          ${ITEMS[k].usable ? `<button class="mini-btn" onclick="useItem('${k}')">使用</button>` : ''}
+        </div>`).join('') : '<span style="font-size:12px;color:var(--text-muted);">行囊空空如也。</span>';
+        box.innerHTML = `<div class="section-label"><span>废炉炼化</span><button class="mini-btn amber" onclick="blindRefine()">盲炼杂物</button></div>${recHtml}<div class="section-label" style="margin-top:12px;"><span>随身行囊</span></div><div class="inv-grid">${invHtml}</div>`;
+      } else {
+        const slots = getMaxPlanSlots();
+        const condOpts = [
+          ['poll_gte_70', '若 污染度 ≥ 70%'], ['poll_lt_45', '若 污染度 < 45%'],
+          ['phase_night', '若 时辰进入黑夜'], ['has_unverified', '若 存在未验真规则'],
+          ['can_dirty_essence', '若 树脂/松木齐备'], ['always', '始终成立（兜底）']
+        ];
+        const actOpts = [
+          ['use_qingxin', '[瞬发] 服用清心散'], ['auto_verify', '[瞬发] 神识自动验真'],
+          ['craft_dirty', '[瞬发] 炼制污秽灵髓'], ['night_seal_or_sleep', '贴遮目符 / 熄灯静养'],
+          ['meditate', '闭关打坐吐纳'], ['explore', '当前节点杂务探索'], ['calm', '静坐降污回神']
+        ];
+        let slotsHtml = '';
+        for (let i = 0; i < slots; i++) {
+          const p = state.plans[i] || { cond: 'always', act: 'meditate' };
+          slotsHtml += `<div class="plan-slot">
+            <div class="mono" style="color:var(--accent-bronze)">槽位 ${i + 1}</div>
+            <select onchange="state.plans[${i}].cond=this.value;saveGame(true)">${condOpts.map(([v, l]) => `<option value="${v}" ${p.cond === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+            <select onchange="state.plans[${i}].act=this.value;saveGame(true)">${actOpts.map(([v, l]) => `<option value="${v}" ${p.act === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+          </div>`;
+        }
+        box.innerHTML = `
+          <div class="section-label"><span>道心挂机预案 (${slots} 槽可用)</span></div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:10px;">
+            <button class="mini-btn amber" onclick="applyPlanPreset('thermostat')">畸变恒温流</button>
+            <button class="mini-btn" onclick="applyPlanPreset('furnace')">废炉永动流</button>
+            <button class="mini-btn jade" onclick="applyPlanPreset('pure')">清净验真流</button>
+          </div>
+          <div style="margin-bottom:10px; font-size:12px;">
+            <label style="cursor:pointer;"><input type="checkbox" ${state.planFuse ? 'checked' : ''} onchange="state.planFuse=this.checked;saveGame(true)"> 开启摸鱼安全熔断（血<20%/污≥76%/卷宗满自动龟息）</label>
+          </div>
+          ${slotsHtml}
+        `;
+      }
+    }
+
+    function switchMobileCol(col) {
+      mobileCol = col;
+      ['left', 'mid', 'right'].forEach(c => {
+        document.getElementById(`col-${c}`).classList.toggle('m-active', c === col);
+        document.getElementById(`mbtn-${c}`).classList.toggle('active', c === col);
+      });
+    }
+
+    /* Esc 老板键全局监听 */
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') toggleBossMode();
+    });
+
+    /* =========================================================
+       十、启动与离线收益补算
+       ========================================================= */
+    window.onload = function () {
+      try {
+        const saved = localStorage.getItem(SAVE_KEY);
+        if (saved) {
+          state = JSON.parse(saved);
+          if (state && state.destinies && state.destinies.length && !state.gameOver) {
+            // 离线补算（摸鱼模式下最多补算 40 跳）
+            if (state.playMode === 'idle' && state.lastSavedAt) {
+              const ticks = Math.min(40, Math.floor((Date.now() - state.lastSavedAt) / 15000));
+              if (ticks > 0) {
+                for (let i = 0; i < ticks; i++) {
+                  if (state.gameOver || (state.planFuse && state.pendingQueue.length >= 4)) break;
+                  runOneIdleTick();
+                }
+                showToast(`离线期间道心预案已自动运转 ${ticks} 轮！`);
+              }
+            }
+            setupIdleLoop();
+            renderAll();
+            return;
+          }
+        }
+      } catch (e) {}
+      startNewRunFlow();
+    };
+  </script>
+</body>
+</html>
