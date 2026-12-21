@@ -18,10 +18,10 @@
       --gold-dim: rgba(244, 185, 66, 0.16);
       --jade: #3dd598;
       --jade-dim: rgba(61, 213, 152, 0.16);
-      --herb: #7ee787;
-      --pill: #ff9f68;
       --purple: #b78bfa;
+      --purple-dim: rgba(183, 139, 250, 0.16);
       --crimson: #f26457;
+      --crimson-dim: rgba(242, 100, 87, 0.18);
       --blue: #5cc8ff;
     }
 
@@ -44,7 +44,7 @@
       font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
     }
 
-    /* 顶部状态与快捷栏 */
+    /* 顶部栏 */
     .topbar {
       background: var(--bg-panel);
       border-bottom: 2px solid var(--border);
@@ -58,25 +58,21 @@
       flex-shrink: 0;
     }
 
-    .res-group {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
+    .res-group { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 
     .res-chip {
       background: var(--bg-card);
       border: 1.5px solid var(--border-hi);
       border-radius: 8px;
-      padding: 4px 10px;
+      padding: 4px 9px;
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 13px;
+      gap: 5px;
+      font-size: 12.5px;
       font-weight: 800;
     }
     .res-chip.gold { border-color: var(--gold); background: var(--gold-dim); }
+    .res-chip.sect { border-color: var(--jade); background: var(--jade-dim); cursor: pointer; }
     .res-chip .val { font-size: 15px; font-weight: 900; }
     .res-chip .sub { font-size: 11px; color: var(--jade); font-weight: 800; }
 
@@ -89,12 +85,7 @@
       animation: pulse 1s infinite;
     }
 
-    .btn-row {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
+    .btn-row { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
 
     .btn {
       border: 1.5px solid var(--border-hi);
@@ -137,19 +128,18 @@
 
     @keyframes pulse {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); }
+      50% { transform: scale(1.05); }
     }
 
-    /* 主体：左侧全像素 Canvas 世界 + 右侧精简面板 */
+    /* 主工作区 */
     .workspace {
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 340px;
+      grid-template-columns: minmax(0, 1fr) 355px;
       overflow: hidden;
     }
 
-    /* 像素世界视口 */
     .stage-wrap {
       position: relative;
       background: #111514;
@@ -196,7 +186,7 @@
     .map-pill.m2.active { background: #8f4716; color: #fff; }
 
     .quest-pill {
-      background: rgba(24, 28, 30, 0.9);
+      background: rgba(24, 28, 30, 0.92);
       border: 1.5px solid var(--gold);
       border-radius: 10px;
       padding: 5px 11px;
@@ -214,6 +204,37 @@
       animation: pulse 1.3s infinite;
     }
 
+    /* Boss 攻城专属大血条 */
+    .boss-banner {
+      position: absolute;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(460px, 92%);
+      background: rgba(34, 12, 16, 0.94);
+      border: 2px solid #f26457;
+      border-radius: 12px;
+      padding: 8px 12px;
+      z-index: 14;
+      display: none;
+      box-shadow: 0 8px 28px rgba(242, 100, 87, 0.35);
+    }
+    .boss-banner.show { display: block; }
+    .boss-bar-track {
+      height: 11px;
+      background: #2b1518;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 5px;
+      border: 1px solid #6b252c;
+    }
+    .boss-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ff3b30, #ff9500);
+      transition: width 0.15s ease;
+    }
+
     .hud-bottom-overlay {
       position: absolute;
       left: 10px;
@@ -225,6 +246,7 @@
       gap: 8px;
       pointer-events: none;
       z-index: 10;
+      flex-wrap: wrap;
     }
     .hud-bottom-overlay > * { pointer-events: auto; }
 
@@ -241,19 +263,9 @@
       max-width: 100%;
     }
     .insp-text { font-size: 12px; line-height: 1.4; }
-    .insp-text b { font-size: 13.5px; color: var(--gold); }
+    .insp-text b { font-size: 13px; color: var(--gold); }
 
-    .wave-pill {
-      background: rgba(150, 43, 34, 0.92);
-      border: 1.5px solid #f26457;
-      border-radius: 10px;
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #fff;
-      cursor: pointer;
-      white-space: nowrap;
-    }
+    .siege-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
     #game-canvas {
       width: 100%;
@@ -261,8 +273,10 @@
       display: block;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
-      cursor: pointer;
+      cursor: grab;
+      touch-action: none;
     }
+    #game-canvas.dragging { cursor: grabbing; }
 
     /* 右侧侧边栏 */
     .sidebar {
@@ -276,7 +290,7 @@
 
     .side-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       background: #1b1e1f;
       border-bottom: 1.5px solid var(--border);
       flex-shrink: 0;
@@ -285,8 +299,8 @@
       border: none;
       background: transparent;
       color: var(--text-sub);
-      padding: 10px 4px;
-      font-size: 12px;
+      padding: 10px 2px;
+      font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
       border-bottom: 2.5px solid transparent;
@@ -343,6 +357,32 @@
     }
     .card-rate { font-size: 11px; font-weight: 800; color: var(--jade); margin-top: 2px; }
     .card-desc { font-size: 11px; color: var(--text-sub); margin-top: 3px; line-height: 1.38; }
+
+    .equip-slots {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .eq-slot {
+      background: #1c1f21;
+      border: 1px dashed var(--border-hi);
+      border-radius: 7px;
+      padding: 4px 6px;
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .eq-slot.filled { border-style: solid; border-color: var(--gold); background: rgba(244, 185, 66, 0.1); }
+
+    .rar-1 { color: #c7d1c4; }
+    .rar-2 { color: #3dd598; }
+    .rar-3 { color: #5cc8ff; }
+    .rar-4 { color: #b78bfa; }
+    .rar-5 { color: #f4b942; }
 
     /* 弹窗 */
     .modal-bg {
@@ -402,7 +442,7 @@
       left: 50%;
       top: 62px;
       transform: translateX(-50%) translateY(-10px);
-      background: rgba(20, 24, 24, 0.95);
+      background: rgba(20, 24, 24, 0.96);
       border: 1.5px solid var(--gold);
       color: var(--text);
       padding: 8px 16px;
@@ -418,17 +458,17 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    @media (max-width: 900px) {
+    @media (max-width: 920px) {
       html, body { height: auto; overflow: auto; }
       .workspace { grid-template-columns: 1fr; overflow: visible; }
-      .stage-wrap { height: 60vh; min-height: 380px; }
-      .sidebar { border-left: none; border-top: 2px solid var(--border); max-height: 55vh; }
+      .stage-wrap { height: 60vh; min-height: 390px; }
+      .sidebar { border-left: none; border-top: 2px solid var(--border); max-height: 56vh; }
     }
   </style>
 </head>
 <body>
 
-  <!-- 顶部栏 -->
+  <!-- 顶部栏（已移除一键收菜，收菜完全由像素弟子跑动完成！） -->
   <header class="topbar">
     <div class="res-group">
       <div class="res-chip gold">
@@ -441,30 +481,39 @@
           </div>
         </div>
       </div>
+      <div class="res-chip sect" onclick="setSideTab('disciples')" title="升级宗门可容纳更多像素弟子，收菜更快！">
+        <span>🏛️</span><span class="mono" id="ui-sect-lv">宗门 Lv.1 (2/3人)</span>
+      </div>
       <div class="res-chip" title="灵田产出，供丹炉炼制高价灵丹">
         <span>🌿</span><span class="mono" id="ui-herb">0</span>
       </div>
-      <div class="res-chip" title="丹炉炼成，坊市自动高价售卖，或喂弟子渡劫！">
+      <div class="res-chip" title="丹炉炼成，坊市自动高价售卖，或喂弟子渡劫">
         <span>⚗️</span><span class="mono" id="ui-pill">0</span>
       </div>
-      <div class="res-chip" title="用于转动天机轮盘">
+      <div class="res-chip" title="天机轮盘抽奖令">
         <span>🎟️</span><span class="mono" id="ui-ticket">3</span>
       </div>
-      <div class="res-chip" title="当前时辰与宗门战力">
-        <span id="ui-time-ico">☀️</span><span class="mono" id="ui-power">战力 0</span>
+      <div class="res-chip" title="宗门声望：每 100 声望全宗灵髓产速 +10%，并提升游商稀缺货品质">
+        <span>⭐</span><span class="mono" id="ui-rep">0</span>
+      </div>
+      <div class="res-chip" id="ui-season-chip" title="四季节气轮转加成，每年四季结束发放宗门年终分红">
+        <span id="ui-time-ico">🌸</span><span class="mono" id="ui-season-txt">第1年·春</span>
+      </div>
+      <div class="res-chip" title="宗门总战力">
+        <span>⚔️</span><span class="mono" id="ui-power">0</span>
       </div>
     </div>
 
     <div class="btn-row">
-      <button class="btn btn-jade" onclick="harvestAll()">
-        🌿 一键收菜 <span class="badge mono" id="ui-ripe" style="display:none">0</span>
+      <button class="btn btn-gold" onclick="mergeAllCurrent()" title="也可直接把一座建筑拖到另一座同款同星建筑上合成！">
+        ✨ 合成 <span class="badge mono" id="ui-merge" style="display:none;background:#7c4dff">0</span>
       </button>
-      <button class="btn btn-gold" onclick="mergeAllCurrent()">
-        ✨ 一键合成 <span class="badge mono" id="ui-merge" style="display:none;background:#7c4dff">0</span>
+      <button class="btn btn-jade" onclick="openTradeModal()" title="完成宗门订单赚声望与天机令，逛云游散修限时特惠摊！">
+        🐫 订单/游商 <span class="badge mono" id="ui-order-badge" style="display:none">0</span>
       </button>
-      <button class="btn" onclick="sellAllPills()" title="急用钱时把库存灵丹立即变现">💰 售丹</button>
+      <button class="btn" onclick="sellAllPills()" title="把库存灵丹立即变现">💰 售丹</button>
       <button class="btn btn-purple" onclick="openWheelModal()">🎡 天机盘</button>
-      <button class="btn btn-crimson" onclick="openBattleModal()">⚔️ 秘境斗法</button>
+      <button class="btn btn-crimson" onclick="openBattleModal()">⚔️ 秘境</button>
       <button class="btn" id="btn-sound" onclick="toggleSound()">🔊</button>
       <button class="btn" onclick="resetGame()" title="重置存档">♻️</button>
     </div>
@@ -480,9 +529,23 @@
           <button class="map-pill m2" id="mp-1" onclick="switchMap(1)">🏯 悬镜丹阁 <span id="mp-1-lock">🔒</span></button>
         </div>
 
-        <div class="quest-pill" id="ui-quest" onclick="claimQuest()">
-          <span id="ui-quest-txt">📜 目标加载中…</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div class="quest-pill" id="ui-event-pill" style="display:none;border-color:#b78bfa;background:rgba(90,52,148,0.95);animation:pulse 1.1s infinite;" onclick="openEventModal()">
+            <span>❗ 突发宗门奇遇！点击处置</span>
+          </div>
+          <div class="quest-pill" id="ui-quest" onclick="claimQuest()">
+            <span id="ui-quest-txt">📜 目标加载中…</span>
+          </div>
         </div>
+      </div>
+
+      <!-- Boss 攻城大血条 -->
+      <div class="boss-banner" id="boss-banner">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:900;">
+          <span id="boss-name-txt" style="color:#ff8a80;">👹 妖王攻城！</span>
+          <span class="mono" id="boss-hp-txt" style="color:#f4b942;">HP 1000 / 1000 · 45s</span>
+        </div>
+        <div class="boss-bar-track"><div class="boss-bar-fill" id="boss-bar-fill"></div></div>
       </div>
 
       <canvas id="game-canvas"></canvas>
@@ -490,30 +553,69 @@
       <div class="hud-bottom-overlay">
         <div class="inspector-bar" id="ui-inspector">
           <div class="insp-text">
-            <b>⛰️ 俯视像素宗门：</b>右侧选建筑点空地营造 · 点金色封印迷雾开盲盒扩地 · 鼠标划过掉落物磁吸拾取！
+            <b>⛰️ 操作提示：</b>按住建筑<b>拖拽</b>可任意移动或拖到同星建筑直接合成！成熟建筑会由<b>像素弟子自动飞奔收菜</b>，弟子越多收得越快！
           </div>
         </div>
-        <button class="wave-pill" id="btn-wave" onclick="triggerMonsterWave()">👹 引妖兽刷宝</button>
+        <div class="siege-actions">
+          <button class="btn btn-crimson" id="btn-boss-siege" onclick="triggerBossSiege()">👹 召唤妖王攻城 (必掉法宝)</button>
+        </div>
       </div>
     </section>
 
-    <!-- 右：营造 / 弟子渡劫 / 阵法相性 / 功法扩地 -->
+    <!-- 右：营造 / 弟子&升级宗门 / 法宝库 / 仙阵 / 功法 -->
     <aside class="sidebar">
       <div class="side-tabs">
-        <button class="side-tab active" id="st-build" onclick="setSideTab('build')">🏗️ 营造</button>
-        <button class="side-tab" id="st-disciples" onclick="setSideTab('disciples')">👥 弟子</button>
-        <button class="side-tab" id="st-combos" onclick="setSideTab('combos')">☯️ 仙阵</button>
-        <button class="side-tab" id="st-tech" onclick="setSideTab('tech')">📜 功法</button>
+        <button class="side-tab active" id="st-build" onclick="setSideTab('build')">🏗️营造</button>
+        <button class="side-tab" id="st-disciples" onclick="setSideTab('disciples')">👥弟子</button>
+        <button class="side-tab" id="st-artifacts" onclick="setSideTab('artifacts')">🗡️法宝</button>
+        <button class="side-tab" id="st-combos" onclick="setSideTab('combos')">☯️仙阵</button>
+        <button class="side-tab" id="st-tech" onclick="setSideTab('tech')">📜功法</button>
       </div>
       <div class="side-scroll" id="side-scroll"></div>
     </aside>
   </main>
 
+  <!-- 订单与云游散修弹窗 -->
+  <div class="modal-bg" id="trade-modal" onclick="if(event.target===this) closeModal('trade-modal')">
+    <div class="modal" style="max-width:540px;">
+      <div class="modal-hd">
+        <h3>🐫 宗门外事订单 & 云游散修货摊</h3>
+        <button class="modal-x" onclick="closeModal('trade-modal')">×</button>
+      </div>
+      <div class="modal-bd" id="trade-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 宗门突发奇遇事件弹窗 -->
+  <div class="modal-bg" id="event-modal" onclick="if(event.target===this) closeModal('event-modal')">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-hd">
+        <h3 id="ev-title">❗ 宗门突发奇遇</h3>
+        <button class="modal-x" onclick="closeModal('event-modal')">×</button>
+      </div>
+      <div class="modal-bd">
+        <div class="card" id="ev-desc" style="font-size:13px;line-height:1.6;"></div>
+        <div id="ev-choices" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 给弟子选法宝的快捷弹窗 -->
+  <div class="modal-bg" id="equip-modal" onclick="if(event.target===this) closeModal('equip-modal')">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-hd">
+        <h3 id="eq-modal-title">🗡️ 选择要装备的法宝</h3>
+        <button class="modal-x" onclick="closeModal('equip-modal')">×</button>
+      </div>
+      <div class="modal-bd" id="eq-modal-body"></div>
+    </div>
+  </div>
+
   <!-- 天机转盘弹窗 -->
   <div class="modal-bg" id="wheel-modal" onclick="if(event.target===this) closeModal('wheel-modal')">
     <div class="modal" style="max-width:430px;">
       <div class="modal-hd">
-        <h3>🎡 天机轮盘（抽天骄弟子 / 升星 / 灵潮×3）</h3>
+        <h3>🎡 天机轮盘（抽极品法宝 / 升星 / 灵潮×3）</h3>
         <button class="modal-x" onclick="closeModal('wheel-modal')">×</button>
       </div>
       <div class="modal-bd" style="align-items:center;">
@@ -557,7 +659,7 @@
               <div style="height:9px;background:#333;border-radius:99px;overflow:hidden;margin-top:4px;"><div id="bt-ehp" style="height:100%;width:100%;background:#f26457;transition:width .25s;"></div></div>
             </div>
           </div>
-          <div id="bt-log" style="margin-top:9px;font-size:12px;color:var(--text-sub);min-height:42px;line-height:1.45;">选好克制流派，率领宗门像素弟子出征秘境！</div>
+          <div id="bt-log" style="margin-top:9px;font-size:12px;color:var(--text-sub);min-height:42px;line-height:1.45;">穿戴法宝、培养弟子、选好克制流派再出征！</div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <button class="btn btn-crimson" style="justify-content:center;padding:9px;" onclick="startBattle()">⚔️ 出征挑战</button>
@@ -572,13 +674,97 @@
 
   <script>
     /* =====================================================================
-       1. 核心配置：双图像素网格、轻产业链建筑、开罗相性仙阵、弟子渡劫、任务链
+       1. 核心配置：宗门升级、法宝库、Boss攻城、双图建筑、开罗相性仙阵
        ===================================================================== */
-    const GRID = 9; // 每图 9x9 = 81 格，双图合计 162 格！
-    const TILE_PX = 32; // 每格原生 32x32 像素精度
-    const SAVE_KEY = 'huitu_pixel_v1';
+    const GRID = 9;
+    const SAVE_KEY = 'huitu_pixel_v2';
     const MAP2_COST = 100000;
     const STAR_MULT = [1, 1, 2.6, 7.0, 19.0, 55.0];
+
+    // 四季节气系统（模仿开罗季节轮转 + 宗门年终评比）
+    const SEASONS = [
+      { id: 'spring', name: '春·灵草生', ico: '🌸', desc: '灵田产出 +40%', herbMult: 1.4, pillMult: 1.0, tradeMult: 1.0, dropMult: 1.0, pCol: '#ffb7d5' },
+      { id: 'summer', name: '夏·丹火旺', ico: '☀️', desc: '丹炉炼丹 +40%', herbMult: 1.0, pillMult: 1.4, tradeMult: 1.0, dropMult: 1.0, pCol: '#ffe07d' },
+      { id: 'autumn', name: '秋·坊市丰', ico: '🍁', desc: '售丹与订单收益 +45%', herbMult: 1.0, pillMult: 1.0, tradeMult: 1.45, dropMult: 1.0, pCol: '#ff944d' },
+      { id: 'winter', name: '冬·妖潮烈', ico: '❄️', desc: '斩妖与Boss掉宝 +60%', herbMult: 1.0, pillMult: 1.0, tradeMult: 1.0, dropMult: 1.6, pCol: '#d6f4ff' }
+    ];
+
+    // 五行灵根与克制链（金>木>土>水>火>金，克制造成 1.5 倍伤害！）
+    const ELEMENTS = [
+      { id: 'metal', name: '金', color: '#f4b942', beats: 'wood' },
+      { id: 'wood', name: '木', color: '#3dd598', beats: 'earth' },
+      { id: 'earth', name: '土', color: '#d49a57', beats: 'water' },
+      { id: 'water', name: '水', color: '#5cc8ff', beats: 'fire' },
+      { id: 'fire', name: '火', color: '#f26457', beats: 'metal' }
+    ];
+
+    // 突发宗门奇遇池（开罗 & 最强祖师风）
+    const SECT_EVENTS = [
+      {
+        title: '🧙 落魄剑修上门求丹',
+        desc: '一位重伤的游方剑修倒在山门外，愿以珍藏法宝或天机令换取 4 枚灵丹疗伤。',
+        choices: [
+          { text: '⚗️ 赠予 4 枚灵丹结善缘（必得高阶法宝 + 声望 +25）', check: s => s.pill >= 4, run: s => {
+            s.pill -= 4; s.rep += 25;
+            const art = generateArtifact(2); s.artifacts.unshift(art);
+            return `剑修感激涕零，留下 [${RARITIES[art.rarity].name}] ${art.emoji}${art.name}，宗门声望 +25！`;
+          }},
+          { text: '💎 赠些灵髓打发离开（声望 +8，得 🎟️×1）', check: () => true, run: s => { s.rep += 8; s.tickets += 1; return '剑修拱手谢过，赠你一枚天机令！'; }}
+        ]
+      },
+      {
+        title: '🗿 后山古碑突现灵光',
+        desc: '弟子巡山时发现一块被青苔掩盖的残缺道碑，碑文隐约涌动着狂暴灵气。',
+        choices: [
+          { text: '⚡ 率全宗弟子集体参悟（全员修为大涨 + 声望 +18）', check: () => true, run: s => {
+            s.rep += 18;
+            s.disciples.forEach(d => { if (d.realm < REALMS.length - 1) d.exp = Math.min(REALMS[d.realm].exp, d.exp + 45); });
+            return '碑文金光普照山门，全体像素弟子修为大进 +45！';
+          }},
+          { text: '💎 直接抽取碑中灵髓（立即获当前 45 秒灵髓产值！）', check: () => true, run: s => {
+            const g = Math.max(250, Math.floor(getTotalRate() * 45)); s.essence += g;
+            return `吸干古碑残灵，立刻入库 +${fmt(g)} 灵髓！`;
+          }}
+        ]
+      },
+      {
+        title: '🏮 黑市神秘盲盒商',
+        desc: '戴着铜面具的神秘商贩在山脚摆摊，声称兜售一尊来历不明的古修法宝盒。',
+        choices: [
+          { text: '💰 豪赌开盲盒（消耗 20 秒灵髓产值，高概率出玄/地/仙品法宝！）', check: s => s.essence >= Math.max(200, Math.floor(getTotalRate() * 20)), run: s => {
+            const c = Math.max(200, Math.floor(getTotalRate() * 20)); s.essence -= c; s.rep += 15;
+            const art = generateArtifact(3); s.artifacts.unshift(art);
+            return `开盒金光冲天！获得 [${RARITIES[art.rarity].name}] ${art.emoji}${art.name}！`;
+          }},
+          { text: '🌿 顺手换批灵草（免费获 🌿+18、声望 +10）', check: () => true, run: s => { s.herb += 18; s.rep += 10; return '你顺手低价收了一批上品灵草！'; }}
+        ]
+      },
+      {
+        title: '🔥 天降小型灵气潮汐',
+        desc: '九天之上灵云汇聚，似乎正要降临在青云外院上空！',
+        choices: [
+          { text: '🔥 立刻开启聚灵大阵承接（全宗产速 ×3 持续 45 秒 + 声望 +20）', check: () => true, run: s => {
+            s.tideUntil = Math.max(Date.now(), s.tideUntil) + 45000; s.rep += 20;
+            return '灵云灌顶！全宗进入 45 秒灵潮 ×3 狂热产速！';
+          }},
+          { text: '⚗️ 趁机催熟一炉丹药（立得 ⚗️+10 灵丹 + 🎟️×1）', check: () => true, run: s => {
+            s.pill += 10; s.tickets += 1;
+            return '丹炉借天势一举成丹 10 枚，并凝出 1 枚天机令！';
+          }}
+        ]
+      }
+    ];
+
+    // 宗门等级体系：升级提升弟子容纳上限 + 弟子收菜移动加速 + 全宗产速！
+    const SECT_LEVELS = [
+      { lv: 1, name: '荒山草堂', cap: 3, cost: 0, spdBonus: 0, rateBonus: 0 },
+      { lv: 2, name: '青云外门', cap: 5, cost: 450, spdBonus: 0.15, rateBonus: 0.15 },
+      { lv: 3, name: '灵脉福地', cap: 8, cost: 3500, spdBonus: 0.30, rateBonus: 0.35 },
+      { lv: 4, name: '洞天大宗', cap: 12, cost: 28000, spdBonus: 0.45, rateBonus: 0.65 },
+      { lv: 5, name: '悬镜仙门', cap: 16, cost: 220000, spdBonus: 0.65, rateBonus: 1.10 },
+      { lv: 6, name: '九霄道统', cap: 22, cost: 1800000, spdBonus: 0.90, rateBonus: 1.80 }
+    ];
+
     const REALMS = [
       { name: '凡躯', exp: 40, pow: 28, rate: 0.08, color: '#a8b5a2' },
       { name: '炼气', exp: 110, pow: 75, rate: 0.16, color: '#3dd598' },
@@ -589,42 +775,70 @@
     ];
 
     const TRAITS = [
-      { id: 'diligent', name: '卷王', desc: '采集/修炼速度 +35%', workSpd: 1.35 },
+      { id: 'diligent', name: '卷王', desc: '跑动与收菜速度 +35%', workSpd: 1.35 },
       { id: 'alchemist', name: '丹痴', desc: '炼丹额外产出 +40%', pillBonus: 0.4 },
       { id: 'sword', name: '剑骨', desc: '斩妖与秘境战力 +45%', powMult: 1.45 },
-      { id: 'lucky', name: '福星', desc: '收菜与掉宝暴击 +25%', luck: 0.25 },
+      { id: 'lucky', name: '福星', desc: '弟子收菜暴击率 +25%', luck: 0.25 },
       { id: 'genius', name: '天灵根', desc: '修为涨速 +50%，渡劫+15%', expMult: 1.5, tribBonus: 0.15 }
+    ];
+
+    // 法宝系统（攻击法宝 weapon + 辅助法宝 relic，5个品阶）
+    const RARITIES = [
+      null,
+      { name: '凡品', mult: 1.0, cls: 'rar-1', color: '#c7d1c4' },
+      { name: '灵品', mult: 1.8, cls: 'rar-2', color: '#3dd598' },
+      { name: '玄品', mult: 3.4, cls: 'rar-3', color: '#5cc8ff' },
+      { name: '地品', mult: 6.8, cls: 'rar-4', color: '#b78bfa' },
+      { name: '仙品', mult: 14.0, cls: 'rar-5', color: '#f4b942' }
+    ];
+
+    const ARTIFACT_TEMPLATES = [
+      // 攻击法宝（加战力 + 飞剑弹幕色）
+      { tpl: 'wood_sword', slot: 'weapon', name: '青锋桃木剑', emoji: '🗡️', basePow: 24, projCol: '#3dd598', desc: '基础飞剑，斩妖稳健' },
+      { tpl: 'fire_blade', slot: 'weapon', name: '赤炎离火剑', emoji: '🔥', basePow: 34, projCol: '#ff7b54', desc: '烈焰剑气，重创攻城妖王' },
+      { tpl: 'thunder_seal', slot: 'weapon', name: '九霄镇魔印', emoji: '⚡', basePow: 44, projCol: '#f4b942', desc: '雷霆镇邪，大幅拉升战力' },
+      { tpl: 'void_box', slot: 'weapon', name: '太虚诛仙匣', emoji: '⚔️', basePow: 58, projCol: '#b78bfa', desc: '万剑归宗，顶尖斗法利器' },
+      // 辅助法宝（加跑动收菜速度 + 收菜收益）
+      { tpl: 'wind_boots', slot: 'relic', name: '御风神行靴', emoji: '👢', baseSpd: 0.30, baseYield: 0.15, desc: '大幅提升弟子跑图收菜移速' },
+      { tpl: 'jade_bag', slot: 'relic', name: '乾坤采药囊', emoji: '🎒', baseSpd: 0.15, baseYield: 0.35, desc: '弟子收菜灵髓与灵草暴涨' },
+      { tpl: 'elixir_gourd', slot: 'relic', name: '紫金聚灵葫', emoji: '🍶', baseSpd: 0.22, baseYield: 0.45, desc: '加速修为凝聚并提升收菜红利' },
+      { tpl: 'dao_mirror', slot: 'relic', name: '悬镜太古玉', emoji: '🪞', baseSpd: 0.38, baseYield: 0.60, desc: '全能仙家重宝，跑得飞快收得盆满钵满' }
+    ];
+
+    // Boss 攻城首领库
+    const BOSSES = [
+      { name: '血煞巨狼王', title: '一阶妖王', baseHp: 520, rewardMult: 45, minRar: 2 },
+      { name: '红雾尸傀主', title: '二阶诡将', baseHp: 1350, rewardMult: 60, minRar: 2 },
+      { name: '幽冥炼丹魔', title: '三阶魔尊', baseHp: 3400, rewardMult: 80, minRar: 3 },
+      { name: '九瞳堕仙骸', title: '四阶古凶', baseHp: 8800, rewardMult: 110, minRar: 4 }
     ];
 
     const SURNAMES = ['陆','沈','顾','白','玄','林','苏','叶','江','墨','秦','温','萧','谢','云'];
     const NAMES = ['清寒','无涯','子墨','长风','明月','青莲','疏影','扶摇','尘心','知秋','问剑','景行','归尘','玉衡'];
-    const CHAT_BUBBLES = ['灵气好浓!', '又熟一茬草!', '炼丹真解压', '该突破了~', '宗门越来越大!', '这阵法真妙!', '小心红雾妖兽', '摸会儿鱼...'];
+    const CHAT_BUBBLES = ['我去收菜啦!', '灵气好浓!', '刚炼出好丹!', '这法宝真顺手!', '宗门越来越旺!', '准备突破~', '妖王休想进门!'];
 
     const BUILDINGS = {
-      // 一图：青云外院
       0: [
-        { id: 'field', name: '青云灵田', cost: 15, rate: 3, herbRate: 1.6, ripeSec: 8, role: 'herb', desc: '产出灵髓与【🌿灵草】，供丹炉炼制高价灵丹。' },
-        { id: 'woodshed', name: '松木柴房', cost: 75, rate: 16, herbRate: 0.5, ripeSec: 10, role: 'wood', desc: '稳产灵髓；挨着丹炉可激活「三才丹坪」翻倍炼丹！' },
+        { id: 'field', name: '青云灵田', cost: 15, rate: 3, herbRate: 1.6, ripeSec: 7.5, role: 'herb', desc: '产灵髓与【🌿灵草】；成熟后由像素弟子跑来收割！' },
+        { id: 'woodshed', name: '松木柴房', cost: 75, rate: 16, herbRate: 0.5, ripeSec: 9.5, role: 'wood', desc: '稳产灵髓；拖到丹炉旁可激活「三才丹坪」！' },
         { id: 'well', name: '灵泉井台', cost: 340, rate: 45, ripeSec: 11, role: 'aura', auraCross: 0.45, desc: '十字聚灵阵：上下左右 4 格产速 +45%，与灵田成「活水药园」！' },
-        { id: 'furnace', name: '废炉丹坪', cost: 950, rate: 120, consumesHerb: 2.0, pillRate: 1.4, ripeSec: 13, role: 'pill', desc: '消耗【🌿灵草】炼出【⚗️灵丹】，卖坊市翻倍暴利或喂弟子渡劫！' },
-        { id: 'market', name: '外门坊市', cost: 3200, rate: 420, sellsPill: 1.5, pillPrice: 95, ripeSec: 14, role: 'sell', desc: '自动把库存【⚗️灵丹】高价卖成灵髓！周围设施越多越旺。' },
-        { id: 'library', name: '聚宝藏经阁', cost: 18000, rate: 2100, ripeSec: 16, role: 'aura8', auraAll: 0.35, desc: '周围 8 格全员 +35%！与坊市相邻触发「仙市书香」+65%！' },
-        { id: 'tower', name: '青云镇魔塔', cost: 65000, rate: 7500, ripeSec: 13, role: 'defense', atk: 65, desc: '自动发射像素追踪符雷秒杀攻山妖兽！周围有藏经阁射速+80%。' }
+        { id: 'furnace', name: '废炉丹坪', cost: 950, rate: 120, consumesHerb: 2.0, pillRate: 1.4, ripeSec: 12.5, role: 'pill', desc: '耗【🌿灵草】炼【⚗️灵丹】，坊市卖高价或喂弟子渡劫！' },
+        { id: 'market', name: '外门坊市', cost: 3200, rate: 420, sellsPill: 1.5, ripeSec: 13.5, role: 'sell', desc: '自动把库存【⚗️灵丹】高价变现成灵髓！' },
+        { id: 'library', name: '聚宝藏经阁', cost: 18000, rate: 2100, ripeSec: 15, role: 'aura8', auraAll: 0.35, desc: '周围 8 格全员 +35%！拖到坊市旁激活「仙市书香」+65%！' },
+        { id: 'tower', name: '青云镇魔塔', cost: 65000, rate: 7500, ripeSec: 12.5, role: 'defense', atk: 70, desc: '自动射出像素符雷猛轰攻城 Boss 与妖兽！' }
       ],
-      // 二图：悬镜丹阁
       1: [
-        { id: 'elixir_lab', name: '玄晶丹房', cost: 60000, rate: 8500, pillRate: 4.5, ripeSec: 9, role: 'pill', desc: '内门仙房，直接凝聚高阶【⚗️灵丹】与海量灵髓！' },
-        { id: 'mirror_eye', name: '悬镜阵眼', cost: 260000, rate: 30000, ripeSec: 11, role: 'aura', auraCross: 0.60, desc: '强力十字仙阵：相邻 4 格产速 +60%，还能折射剑气击杀妖兽！', atk: 180 },
-        { id: 'soul_kiln', name: '太虚炼魂炉', cost: 1100000, rate: 130000, pillRate: 12, ripeSec: 13, role: 'pill', desc: '吞吐九天清浊之气，高产灵髓与丹药。' },
-        { id: 'stele', name: '九霄灵脉碑', cost: 5200000, rate: 580000, ripeSec: 14, role: 'aura8', auraAll: 0.45, desc: '周围整圈 8 格收益 +45%，与悬镜阵眼共鸣爆发！' },
-        { id: 'immortal_hall', name: '通天飞升殿', cost: 28000000, rate: 3600000, ripeSec: 13, role: 'defense', atk: 900, desc: '宗门至高奇迹！全图镇压妖邪，合到 5★ 每秒狂涌千亿灵髓！' }
+        { id: 'elixir_lab', name: '玄晶丹房', cost: 60000, rate: 8500, pillRate: 4.5, ripeSec: 8.5, role: 'pill', desc: '内门仙房，高产【⚗️灵丹】与海量灵髓！' },
+        { id: 'mirror_eye', name: '悬镜阵眼', cost: 260000, rate: 30000, ripeSec: 10.5, role: 'aura', auraCross: 0.60, atk: 190, desc: '十字仙阵 +60%，并折射剑气痛击攻城妖王！' },
+        { id: 'soul_kiln', name: '太虚炼魂炉', cost: 1100000, rate: 130000, pillRate: 12, ripeSec: 12, role: 'pill', desc: '吞吐九天清浊之气，高产灵髓与丹药。' },
+        { id: 'stele', name: '九霄灵脉碑', cost: 5200000, rate: 580000, ripeSec: 13, role: 'aura8', auraAll: 0.45, desc: '周围 8 格全员收益 +45%！' },
+        { id: 'immortal_hall', name: '通天飞升殿', cost: 28000000, rate: 3600000, ripeSec: 12, role: 'defense', atk: 950, desc: '至高仙门奇迹，镇压九瞳妖王，5★ 每秒狂涌千亿灵髓！' }
       ]
     };
     const ALL_BLDS = [...BUILDINGS[0], ...BUILDINGS[1]];
 
-    // 开罗式建筑相性仙阵（图鉴收集 + 永久加成！）
     const COMBOS = [
-      { id: 'c_garden', name: '活水药园', req: ['field', 'well'], bonus: '+50% 灵田产出', desc: '【青云灵田】紧邻【灵泉井台】', targetIds: ['field'], mult: 0.50 },
+      { id: 'c_garden', name: '活水药园', req: ['field', 'well'], bonus: '+50% 灵田产出', desc: '把【青云灵田】拖到【灵泉井台】相邻位置', targetIds: ['field'], mult: 0.50 },
       { id: 'c_alchemy', name: '三才丹坪', req: ['furnace', 'woodshed', 'well'], bonus: '+60% 丹炉产速', desc: '【废炉丹坪】同时紧邻【松木柴房】与【灵泉井台】', targetIds: ['furnace'], mult: 0.60 },
       { id: 'c_scholar', name: '仙市书香', req: ['market', 'library'], bonus: '+65% 坊市收益', desc: '【外门坊市】紧邻【聚宝藏经阁】', targetIds: ['market'], mult: 0.65 },
       { id: 'c_exorcism', name: '诛邪剑阵', req: ['tower', 'library'], bonus: '+80% 镇魔塔威力与产速', desc: '【青云镇魔塔】紧邻【聚宝藏经阁】', targetIds: ['tower'], mult: 0.80 },
@@ -633,9 +847,9 @@
 
     const TECHS = [
       { id: 'rate', name: '全宗聚灵大法', baseCost: 140, scale: 3.0, maxLv: 25, desc: '双洞天所有建筑每秒灵髓产速永久 +35%' },
+      { id: 'step', name: '弟子神行步法', baseCost: 180, scale: 2.9, maxLv: 20, desc: '全体像素弟子移动与跑图收菜速度 +22%！' },
       { id: 'pill_val', name: '丹药提纯秘方', baseCost: 260, scale: 3.1, maxLv: 20, desc: '坊市与手动售丹单价永久 +45%' },
-      { id: 'ripe', name: '缩地催熟阵法', baseCost: 300, scale: 3.2, maxLv: 15, desc: '建筑收菜成熟速度 +20%，暴击红利 +35%' },
-      { id: 'auto', name: '自动收菜傀儡', baseCost: 1800, scale: 4.0, maxLv: 5, desc: '自动替你收菜与拾取满地掉落宝物（满级每秒自动）' },
+      { id: 'ripe', name: '缩地催熟阵法', baseCost: 300, scale: 3.2, maxLv: 15, desc: '建筑成熟速度 +20%，弟子收菜红利 +35%' },
       { id: 'sword', name: '宗门护山剑意', baseCost: 420, scale: 2.8, maxLv: 25, desc: '弟子与镇魔塔战力永久 +40%' }
     ];
 
@@ -647,33 +861,30 @@
     ];
 
     const WHEEL_PRIZES = [
-      { id: 'gold', label: '灵髓暴击', emoji: '💎', color: '#f7df96', w: 22 },
-      { id: 'tide', label: '灵潮×3', emoji: '🔥', color: '#f4b08a', w: 16 },
-      { id: 'star', label: '建筑+1星', emoji: '⭐', color: '#d7b8fa', w: 14 },
-      { id: 'disciple', label: '天骄弟子', emoji: '🧙', color: '#9cd6fa', w: 16 },
+      { id: 'gold', label: '灵髓暴击', emoji: '💎', color: '#f7df96', w: 20 },
+      { id: 'artifact', label: '极品法宝', emoji: '🗡️', color: '#9cd6fa', w: 18 },
+      { id: 'tide', label: '灵潮×3', emoji: '🔥', color: '#f4b08a', w: 15 },
+      { id: 'star', label: '建筑+1星', emoji: '⭐', color: '#d7b8fa', w: 13 },
       { id: 'pills', label: '上品灵丹', emoji: '⚗️', color: '#f5b8d0', w: 12 },
-      { id: 'land', label: '破禁扩地', emoji: '🗺️', color: '#a8ebb9', w: 10 },
+      { id: 'land', label: '破禁扩地', emoji: '🗺️', color: '#a8ebb9', w: 11 },
       { id: 'tickets', label: '天机令×3', emoji: '🎟️', color: '#fde078', w: 7 },
-      { id: 'ssr', label: '神品长老', emoji: '👑', color: '#c4a7fb', w: 3 }
+      { id: 'ssr_art', label: '仙品重宝!', emoji: '👑', color: '#c4a7fb', w: 4 }
     ];
 
-    // 开罗式阶段目标链（清晰指引 + 丰厚奖励）
     const QUESTS = [
-      { id: 'q1', text: '把两块 1★ 灵田合成 2★（点顶部✨一键合成）', check: s => s.maps[0].some(t => t.star >= 2), rew: { essence: 160, ticket: 1 } },
-      { id: 'q2', text: '点击迷雾边缘的金色封印格，破禁开 1 个盲盒地皮', check: s => s.maps[0].filter(t => t.unlocked).length >= 10, rew: { essence: 320, ticket: 1 } },
-      { id: 'q3', text: '建造【灵泉井台】紧邻【灵田】，点亮仙阵「活水药园」', check: s => !!s.unlockedCombos['c_garden'], rew: { essence: 750, pill: 8, ticket: 2 } },
-      { id: 'q4', text: '建造【废炉丹坪】与【外门坊市】打通炼丹售卖产业链', check: s => s.maps[0].some(t => t.buildingId === 'furnace') && s.maps[0].some(t => t.buildingId === 'market'), rew: { essence: 2200, ticket: 2 } },
-      { id: 'q5', text: '在右侧「弟子」栏喂丹助 1 名像素弟子劈雷渡劫！', check: s => s.disciples.some(d => d.realm >= 1), rew: { essence: 4500, ticket: 3 } },
-      { id: 'q6', text: '抵御 1 波攻山妖兽（可点右下角「引妖兽刷宝」）', check: s => s.monstersKilled >= 3, rew: { essence: 8000, ticket: 3 } },
-      { id: 'q7', text: '建造【青云镇魔塔】并开启第二张像素地图【悬镜丹阁】', check: s => s.map2Unlocked, rew: { essence: 60000, ticket: 5 } },
-      { id: 'q8', text: '合出一座 4★ 宗门奇观，并培养 1 名金丹期像素修士', check: s => s.disciples.some(d => d.realm >= 3) && (s.maps[0].some(t => t.star >= 4) || s.maps[1].some(t => t.star >= 4)), rew: { essence: 500000, ticket: 8 } }
+      { id: 'q1', text: '按住一块 1★ 灵田【拖到另一块 1★ 灵田上】直接合成 2★！', check: s => s.maps[0].some(t => t.star >= 2), rew: { essence: 180, ticket: 1 } },
+      { id: 'q2', text: '招募第 3 名像素弟子，感受弟子越多收菜越快！', check: s => s.disciples.length >= 3, rew: { essence: 380, ticket: 1 } },
+      { id: 'q3', text: '在「🗡️法宝」栏锻造法宝并给弟子装备上！', check: s => s.disciples.some(d => d.weaponId || d.relicId), rew: { essence: 600, pill: 6, ticket: 2 } },
+      { id: 'q4', text: '升级宗门至 Lv.2「青云外门」（人数上限 3→5人）！', check: s => s.sectLv >= 2, rew: { essence: 1200, ticket: 2 } },
+      { id: 'q5', text: '点击右下角「👹 召唤妖王攻城」击杀 1 只攻城 Boss 爆法宝！', check: s => s.bossesKilled >= 1, rew: { essence: 3000, ticket: 3 } },
+      { id: 'q6', text: '喂丹助 1 名像素弟子劈雷渡劫突破至炼气期！', check: s => s.disciples.some(d => d.realm >= 1), rew: { essence: 5200, ticket: 3 } },
+      { id: 'q7', text: '建造【灵泉井台】紧邻【灵田】点亮「活水药园」并开启二图【悬镜丹阁】！', check: s => s.map2Unlocked && !!s.unlockedCombos['c_garden'], rew: { essence: 80000, ticket: 5 } }
     ];
 
     /* =====================================================================
-       2. 像素美术引擎：程序化生成 32x32 清晰像素精灵图集！
+       2. 像素图集引擎（含巨型 32x32 攻城妖王 Boss 精灵！）
        ===================================================================== */
     const SPRITES = {};
-
     function mkCanvas(w, h) {
       const c = document.createElement('canvas');
       c.width = w; c.height = h;
@@ -681,42 +892,34 @@
       ctx.imageSmoothingEnabled = false;
       return { c, ctx };
     }
-
     function px(ctx, x, y, w, h, col) {
       ctx.fillStyle = col;
       ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
     }
 
     function buildPixelAtlas() {
-      // 1) 地砖纹理（外院草石 / 二图玄金玉砖）
       for (let v = 0; v < 4; v++) {
         const { c, ctx } = mkCanvas(32, 32);
         px(ctx, 0, 0, 32, 32, '#4a6b48');
         px(ctx, 0, 0, 32, 1, '#587d55');
         px(ctx, 0, 31, 32, 1, '#3b5739');
         px(ctx, 1, 1, 30, 30, v % 2 === 0 ? '#50734e' : '#4c6e4a');
-        // 小草点与石子点缀
         if (v === 0) { px(ctx, 6, 8, 2, 3, '#6ea15f'); px(ctx, 8, 9, 2, 2, '#7ec46b'); px(ctx, 22, 22, 2, 2, '#6ea15f'); }
         if (v === 1) { px(ctx, 14, 18, 3, 2, '#737f72'); px(ctx, 15, 18, 2, 1, '#98a397'); px(ctx, 24, 7, 2, 3, '#6ea15f'); }
         if (v === 2) { px(ctx, 5, 22, 2, 2, '#7ec46b'); px(ctx, 20, 12, 2, 3, '#639158'); px(ctx, 10, 6, 2, 2, '#86c973'); }
         if (v === 3) { px(ctx, 12, 10, 4, 3, '#6c776b'); px(ctx, 13, 10, 2, 2, '#8b968a'); px(ctx, 23, 24, 2, 2, '#7ec46b'); }
         SPRITES['ground0_' + v] = c;
 
-        // 二图：悬镜玄金石砖
         const m2 = mkCanvas(32, 32);
         px(m2.ctx, 0, 0, 32, 32, '#2d252b');
         px(m2.ctx, 1, 1, 30, 30, v % 2 === 0 ? '#362d35' : '#322931');
         px(m2.ctx, 1, 1, 30, 1, '#493c47');
         px(m2.ctx, 15, 1, 1, 30, '#2a2228');
         px(m2.ctx, 1, 15, 30, 1, '#2a2228');
-        if (v === 1 || v === 3) {
-          px(m2.ctx, 14, 14, 4, 4, '#6e5034');
-          px(m2.ctx, 15, 15, 2, 2, '#d49a42');
-        }
+        if (v === 1 || v === 3) { px(m2.ctx, 14, 14, 4, 4, '#6e5034'); px(m2.ctx, 15, 15, 2, 2, '#d49a42'); }
         SPRITES['ground1_' + v] = m2.c;
       }
 
-      // 2) 各种建筑逐像素绘制（32x32，俯视角带阴影与细节！）
       function drawRoof(ctx, x, y, w, h, main, hi, shadow) {
         px(ctx, x - 1, y + h - 2, w + 2, 3, shadow);
         px(ctx, x, y + 2, w, h - 2, main);
@@ -724,236 +927,163 @@
         px(ctx, x + 4, y - 1, w - 8, 2, hi);
       }
 
-      // 青云灵田
-      {
-        const { c, ctx } = mkCanvas(32, 32);
-        px(ctx, 2, 4, 28, 25, '#593d28');
-        px(ctx, 4, 6, 24, 21, '#704d32');
+      { const { c, ctx } = mkCanvas(32, 32);
+        px(ctx, 2, 4, 28, 25, '#593d28'); px(ctx, 4, 6, 24, 21, '#704d32');
         for (let r = 0; r < 3; r++) {
           px(ctx, 5, 8 + r * 6, 22, 3, '#4a311e');
           for (let col = 0; col < 4; col++) {
             const gx = 7 + col * 5, gy = 6 + r * 6;
-            px(ctx, gx, gy + 1, 3, 3, '#2aa858');
-            px(ctx, gx + 1, gy, 2, 2, '#7ef58a');
+            px(ctx, gx, gy + 1, 3, 3, '#2aa858'); px(ctx, gx + 1, gy, 2, 2, '#7ef58a');
             if ((r + col) % 3 === 0) px(ctx, gx + 1, gy - 1, 1, 1, '#ffe46b');
           }
         }
         SPRITES['field'] = c;
       }
-
-      // 松木柴房
-      {
-        const { c, ctx } = mkCanvas(32, 32);
-        px(ctx, 4, 25, 24, 4, 'rgba(0,0,0,0.28)');
-        px(ctx, 6, 14, 20, 13, '#8c6239');
-        px(ctx, 7, 15, 18, 11, '#a87849');
-        px(ctx, 13, 19, 6, 8, '#4a311c');
+      { const { c, ctx } = mkCanvas(32, 32);
+        px(ctx, 4, 25, 24, 4, 'rgba(0,0,0,0.28)'); px(ctx, 6, 14, 20, 13, '#8c6239');
+        px(ctx, 7, 15, 18, 11, '#a87849'); px(ctx, 13, 19, 6, 8, '#4a311c');
         drawRoof(ctx, 4, 6, 24, 10, '#6e472b', '#8f5d38', '#4a2e1a');
-        // 门前木柴堆
-        px(ctx, 23, 22, 6, 5, '#59391e');
-        px(ctx, 24, 21, 2, 2, '#d4a36a');
-        px(ctx, 27, 21, 2, 2, '#d4a36a');
+        px(ctx, 23, 22, 6, 5, '#59391e'); px(ctx, 24, 21, 2, 2, '#d4a36a'); px(ctx, 27, 21, 2, 2, '#d4a36a');
         SPRITES['woodshed'] = c;
       }
-
-      // 灵泉井台
-      {
-        const { c, ctx } = mkCanvas(32, 32);
-        px(ctx, 4, 24, 24, 5, 'rgba(0,0,0,0.25)');
-        px(ctx, 6, 10, 20, 17, '#7c898f');
-        px(ctx, 8, 12, 16, 13, '#9aa8ae');
-        px(ctx, 10, 14, 12, 9, '#1989b8');
-        px(ctx, 11, 15, 10, 7, '#4dd7ff');
-        px(ctx, 13, 16, 4, 2, '#d6f8ff');
-        px(ctx, 18, 19, 2, 2, '#b5f3ff');
-        // 井边发光灵石
-        px(ctx, 7, 10, 3, 3, '#57ffd3');
-        px(ctx, 22, 22, 3, 3, '#57ffd3');
+      { const { c, ctx } = mkCanvas(32, 32);
+        px(ctx, 4, 24, 24, 5, 'rgba(0,0,0,0.25)'); px(ctx, 6, 10, 20, 17, '#7c898f');
+        px(ctx, 8, 12, 16, 13, '#9aa8ae'); px(ctx, 10, 14, 12, 9, '#1989b8');
+        px(ctx, 11, 15, 10, 7, '#4dd7ff'); px(ctx, 13, 16, 4, 2, '#d6f8ff');
+        px(ctx, 7, 10, 3, 3, '#57ffd3'); px(ctx, 22, 22, 3, 3, '#57ffd3');
         SPRITES['well'] = c;
       }
-
-      // 废炉丹坪
-      {
-        const { c, ctx } = mkCanvas(32, 32);
-        px(ctx, 5, 25, 22, 4, 'rgba(0,0,0,0.32)');
-        px(ctx, 9, 22, 3, 5, '#473f3a');
-        px(ctx, 20, 22, 3, 5, '#473f3a');
-        px(ctx, 7, 11, 18, 13, '#5c4b42');
-        px(ctx, 9, 12, 14, 10, '#786054');
-        px(ctx, 10, 7, 12, 5, '#473a33');
-        px(ctx, 12, 5, 8, 3, '#c7974a');
-        // 炉膛丹火
-        px(ctx, 12, 16, 8, 5, '#d9381e');
-        px(ctx, 13, 17, 6, 3, '#ff9d2e');
-        px(ctx, 15, 18, 2, 2, '#fff078');
+      { const { c, ctx } = mkCanvas(32, 32);
+        px(ctx, 5, 25, 22, 4, 'rgba(0,0,0,0.32)'); px(ctx, 9, 22, 3, 5, '#473f3a'); px(ctx, 20, 22, 3, 5, '#473f3a');
+        px(ctx, 7, 11, 18, 13, '#5c4b42'); px(ctx, 9, 12, 14, 10, '#786054');
+        px(ctx, 10, 7, 12, 5, '#473a33'); px(ctx, 12, 5, 8, 3, '#c7974a');
+        px(ctx, 12, 16, 8, 5, '#d9381e'); px(ctx, 13, 17, 6, 3, '#ff9d2e'); px(ctx, 15, 18, 2, 2, '#fff078');
         SPRITES['furnace'] = c;
       }
-
-      // 外门坊市
-      {
-        const { c, ctx } = mkCanvas(32, 32);
-        px(ctx, 3, 25, 26, 4, 'rgba(0,0,0,0.3)');
-        px(ctx, 5, 14, 22, 13, '#d9ccb4');
-        px(ctx, 6, 15, 20, 11, '#f0e4cc');
-        px(ctx, 8, 19, 16, 5, '#8c5327');
-        px(ctx, 10, 18, 3, 3, '#f4b942');
-        px(ctx, 15, 18, 3, 3, '#3dd598');
-        px(ctx, 20, 18, 3, 3, '#ff8066');
+      { const { c, ctx } = mkCanvas(32, 32);
+        px(ctx, 3, 25, 26, 4, 'rgba(0,0,0,0.3)'); px(ctx, 5, 14, 22, 13, '#d9ccb4');
+        px(ctx, 6, 15, 20, 11, '#f0e4cc'); px(ctx, 8, 19, 16, 5, '#8c5327');
+        px(ctx, 10, 18, 3, 3, '#f4b942'); px(ctx, 15, 18, 3, 3, '#3dd598'); px(ctx, 20, 18, 3, 3, '#ff8066');
         drawRoof(ctx, 3, 6, 26, 9, '#b8372a', '#de4e3e', '#781f17');
-        // 红灯笼
-        px(ctx, 5, 15, 3, 4, '#ff4d4d');
-        px(ctx, 24, 15, 3, 4, '#ff4d4d');
+        px(ctx, 5, 15, 3, 4, '#ff4d4d'); px(ctx, 24, 15, 3, 4, '#ff4d4d');
         SPRITES['market'] = c;
       }
-
-      // 聚宝藏经阁
-      {
-        const { c, ctx } = mkCanvas(32, 32);
-        px(ctx, 3, 26, 26, 4, 'rgba(0,0,0,0.32)');
-        px(ctx, 6, 15, 20, 12, '#3c4d6b');
-        px(ctx, 8, 16, 16, 10, '#e8dec8');
-        px(ctx, 13, 19, 6, 7, '#6b3b24');
+      { const { c, ctx } = mkCanvas(32, 32);
+        px(ctx, 3, 26, 26, 4, 'rgba(0,0,0,0.32)'); px(ctx, 6, 15, 20, 12, '#3c4d6b');
+        px(ctx, 8, 16, 16, 10, '#e8dec8'); px(ctx, 13, 19, 6, 7, '#6b3b24');
         drawRoof(ctx, 4, 10, 24, 6, '#274775', '#3d69a8', '#182d4d');
         drawRoof(ctx, 7, 3, 18, 6, '#274775', '#5187cf', '#182d4d');
         px(ctx, 15, 1, 2, 3, '#f4b942');
         SPRITES['library'] = c;
       }
-
-      // 青云镇魔塔
-      {
-        const { c, ctx } = mkCanvas(32, 32);
-        px(ctx, 5, 26, 22, 4, 'rgba(0,0,0,0.35)');
-        px(ctx, 9, 18, 14, 9, '#d6ccb8');
+      { const { c, ctx } = mkCanvas(32, 32);
+        px(ctx, 5, 26, 22, 4, 'rgba(0,0,0,0.35)'); px(ctx, 9, 18, 14, 9, '#d6ccb8');
         drawRoof(ctx, 6, 15, 20, 5, '#2b6b59', '#3ea185', '#1b473b');
         px(ctx, 11, 10, 10, 6, '#e6dcc8');
         drawRoof(ctx, 8, 7, 16, 5, '#2b6b59', '#49bd9c', '#1b473b');
-        px(ctx, 14, 2, 4, 5, '#f4b942');
-        px(ctx, 15, 1, 2, 2, '#fff5a8');
+        px(ctx, 14, 2, 4, 5, '#f4b942'); px(ctx, 15, 1, 2, 2, '#fff5a8');
         SPRITES['tower'] = c;
       }
-
-      // 二图：玄晶丹房
-      {
-        const { c, ctx } = mkCanvas(32, 32);
-        px(ctx, 4, 25, 24, 4, 'rgba(0,0,0,0.35)');
-        px(ctx, 6, 13, 20, 14, '#5e3d6b');
-        px(ctx, 8, 15, 16, 11, '#7c538c');
-        px(ctx, 12, 17, 8, 7, '#3dd598');
-        px(ctx, 14, 18, 4, 4, '#b8ffe2');
-        drawRoof(ctx, 4, 5, 24, 9, '#482a59', '#8a56ad', '#2b1638');
-        px(ctx, 14, 3, 4, 3, '#f4b942');
+      { const { c, ctx } = mkCanvas(32, 32);
+        px(ctx, 4, 25, 24, 4, 'rgba(0,0,0,0.35)'); px(ctx, 6, 13, 20, 14, '#5e3d6b');
+        px(ctx, 8, 15, 16, 11, '#7c538c'); px(ctx, 12, 17, 8, 7, '#3dd598'); px(ctx, 14, 18, 4, 4, '#b8ffe2');
+        drawRoof(ctx, 4, 5, 24, 9, '#482a59', '#8a56ad', '#2b1638'); px(ctx, 14, 3, 4, 3, '#f4b942');
         SPRITES['elixir_lab'] = c;
       }
-
-      // 二图：悬镜阵眼
-      {
-        const { c, ctx } = mkCanvas(32, 32);
-        px(ctx, 4, 24, 24, 5, 'rgba(0,0,0,0.35)');
-        px(ctx, 6, 18, 20, 8, '#8a622a');
-        px(ctx, 8, 19, 16, 5, '#c99342');
-        px(ctx, 10, 5, 12, 14, '#e6b84c');
-        px(ctx, 12, 7, 8, 10, '#59d2ff');
-        px(ctx, 13, 8, 4, 4, '#ffffff');
+      { const { c, ctx } = mkCanvas(32, 32);
+        px(ctx, 4, 24, 24, 5, 'rgba(0,0,0,0.35)'); px(ctx, 6, 18, 20, 8, '#8a622a');
+        px(ctx, 8, 19, 16, 5, '#c99342'); px(ctx, 10, 5, 12, 14, '#e6b84c');
+        px(ctx, 12, 7, 8, 10, '#59d2ff'); px(ctx, 13, 8, 4, 4, '#ffffff');
         SPRITES['mirror_eye'] = c;
       }
-
-      // 二图：太虚炼魂炉
-      {
-        const { c, ctx } = mkCanvas(32, 32);
-        px(ctx, 5, 25, 22, 4, 'rgba(0,0,0,0.38)');
-        px(ctx, 7, 10, 18, 16, '#87571d');
-        px(ctx, 9, 12, 14, 12, '#c4832b');
-        px(ctx, 11, 14, 10, 7, '#8d36f2');
-        px(ctx, 13, 15, 6, 4, '#e6b8ff');
-        px(ctx, 10, 5, 12, 5, '#f4b942');
+      { const { c, ctx } = mkCanvas(32, 32);
+        px(ctx, 5, 25, 22, 4, 'rgba(0,0,0,0.38)'); px(ctx, 7, 10, 18, 16, '#87571d');
+        px(ctx, 9, 12, 14, 12, '#c4832b'); px(ctx, 11, 14, 10, 7, '#8d36f2');
+        px(ctx, 13, 15, 6, 4, '#e6b8ff'); px(ctx, 10, 5, 12, 5, '#f4b942');
         SPRITES['soul_kiln'] = c;
       }
-
-      // 二图：九霄灵脉碑
-      {
-        const { c, ctx } = mkCanvas(32, 32);
-        px(ctx, 6, 25, 20, 4, 'rgba(0,0,0,0.38)');
-        px(ctx, 8, 21, 16, 6, '#594e63');
-        px(ctx, 11, 4, 10, 18, '#384661');
-        px(ctx, 12, 5, 8, 16, '#4f648a');
-        px(ctx, 15, 7, 2, 12, '#5cf2ff');
-        px(ctx, 14, 10, 4, 2, '#d1fcff');
-        px(ctx, 14, 15, 4, 2, '#d1fcff');
+      { const { c, ctx } = mkCanvas(32, 32);
+        px(ctx, 6, 25, 20, 4, 'rgba(0,0,0,0.38)'); px(ctx, 8, 21, 16, 6, '#594e63');
+        px(ctx, 11, 4, 10, 18, '#384661'); px(ctx, 12, 5, 8, 16, '#4f648a');
+        px(ctx, 15, 7, 2, 12, '#5cf2ff'); px(ctx, 14, 10, 4, 2, '#d1fcff'); px(ctx, 14, 15, 4, 2, '#d1fcff');
         SPRITES['stele'] = c;
       }
-
-      // 二图：通天飞升殿
-      {
-        const { c, ctx } = mkCanvas(32, 32);
-        px(ctx, 2, 26, 28, 4, 'rgba(0,0,0,0.42)');
-        px(ctx, 5, 16, 22, 11, '#a83328');
-        px(ctx, 8, 17, 16, 9, '#f5ebd6');
-        px(ctx, 13, 20, 6, 6, '#b87314');
+      { const { c, ctx } = mkCanvas(32, 32);
+        px(ctx, 2, 26, 28, 4, 'rgba(0,0,0,0.42)'); px(ctx, 5, 16, 22, 11, '#a83328');
+        px(ctx, 8, 17, 16, 9, '#f5ebd6'); px(ctx, 13, 20, 6, 6, '#b87314');
         drawRoof(ctx, 3, 11, 26, 6, '#c48212', '#ffda66', '#7d4d07');
         drawRoof(ctx, 6, 4, 20, 6, '#c48212', '#ffe994', '#7d4d07');
         px(ctx, 14, 1, 4, 4, '#fff7bd');
         SPRITES['immortal_hall'] = c;
       }
 
-      // 像素小弟子（4色道袍，2帧走路）
+      // 像素小弟子（4色道袍）
       const robes = ['#3ea185', '#5287cf', '#d6684b', '#a86ee8'];
       robes.forEach((col, ci) => {
         for (let f = 0; f < 2; f++) {
           const { c, ctx } = mkCanvas(16, 16);
           px(ctx, 4, 13, 8, 2, 'rgba(0,0,0,0.35)');
-          // 头与道髻
           px(ctx, 6, 1, 4, 2, '#222');
           px(ctx, 5, 3, 6, 4, '#f5d0ad');
-          px(ctx, 6, 5, 1, 1, '#1a1a1a');
-          px(ctx, 9, 5, 1, 1, '#1a1a1a');
-          // 道袍
-          px(ctx, 4, 7, 8, 5, col);
-          px(ctx, 7, 7, 2, 5, '#f5ecd8');
-          // 迈步双脚
+          px(ctx, 6, 5, 1, 1, '#1a1a1a'); px(ctx, 9, 5, 1, 1, '#1a1a1a');
+          px(ctx, 4, 7, 8, 5, col); px(ctx, 7, 7, 2, 5, '#f5ecd8');
           px(ctx, f === 0 ? 5 : 4, 12, 2, 2, '#2b2520');
           px(ctx, f === 0 ? 9 : 10, 12, 2, 2, '#2b2520');
           SPRITES[`disc_${ci}_${f}`] = c;
         }
       });
 
-      // 像素妖兽（红雾妖狼 / 诡祟）
+      // 普通小妖（16x16）
       for (let f = 0; f < 2; f++) {
         const { c, ctx } = mkCanvas(16, 16);
         px(ctx, 3, 13, 10, 2, 'rgba(0,0,0,0.4)');
-        px(ctx, 4, 4, 8, 7, '#421928');
-        px(ctx, 5, 5, 6, 5, '#6b2238');
-        px(ctx, 4, 2, 2, 3, '#2b0d17');
-        px(ctx, 10, 2, 2, 3, '#2b0d17');
-        // 发光赤瞳
-        px(ctx, 6, 6, 1, 2, '#ff4545');
-        px(ctx, 9, 6, 1, 2, '#ff4545');
+        px(ctx, 4, 4, 8, 7, '#421928'); px(ctx, 5, 5, 6, 5, '#6b2238');
+        px(ctx, 4, 2, 2, 3, '#2b0d17'); px(ctx, 10, 2, 2, 3, '#2b0d17');
+        px(ctx, 6, 6, 1, 2, '#ff4545'); px(ctx, 9, 6, 1, 2, '#ff4545');
         px(ctx, f === 0 ? 4 : 5, 11, 2, 2, '#2b0d17');
         px(ctx, f === 0 ? 10 : 9, 11, 2, 2, '#2b0d17');
         SPRITES[`mob_${f}`] = c;
       }
+
+      // 巨型攻城妖王 Boss（32x32，双角披甲赤瞳巨魔！）
+      for (let f = 0; f < 2; f++) {
+        const { c, ctx } = mkCanvas(32, 32);
+        px(ctx, 4, 26, 24, 4, 'rgba(0,0,0,0.5)');
+        // 巨大双角
+        px(ctx, 5, 2, 4, 7, '#e8d8b0'); px(ctx, 23, 2, 4, 7, '#e8d8b0');
+        px(ctx, 7, 5, 3, 4, '#c4a870'); px(ctx, 22, 5, 3, 4, '#c4a870');
+        // 披甲躯干与头颅
+        px(ctx, 7, 7, 18, 17, '#380e1a');
+        px(ctx, 9, 9, 14, 13, '#63172b');
+        // 肩甲金刺
+        px(ctx, 4, 12, 5, 6, '#8f253e'); px(ctx, 23, 12, 5, 6, '#8f253e');
+        px(ctx, 5, 13, 3, 2, '#f4b942'); px(ctx, 24, 13, 3, 2, '#f4b942');
+        // 三只发光血瞳
+        px(ctx, 11, 11, 3, 3, '#ff2e2e'); px(ctx, 18, 11, 3, 3, '#ff2e2e');
+        px(ctx, 15, 9, 2, 2, '#ffda47');
+        // 獠牙
+        px(ctx, 12, 17, 2, 3, '#fff'); px(ctx, 18, 17, 2, 3, '#fff');
+        // 巨足踏步
+        px(ctx, f === 0 ? 8 : 6, 24, 5, 4, '#240910');
+        px(ctx, f === 0 ? 19 : 21, 24, 5, 4, '#240910');
+        SPRITES[`boss_${f}`] = c;
+      }
     }
 
     /* =====================================================================
-       3. 游戏状态与存档
+       3. 游戏状态、法宝生成与存档
        ===================================================================== */
     function makeMap(isMain) {
       const tiles = [];
       for (let r = 0; r < GRID; r++) {
         for (let c = 0; c < GRID; c++) {
-          const unlocked = (r >= 3 && r <= 5 && c >= 3 && c <= 5); // 中心 3x3
-          tiles.push({
-            r, c, unlocked,
-            variant: (r * 7 + c * 3) % 4,
-            vein: false, // 盲盒开出的天然灵脉格 (+50%产速！)
-            buildingId: null,
-            star: 0,
-            prog: 0
-          });
+          const unlocked = (r >= 3 && r <= 5 && c >= 3 && c <= 5);
+          tiles.push({ r, c, unlocked, variant: (r * 7 + c * 3) % 4, vein: false, buildingId: null, star: 0, prog: 0 });
         }
       }
       if (isMain) {
-        tiles[4 * GRID + 4] = { r: 4, c: 4, unlocked: true, variant: 0, vein: true, buildingId: 'field', star: 1, prog: 0.8 };
-        tiles[4 * GRID + 3] = { r: 4, c: 3, unlocked: true, variant: 1, vein: false, buildingId: 'field', star: 1, prog: 0.55 };
+        tiles[4 * GRID + 4] = { r: 4, c: 4, unlocked: true, variant: 0, vein: true, buildingId: 'field', star: 1, prog: 0.92 };
+        tiles[4 * GRID + 3] = { r: 4, c: 3, unlocked: true, variant: 1, vein: false, buildingId: 'field', star: 1, prog: 0.65 };
       }
       return tiles;
     }
@@ -965,38 +1095,112 @@
         id: 'd_' + Math.random().toString(36).slice(2, 8),
         name,
         robe: Math.floor(Math.random() * 4),
+        elem: ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)].id,
         trait: trait.id,
         realm: minRealm,
         exp: 0,
-        // 像素世界实时坐标（以格子为单位，0~GRID）
-        x: 4.5 + (Math.random() - 0.5),
-        y: 4.5 + (Math.random() - 0.5),
+        weaponId: null,
+        relicId: null,
+        x: 4.5 + (Math.random() - 0.5) * 1.2,
+        y: 4.5 + (Math.random() - 0.5) * 1.2,
         tx: 4.5, ty: 4.5,
-        wait: 0.5,
+        targetTileIdx: null,
+        wait: 0.3,
         bubble: '',
         bubbleT: 0,
         atkCd: 0
       };
     }
 
-    function createInitialState() {
+    function generateArtifact(minRarity = 1, forcedSlot = null) {
+      const roll = Math.random();
+      let rar = minRarity;
+      if (roll < 0.06) rar = Math.max(minRarity, 5);
+      else if (roll < 0.18) rar = Math.max(minRarity, 4);
+      else if (roll < 0.38) rar = Math.max(minRarity, 3);
+      else if (roll < 0.68) rar = Math.max(minRarity, 2);
+      rar = Math.min(5, rar);
+
+      const pool = forcedSlot ? ARTIFACT_TEMPLATES.filter(a => a.slot === forcedSlot) : ARTIFACT_TEMPLATES;
+      const tpl = pool[Math.floor(Math.random() * pool.length)];
+      const rm = RARITIES[rar].mult;
       return {
-        essence: 50,
-        herb: 8,
-        pill: 2,
+        id: 'art_' + Math.random().toString(36).slice(2, 9),
+        tpl: tpl.tpl,
+        slot: tpl.slot,
+        name: tpl.name,
+        emoji: tpl.emoji,
+        rarity: rar,
+        refine: 0,
+        pow: tpl.basePow ? Math.floor(tpl.basePow * rm) : 0,
+        spd: tpl.baseSpd ? +(tpl.baseSpd * (1 + (rar - 1) * 0.45)).toFixed(2) : 0,
+        yieldBonus: tpl.baseYield ? +(tpl.baseYield * (1 + (rar - 1) * 0.5)).toFixed(2) : 0,
+        projCol: tpl.projCol || '#3dd598',
+        equippedBy: null
+      };
+    }
+
+    function makeOrder(rate) {
+      const wantPill = Math.random() < 0.48;
+      const qty = wantPill ? (3 + Math.floor(Math.random() * 6)) : (12 + Math.floor(Math.random() * 24));
+      const baseVal = wantPill ? qty * getPillPrice() * 1.9 : Math.max(120, qty * 18 + rate * 14);
+      return {
+        id: 'ord_' + Math.random().toString(36).slice(2, 8),
+        item: wantPill ? 'pill' : 'herb',
+        qty,
+        essence: Math.floor(baseVal),
+        rep: wantPill ? 18 : 10,
+        ticket: Math.random() < 0.45 ? 1 : 0
+      };
+    }
+
+    function makeMerchantStock(rate, rep) {
+      const minR = rep >= 250 ? 3 : 2;
+      const art = generateArtifact(minR);
+      const base = Math.max(180, Math.floor(rate * 16));
+      return [
+        { id: 'm_art', name: `[${RARITIES[art.rarity].name}] ${art.emoji}${art.name}`, desc: art.slot === 'weapon' ? `战力 +${fmt(art.pow)}` : `移速+${Math.round(art.spd*100)}% 收菜+${Math.round(art.yieldBonus*100)}%`, cost: Math.floor(base * (1.2 + art.rarity * 0.65)), kind: 'artifact', art, bought: false },
+        { id: 'm_tkt', name: '🎟️ 天机令锦囊 (×3)', desc: '云游散修半价特供，转天机轮盘必赚！', cost: Math.floor(base * 1.1), kind: 'tickets', val: 3, bought: false },
+        { id: 'm_pil', name: '⚗️ 破境上品灵丹 (×8)', desc: '快速喂满弟子修为，助力劈雷渡劫！', cost: Math.floor(base * 0.9), kind: 'pills', val: 8, bought: false },
+        { id: 'm_tid', name: '🔥 聚灵潮汐香炉', desc: '点燃后立刻触发 45 秒全宗产速 ×3！', cost: Math.floor(base * 1.4), kind: 'tide', val: 45, bought: false }
+      ];
+    }
+
+    function createInitialState() {
+      const d1 = createDisciple(0, false);
+      const d2 = createDisciple(0, false);
+      const starterSword = generateArtifact(1, 'weapon');
+      return {
+        essence: 65,
+        herb: 12,
+        pill: 3,
         tickets: 3,
+        rep: 0,
+        year: 1,
+        seasonIdx: 0,
+        seasonTimer: 36,
+        sectLv: 1,
         activeMap: 0,
         map2Unlocked: false,
         maps: [makeMap(true), makeMap(false)],
-        disciples: [createDisciple(0, false), createDisciple(0, false)],
+        disciples: [d1, d2],
+        artifacts: [starterSword],
+        orders: [
+          { id: 'ord_init1', item: 'herb', qty: 10, essence: 220, rep: 12, ticket: 1 },
+          { id: 'ord_init2', item: 'pill', qty: 3, essence: 480, rep: 18, ticket: 1 },
+          { id: 'ord_init3', item: 'herb', qty: 24, essence: 520, rep: 15, ticket: 0 }
+        ],
+        merchant: null,
+        merchantCd: 75,
         unlockedCombos: {},
-        techs: { rate: 0, pill_val: 0, ripe: 0, auto: 0, sword: 0 },
+        techs: { rate: 0, step: 0, pill_val: 0, ripe: 0, sword: 0 },
         battleStyle: 'aoe',
         stage: 1,
         questIdx: 0,
-        monstersKilled: 0,
+        bossTier: 1,
+        bossesKilled: 0,
         tideUntil: 0,
-        dayTime: 0.2, // 0~1 昼夜循环
+        dayTime: 0.2,
         soundOn: true,
         lastTickAt: Date.now()
       };
@@ -1006,17 +1210,25 @@
     let sideTab = 'build';
     let selectedBp = 'field';
     let selectedTile = null;
-    let monsters = [];     // 当前地图实时像素妖兽
-    let projectiles = [];  // 像素剑气与镇魔符雷
-    let drops = [];        // 满地可磁吸像素掉落物
-    let floats = [];       // Canvas 内像素飘字
-    let lightnings = [];   // 渡劫像素天雷特效
-    let screenShake = 0;
-    let waveTimer = 28;
-    let mouseGrid = { x: -1, y: -1, px: -999, py: -999 };
-    let wheelAngle = 0, wheelSpinning = false, battleRunning = false;
 
-    // 画布变换参数（自动居中缩放，适配任意屏幕）
+    // 拖拽状态（按住建筑拖到空地移动，拖到同星建筑直接合成！）
+    let dragState = { active: false, moved: false, srcIdx: null, startX: 0, startY: 0, curX: 0, curY: 0 };
+
+    // 实时像素实体
+    let monsters = [];
+    let activeBoss = null; // 当前正在攻城的 Boss
+    let shockwaves = [];   // Boss 震荡波特效
+    let projectiles = [];
+    let drops = [];
+    let floats = [];
+    let lightnings = [];
+    let weatherParticles = []; // 四季像素花瓣/萤火/落叶/雪花
+    let pendingEvent = null;   // 当前待处置的宗门突发奇遇
+    let eventTimer = 38;
+    let screenShake = 0;
+    let waveTimer = 32;
+    let mouseGrid = { x: -1, y: -1 };
+    let wheelAngle = 0, wheelSpinning = false, battleRunning = false;
     let view = { ox: 0, oy: 0, cell: 56, minR: 2, maxR: 6, minC: 2, maxC: 6 };
 
     function loadState() {
@@ -1025,8 +1237,23 @@
         if (raw) {
           const p = JSON.parse(raw);
           if (p && Array.isArray(p.maps) && Array.isArray(p.disciples)) {
-            p.techs = Object.assign({ rate: 0, pill_val: 0, ripe: 0, auto: 0, sword: 0 }, p.techs || {});
+            p.techs = Object.assign({ rate: 0, step: 0, pill_val: 0, ripe: 0, sword: 0 }, p.techs || {});
+            p.artifacts = p.artifacts || [];
+            p.sectLv = p.sectLv || 1;
+            p.bossTier = p.bossTier || 1;
+            p.bossesKilled = p.bossesKilled || 0;
             p.unlockedCombos = p.unlockedCombos || {};
+            p.rep = p.rep || 0;
+            p.year = p.year || 1;
+            p.seasonIdx = p.seasonIdx || 0;
+            p.seasonTimer = p.seasonTimer || 36;
+            p.orders = p.orders && p.orders.length ? p.orders : [
+              { id: 'ord_init1', item: 'herb', qty: 10, essence: 220, rep: 12, ticket: 1 },
+              { id: 'ord_init2', item: 'pill', qty: 3, essence: 480, rep: 18, ticket: 1 }
+            ];
+            p.merchantCd = p.merchantCd || 75;
+            p.disciples.forEach(d => { if (!d.elem) d.elem = ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)].id; });
+            p.artifacts.forEach(a => { if (a.refine === undefined) a.refine = 0; });
             return p;
           }
         }
@@ -1040,7 +1267,7 @@
     }
 
     /* =====================================================================
-       4. 音效、数字格式与工具
+       4. 音效与工具
        ===================================================================== */
     function fmt(n) {
       if (!isFinite(n) || n < 0) return '0';
@@ -1071,6 +1298,7 @@
     function sfxCoin(big) { beep(big ? 1046 : 820, 0.07, 'square', 0.05); setTimeout(() => beep(big ? 1568 : 1240, 0.1, 'square', 0.04), 45); }
     function sfxMerge() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.09, 'triangle', 0.07), i * 45)); }
     function sfxThunder() { beep(120, 0.35, 'sawtooth', 0.12); setTimeout(() => beep(880, 0.22, 'triangle', 0.09), 180); }
+    function sfxBossHorn() { beep(165, 0.22, 'sawtooth', 0.09); setTimeout(() => beep(130, 0.35, 'sawtooth', 0.1), 220); }
 
     function toggleSound() {
       state.soundOn = !state.soundOn;
@@ -1092,11 +1320,34 @@
     }
 
     /* =====================================================================
-       5. 经济、产业链、相性仙阵计算
+       5. 宗门属性、法宝加成、产业链与相性计算
        ===================================================================== */
     function getDef(id) { return ALL_BLDS.find(b => b.id === id); }
     function getTrait(id) { return TRAITS.find(t => t.id === id) || TRAITS[0]; }
+    function getSectInfo() { return SECT_LEVELS[Math.min(SECT_LEVELS.length - 1, (state.sectLv || 1) - 1)]; }
+    function getNextSectInfo() { return SECT_LEVELS[state.sectLv] || null; }
     function getCurTiles() { return state.maps[state.activeMap]; }
+    function getArtById(id) { return id ? state.artifacts.find(a => a.id === id) : null; }
+
+    function getElem(id) { return ELEMENTS.find(e => e.id === id) || ELEMENTS[0]; }
+    function getSeason() { return SEASONS[state.seasonIdx % 4]; }
+    function getArtEffPow(a) { return a ? Math.floor(a.pow * (1 + (a.refine || 0) * 0.25)) : 0; }
+    function getArtEffSpd(a) { return a ? +(a.spd * (1 + (a.refine || 0) * 0.22)).toFixed(2) : 0; }
+    function getArtEffYield(a) { return a ? +(a.yieldBonus * (1 + (a.refine || 0) * 0.25)).toFixed(2) : 0; }
+
+    function getDiscipleStats(d) {
+      const rm = REALMS[d.realm];
+      const tr = getTrait(d.trait);
+      const wp = getArtById(d.weaponId);
+      const rl = getArtById(d.relicId);
+      const sect = getSectInfo();
+      const stepTech = 1 + (state.techs.step || 0) * 0.22;
+      const moveSpd = 1.45 * (tr.workSpd || 1) * (1 + sect.spdBonus + getArtEffSpd(rl)) * stepTech;
+      const harvestYield = 1 + getArtEffYield(rl);
+      const pow = Math.floor((rm.pow + getArtEffPow(wp)) * (tr.powMult || 1) * (1 + (state.techs.sword || 0) * 0.40));
+      const projCol = wp ? wp.projCol : getElem(d.elem).color;
+      return { moveSpd, harvestYield, pow, projCol };
+    }
 
     function getNeighbors(tiles, r, c, diag = false) {
       const out = [];
@@ -1112,7 +1363,7 @@
     }
 
     function checkCombosOnMap(tiles) {
-      let newUnlocked = null;
+      let newCb = null;
       for (const cb of COMBOS) {
         for (const t of tiles) {
           if (t.buildingId !== cb.req[0]) continue;
@@ -1120,46 +1371,41 @@
           if (cb.req.slice(1).every(id => neigh.includes(id))) {
             if (!state.unlockedCombos[cb.id]) {
               state.unlockedCombos[cb.id] = true;
-              newUnlocked = cb;
+              newCb = cb;
             }
           }
         }
       }
-      if (newUnlocked) {
+      if (newCb) {
         sfxMerge();
-        showToast(`☯️ 激活隐藏仙阵【${newUnlocked.name}】！${newUnlocked.bonus}`);
+        showToast(`☯️ 摆阵激活隐藏仙阵【${newCb.name}】！${newCb.bonus}`);
       }
     }
 
     function getTileComboMult(tiles, t) {
       if (!t.buildingId) return 1;
       let m = 1;
-      if (t.vein) m += 0.50; // 天然灵脉格
-      const cross = getNeighbors(tiles, t.r, t.c, false);
-      const all8 = getNeighbors(tiles, t.r, t.c, true);
-      for (const n of cross) {
+      if (t.vein) m += 0.50;
+      for (const n of getNeighbors(tiles, t.r, t.c, false)) {
         if (n.buildingId && getDef(n.buildingId)?.auraCross) m += getDef(n.buildingId).auraCross;
       }
-      for (const n of all8) {
+      for (const n of getNeighbors(tiles, t.r, t.c, true)) {
         if (n.buildingId && getDef(n.buildingId)?.auraAll) m += getDef(n.buildingId).auraAll;
       }
-      // 已解锁的相性仙阵全局生效
       for (const cb of COMBOS) {
         if (state.unlockedCombos[cb.id] && cb.targetIds.includes(t.buildingId)) m += cb.mult;
       }
       return m;
     }
 
-    function getDiscipleRateBonus() {
-      return state.disciples.reduce((s, d) => s + REALMS[d.realm].rate, 0);
-    }
-
     function getGlobalMult() {
       const tech = 1 + (state.techs.rate || 0) * 0.35;
-      const disc = 1 + getDiscipleRateBonus();
+      const sect = 1 + getSectInfo().rateBonus;
+      const repBonus = 1 + (state.rep || 0) * 0.001; // 每 100 声望全宗收益 +10%
+      const disc = 1 + state.disciples.reduce((s, d) => s + REALMS[d.realm].rate, 0);
       const stage = 1 + (state.stage - 1) * 0.12;
       const tide = Date.now() < state.tideUntil ? 3 : 1;
-      return tech * disc * stage * tide;
+      return tech * sect * repBonus * disc * stage * tide;
     }
 
     function getTileEssenceRate(tiles, t) {
@@ -1170,7 +1416,7 @@
     }
 
     function getPillPrice() {
-      return Math.floor(85 * (1 + (state.techs.pill_val || 0) * 0.45) * (1 + (state.stage - 1) * 0.1));
+      return Math.floor(85 * (1 + (state.techs.pill_val || 0) * 0.45) * (1 + (state.stage - 1) * 0.1) * getSeason().tradeMult);
     }
 
     function getTotalRate() {
@@ -1183,18 +1429,14 @@
     }
 
     function getTotalPower() {
-      let p = 0;
-      for (const d of state.disciples) {
-        const tr = getTrait(d.trait);
-        p += REALMS[d.realm].pow * (tr.powMult || 1);
-      }
+      let p = state.disciples.reduce((s, d) => s + getDiscipleStats(d).pow, 0);
       for (let m = 0; m < 2; m++) {
         if (m === 1 && !state.map2Unlocked) continue;
         for (const t of state.maps[m]) {
-          if (t.buildingId) p += (getDef(t.buildingId).atk || 10) * Math.pow(1.9, (t.star || 1) - 1);
+          if (t.buildingId) p += Math.floor((getDef(t.buildingId).atk || 10) * Math.pow(1.9, (t.star || 1) - 1) * (1 + (state.techs.sword || 0) * 0.4));
         }
       }
-      return Math.floor(p * (1 + (state.techs.sword || 0) * 0.40));
+      return Math.floor(p);
     }
 
     function getBuildCost(id) {
@@ -1209,7 +1451,11 @@
     }
 
     function getRecruitCost() {
-      return Math.floor(220 * Math.pow(2.4, Math.max(0, state.disciples.length - 2)));
+      return Math.floor(180 * Math.pow(2.15, Math.max(0, state.disciples.length - 2)));
+    }
+
+    function getForgeCost() {
+      return Math.max(260, Math.floor(getTotalRate() * 18));
     }
 
     function isBuyable(tiles, t) {
@@ -1217,79 +1463,329 @@
     }
 
     /* =====================================================================
-       6. 买地开盲盒 + 建造 + 合成升星 + 收菜 + 售丹 + 渡劫
+       6. 弟子收菜、宗门升级、法宝装备与锻造、拖拽移动与合成
        ===================================================================== */
-    function openBlindBox(t) {
-      const r = Math.random();
-      const rate = Math.max(12, getTotalRate());
-      if (r < 0.16) {
-        t.vein = true;
-        const g = Math.floor(rate * 22);
-        state.essence += g;
-        addFloat(t.c + 0.5, t.r + 0.4, `💎太古灵脉! +${fmt(g)}`, '#5cc8ff', true);
-        showToast('✨ 盲盒惊喜！开出【天然灵脉格】（建于此产速 +50%）并得灵髓！');
-      } else if (r < 0.30) {
-        const g = Math.floor(rate * 35);
-        state.essence += g;
-        state.tickets += 1;
-        state.pill += 3;
-        addFloat(t.c + 0.5, t.r + 0.4, `📦古宝盒 +🎟️1`, '#f4b942', true);
-        showToast(`📦 开出前辈遗留宝箱！灵髓 +${fmt(g)}、灵丹 +3、天机令 +1！`);
-      } else if (r < 0.40 && state.activeMap === 0) {
-        t.buildingId = 'well'; t.star = 1; t.prog = 0.8;
-        addFloat(t.c + 0.5, t.r + 0.4, '⛲野生灵泉!', '#3dd598', true);
-        showToast('⛲ 盲盒惊喜！迷雾下藏着一座免费【1★ 灵泉井台】！');
-      } else if (r < 0.48 && state.activeMap === 0) {
-        t.buildingId = 'furnace'; t.star = 1; t.prog = 0.8;
-        addFloat(t.c + 0.5, t.r + 0.4, '🔥古丹炉!', '#ff9f68', true);
-        showToast('🔥 盲盒惊喜！发掘出一座免费【1★ 废炉丹坪】！');
-      } else {
-        addFloat(t.c + 0.5, t.r + 0.4, '🗺️破禁成功', '#3dd598', false);
-      }
-      checkCombosOnMap(getCurTiles());
-    }
-
-    function harvestTile(mIdx, idx, silent = false) {
+    function discipleHarvestTile(d, mIdx, idx) {
       const tiles = state.maps[mIdx];
       const t = tiles[idx];
-      if (!t || !t.buildingId || t.prog < 1) return 0;
+      if (!t || !t.buildingId || t.prog < 1) return;
       const def = getDef(t.buildingId);
-      const luck = state.disciples.reduce((s, d) => s + (getTrait(d.trait).luck || 0), 0);
-      const isCrit = Math.random() < Math.min(0.75, 0.1 + luck * 0.35);
-      const mult = (1 + (state.techs.ripe || 0) * 0.35) * (isCrit ? 3 : 1);
-      const rew = Math.max(8, getTileEssenceRate(tiles, t) * 14 * mult);
+      const ds = getDiscipleStats(d);
+      const tr = getTrait(d.trait);
+      const isCrit = Math.random() < Math.min(0.75, 0.12 + (tr.luck || 0));
+      const mult = (1 + (state.techs.ripe || 0) * 0.35) * ds.harvestYield * (isCrit ? 2.8 : 1);
+      const rew = Math.max(10, getTileEssenceRate(tiles, t) * 15 * mult);
+
       t.prog = 0;
       state.essence += rew;
-      if (def.herbRate) state.herb += Math.ceil(def.herbRate * 4 * (t.star || 1));
-      if (def.pillRate) state.pill += Math.ceil(def.pillRate * 2 * (t.star || 1));
-      if (mIdx === state.activeMap) {
-        addFloat(t.c + 0.5, t.r + 0.3, (isCrit ? '💥暴击 +' : '+') + fmt(rew), isCrit ? '#f26457' : '#f4b942', isCrit);
+      if (def.herbRate) state.herb += Math.ceil(def.herbRate * 4 * (t.star || 1) * ds.harvestYield);
+      if (def.pillRate) state.pill += Math.ceil(def.pillRate * 2 * (t.star || 1) * ds.harvestYield);
+      // 收菜顺便涨修为！
+      if (d.realm < REALMS.length - 1) {
+        d.exp = Math.min(REALMS[d.realm].exp, d.exp + 4 * (tr.expMult || 1));
       }
-      if (!silent) sfxCoin(isCrit);
-      return rew;
+      if (mIdx === state.activeMap) {
+        addFloat(t.c + 0.5, t.r + 0.25, (isCrit ? '💥收菜 +' : '🌿+') + fmt(rew), isCrit ? '#f26457' : '#3dd598', isCrit);
+        if (Math.random() < 0.35) { d.bubble = isCrit ? '大丰收!' : '收菜完毕~'; d.bubbleT = 1.8; }
+      }
+      sfxCoin(isCrit);
     }
 
-    function harvestAll(silent = false) {
-      let cnt = 0, tot = 0;
-      for (let m = 0; m < 2; m++) {
-        if (m === 1 && !state.map2Unlocked) continue;
-        state.maps[m].forEach((t, i) => {
-          if (t.buildingId && t.prog >= 1) { tot += harvestTile(m, i, true); cnt++; }
-        });
+    function upgradeSect() {
+      const next = getNextSectInfo();
+      if (!next) { showToast('👑 宗门已达最高品阶「九霄道统」！'); return; }
+      if (state.essence < next.cost) { showToast(`升级宗门至【${next.name}】需要 ${fmt(next.cost)} 灵髓！`); return; }
+      state.essence -= next.cost;
+      state.sectLv = next.lv;
+      sfxMerge();
+      screenShake = 0.25;
+      showToast(`🏛️ 宗门晋升至 Lv.${next.lv}【${next.name}】！弟子上限提升至 ${next.cap} 人，全员收菜加速！`);
+      renderSide(true); updateHUD(); saveState();
+    }
+
+    function recruitDisciple() {
+      const cap = getSectInfo().cap;
+      if (state.disciples.length >= cap) {
+        showToast(`当前宗门最多容纳 ${cap} 名弟子！先升级宗门扩容吧！`);
+        return;
       }
-      if (cnt > 0 && !silent) { sfxCoin(true); showToast(`🌿 收菜 ${cnt} 处，入库 +${fmt(tot)} 灵髓！`); }
-      else if (cnt === 0 && !silent) showToast('还没有熟透发光的建筑，等像素进度条满即可收！');
+      const cost = getRecruitCost();
+      if (state.essence < cost) { showToast(`招募弟子需要 ${fmt(cost)} 灵髓！`); return; }
+      state.essence -= cost;
+      const d = createDisciple(0, false);
+      state.disciples.push(d);
+      sfxMerge();
+      showToast(`🧙 新弟子【${d.name}】(${getTrait(d.trait).name}) 拜入山门，立刻加入跑图收菜！`);
+      renderSide(true); updateHUD(); saveState();
+    }
+
+    function forgeArtifact() {
+      const cost = getForgeCost();
+      if (state.essence < cost || state.herb < 5) {
+        showToast(`锻造法宝需要 ${fmt(cost)} 灵髓 + 5 灵草！`);
+        return;
+      }
+      state.essence -= cost;
+      state.herb -= 5;
+      const art = generateArtifact(1);
+      state.artifacts.unshift(art);
+      sfxMerge();
+      showToast(`⚒️ 炼器成功！获得 [${RARITIES[art.rarity].name}] ${art.emoji}${art.name}！`);
+      renderSide(true); saveState();
+    }
+
+    function autoEquipAll() {
+      // 按战力/综合收益从高到低给所有弟子自动配最强法宝
+      state.artifacts.forEach(a => a.equippedBy = null);
+      state.disciples.forEach(d => { d.weaponId = null; d.relicId = null; });
+
+      const weapons = state.artifacts.filter(a => a.slot === 'weapon').sort((a, b) => getArtEffPow(b) - getArtEffPow(a));
+      const relics = state.artifacts.filter(a => a.slot === 'relic').sort((a, b) => (getArtEffSpd(b) + getArtEffYield(b)) - (getArtEffSpd(a) + getArtEffYield(a)));
+      const sortedDisc = [...state.disciples].sort((a, b) => b.realm - a.realm);
+
+      sortedDisc.forEach((d, i) => {
+        if (weapons[i]) { d.weaponId = weapons[i].id; weapons[i].equippedBy = d.id; }
+        if (relics[i]) { d.relicId = relics[i].id; relics[i].equippedBy = d.id; }
+      });
+      sfxCoin(true);
+      showToast('⚡ 已为全宗弟子一键穿戴最强法宝！');
+      renderSide(true); updateHUD(); saveState();
+    }
+
+    function openEquipModal(discId, slot) {
+      const d = state.disciples.find(x => x.id === discId);
+      if (!d) return;
+      document.getElementById('eq-modal-title').textContent = `为【${d.name}】选择${slot === 'weapon' ? '⚔️ 攻击法宝' : '🎒 辅助法宝'}`;
+      const list = state.artifacts.filter(a => a.slot === slot).sort((a, b) => b.rarity - a.rarity);
+      const curId = slot === 'weapon' ? d.weaponId : d.relicId;
+
+      let html = curId ? `<button class="btn btn-crimson" style="justify-content:center;" onclick="equipArt('${discId}','${slot}',null)">卸下当前法宝</button>` : '';
+      if (list.length === 0) {
+        html += `<div class="card" style="text-align:center;color:var(--text-sub);">法宝库暂无此类法宝！去「🗡️法宝」锻造或打「👹妖王攻城」必掉极品法宝！</div>`;
+      } else {
+        html += list.map(a => {
+          const r = RARITIES[a.rarity];
+          const owner = a.equippedBy ? state.disciples.find(x => x.id === a.equippedBy)?.name : null;
+          const statTxt = a.slot === 'weapon' ? `战力 +${fmt(a.pow)}` : `移速 +${Math.round(a.spd * 100)}% · 收菜 +${Math.round(a.yieldBonus * 100)}%`;
+          return `
+            <div class="card clickable ${a.id === curId ? 'selected' : ''}" onclick="equipArt('${discId}','${slot}','${a.id}')">
+              <div class="card-top">
+                <div class="card-name ${r.cls}">${a.emoji} [${r.name}] ${a.name}</div>
+                <span style="font-size:11px;color:var(--text-sub);">${owner ? (a.equippedBy === discId ? '已装备' : owner + '持有') : '闲置'}</span>
+              </div>
+              <div class="card-rate">${statTxt}</div>
+            </div>`;
+        }).join('');
+      }
+      document.getElementById('eq-modal-body').innerHTML = html;
+      document.getElementById('equip-modal').classList.add('open');
+    }
+
+    function equipArt(discId, slot, artId) {
+      const d = state.disciples.find(x => x.id === discId);
+      if (!d) return;
+      const oldId = slot === 'weapon' ? d.weaponId : d.relicId;
+      if (oldId) {
+        const old = getArtById(oldId);
+        if (old) old.equippedBy = null;
+      }
+      if (artId) {
+        const art = getArtById(artId);
+        if (art) {
+          if (art.equippedBy) {
+            const prevD = state.disciples.find(x => x.id === art.equippedBy);
+            if (prevD) { if (slot === 'weapon') prevD.weaponId = null; else prevD.relicId = null; }
+          }
+          art.equippedBy = discId;
+        }
+      }
+      if (slot === 'weapon') d.weaponId = artId; else d.relicId = artId;
+      sfxCoin(false);
+      closeModal('equip-modal');
+      renderSide(true); updateHUD(); saveState();
+    }
+
+    function getRefineCost(a) {
+      return Math.floor(Math.max(120, getTotalRate() * 6) * a.rarity * Math.pow(1.65, a.refine || 0));
+    }
+
+    function refineArtifact(artId) {
+      const a = getArtById(artId);
+      if (!a) return;
+      if ((a.refine || 0) >= 10) { showToast('此法宝已淬炼至 +10 圆满！'); return; }
+      const cost = getRefineCost(a);
+      if (state.essence < cost) { showToast(`淬炼至 +${(a.refine || 0) + 1} 需要 ${fmt(cost)} 灵髓！`); return; }
+      state.essence -= cost;
+      a.refine = (a.refine || 0) + 1;
+      sfxMerge();
+      showToast(`⚒️ 【${a.name}】淬炼成功 +${a.refine}，威力暴增！`);
+      renderSide(true); updateHUD(); saveState();
+    }
+
+    // 订单与云游散修（游商）系统
+    function openTradeModal() {
+      if (!state.merchant) state.merchant = makeMerchantStock(getTotalRate(), state.rep || 0);
+      renderTradeModal();
+      document.getElementById('trade-modal').classList.add('open');
+    }
+
+    function renderTradeModal() {
+      const s = getSeason();
+      let html = `<div style="font-size:12px;color:var(--jade);font-weight:800;">📜 宗门外事订单（${s.ico}${s.name}：当前订单收益 ×${s.tradeMult.toFixed(2)}）</div>`;
+      html += state.orders.map(o => {
+        const have = o.item === 'pill' ? state.pill : state.herb;
+        const can = have >= o.qty;
+        const pay = Math.floor(o.essence * s.tradeMult);
+        return `
+          <div class="card">
+            <div class="card-top">
+              <div class="card-name">交付 ${o.item === 'pill' ? '⚗️ 灵丹' : '🌿 灵草'} ×${o.qty} <span style="font-size:11px;color:var(--text-sub);">(拥有 ${Math.floor(have)})</span></div>
+              <button class="btn ${can ? 'btn-jade' : ''}" style="padding:4px 10px;" ${can ? '' : 'disabled'} onclick="completeOrder('${o.id}')">交付领奖</button>
+            </div>
+            <div class="card-rate">奖励：💎 +${fmt(pay)} 灵髓 · ⭐ +${o.rep} 声望 ${o.ticket ? '· 🎟️×' + o.ticket : ''}</div>
+          </div>`;
+      }).join('');
+
+      const refCost = Math.max(100, Math.floor(getTotalRate() * 8));
+      html += `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+          <span style="font-size:12px;color:var(--gold);font-weight:800;">🐫 云游散修货摊（${Math.ceil(state.merchantCd)}秒后自动刷新）</span>
+          <button class="btn" style="padding:3px 8px;font-size:11px;" onclick="refreshMerchant(${refCost})">🔄 刷新 (${fmt(refCost)})</button>
+        </div>`;
+      html += (state.merchant || []).map(it => `
+        <div class="card ${it.bought ? 'dim' : ''}">
+          <div class="card-top">
+            <div class="card-name">${it.name}</div>
+            <button class="btn btn-gold" style="padding:4px 10px;" ${it.bought || state.essence < it.cost ? 'disabled' : ''} onclick="buyMerchant('${it.id}')">${it.bought ? '已售罄' : fmt(it.cost) + ' 灵髓'}</button>
+          </div>
+          <div class="card-desc">${it.desc}</div>
+        </div>`).join('');
+      document.getElementById('trade-modal-body').innerHTML = html;
+    }
+
+    function completeOrder(id) {
+      const idx = state.orders.findIndex(o => o.id === id);
+      if (idx === -1) return;
+      const o = state.orders[idx];
+      if (o.item === 'pill' && state.pill < o.qty) return;
+      if (o.item === 'herb' && state.herb < o.qty) return;
+      if (o.item === 'pill') state.pill -= o.qty; else state.herb -= o.qty;
+      const pay = Math.floor(o.essence * getSeason().tradeMult);
+      state.essence += pay;
+      state.rep = (state.rep || 0) + o.rep;
+      if (o.ticket) state.tickets += o.ticket;
+      state.orders[idx] = makeOrder(getTotalRate());
+      sfxMerge();
+      showToast(`📦 订单交付成功！+${fmt(pay)} 灵髓、⭐+${o.rep} 声望${o.ticket ? '、🎟️×' + o.ticket : ''}！`);
+      renderTradeModal(); updateHUD(); renderSide(true); saveState();
+    }
+
+    function refreshMerchant(cost) {
+      if (state.essence < cost) { showToast(`刷新游商需要 ${fmt(cost)} 灵髓！`); return; }
+      state.essence -= cost;
+      state.merchant = makeMerchantStock(getTotalRate(), state.rep || 0);
+      state.merchantCd = 75;
+      sfxCoin(false);
+      renderTradeModal(); saveState();
+    }
+
+    function buyMerchant(id) {
+      const it = (state.merchant || []).find(x => x.id === id);
+      if (!it || it.bought || state.essence < it.cost) return;
+      state.essence -= it.cost;
+      it.bought = true;
+      if (it.kind === 'artifact') state.artifacts.unshift(it.art);
+      else if (it.kind === 'tickets') state.tickets += it.val;
+      else if (it.kind === 'pills') state.pill += it.val;
+      else if (it.kind === 'tide') state.tideUntil = Math.max(Date.now(), state.tideUntil) + it.val * 1000;
+      sfxMerge();
+      showToast(`🐫 购得【${it.name}】！`);
+      renderTradeModal(); updateHUD(); renderSide(true); saveState();
+    }
+
+    // 突发宗门奇遇事件处置
+    function openEventModal() {
+      if (!pendingEvent) return;
+      document.getElementById('ev-title').textContent = pendingEvent.title;
+      document.getElementById('ev-desc').textContent = pendingEvent.desc;
+      document.getElementById('ev-choices').innerHTML = pendingEvent.choices.map((ch, idx) => {
+        const ok = ch.check(state);
+        return `<button class="btn ${ok ? 'btn-gold' : ''}" style="justify-content:flex-start;padding:10px;text-align:left;" ${ok ? '' : 'disabled'} onclick="resolveEvent(${idx})">${ch.text}</button>`;
+      }).join('');
+      document.getElementById('event-modal').classList.add('open');
+    }
+
+    function resolveEvent(idx) {
+      if (!pendingEvent) return;
+      const ch = pendingEvent.choices[idx];
+      if (!ch || !ch.check(state)) return;
+      const msg = ch.run(state);
+      pendingEvent = null;
+      closeModal('event-modal');
+      sfxMerge();
+      showToast('✨ ' + msg);
+      updateHUD(); renderSide(true); saveState();
+    }
+
+    function dismantleUnusedArtifacts() {
+      const unused = state.artifacts.filter(a => !a.equippedBy && a.rarity <= 2);
+      if (!unused.length) { showToast('没有闲置的凡品/灵品法宝可熔炼！'); return; }
+      let gain = 0;
+      unused.forEach(a => gain += a.rarity * Math.max(80, Math.floor(getTotalRate() * 5)));
+      state.artifacts = state.artifacts.filter(a => a.equippedBy || a.rarity > 2);
+      state.essence += gain;
+      sfxCoin(true);
+      showToast(`🔥 熔炼 ${unused.length} 件低阶闲置法宝，回收 +${fmt(gain)} 灵髓！`);
+      renderSide(true); saveState();
+    }
+
+    function feedDisciple(id) {
+      const d = state.disciples.find(x => x.id === id);
+      if (!d || d.realm >= REALMS.length - 1) return;
+      if (state.pill < 1) { showToast('灵丹不足！建【废炉丹坪】可把灵草炼成灵丹！'); return; }
+      state.pill -= 1;
+      const gain = Math.floor(38 * (getTrait(d.trait).expMult || 1));
+      d.exp = Math.min(REALMS[d.realm].exp, d.exp + gain);
+      d.bubble = '丹药好猛!'; d.bubbleT = 2.0;
+      addFloat(d.x, d.y - 0.5, `修为 +${gain}`, '#5cc8ff', false);
+      sfxCoin(false);
+      renderSide(true); saveState();
+    }
+
+    function tribulateDisciple(id) {
+      const d = state.disciples.find(x => x.id === id);
+      if (!d || d.realm >= REALMS.length - 1) return;
+      const need = REALMS[d.realm].exp;
+      if (d.exp < need) { showToast('修为尚未圆满！'); return; }
+      const usePill = state.pill >= 2;
+      if (usePill) state.pill -= 2;
+      const chance = Math.min(0.98, 0.74 + (usePill ? 0.18 : 0) + (getTrait(d.trait).tribBonus || 0));
+
+      lightnings.push({ x: d.x, y: d.y, life: 0.75 });
+      screenShake = 0.45;
+      sfxThunder();
+
+      if (Math.random() < chance) {
+        d.realm += 1; d.exp = 0;
+        d.bubble = `突破${REALMS[d.realm].name}啦!`; d.bubbleT = 3.2;
+        addFloat(d.x, d.y - 0.7, `⚡渡劫成功·${REALMS[d.realm].name}!`, '#f4b942', true);
+        showToast(`⚡ 天雷落尽！【${d.name}】突破至【${REALMS[d.realm].name}期】！`);
+      } else {
+        d.exp = Math.floor(need * 0.65);
+        d.bubble = '差点被劈焦...'; d.bubbleT = 2.6;
+        addFloat(d.x, d.y - 0.6, '⚡渡劫受挫', '#f26457', true);
+      }
+      renderSide(true); saveState();
     }
 
     function sellAllPills() {
       const cnt = Math.floor(state.pill);
-      if (cnt <= 0) { showToast('库存暂无灵丹，建造【废炉丹坪】可把灵草炼成高价灵丹！'); return; }
+      if (cnt <= 0) { showToast('库存暂无灵丹！'); return; }
       const gain = cnt * getPillPrice();
-      state.pill -= cnt;
-      state.essence += gain;
+      state.pill -= cnt; state.essence += gain;
       sfxCoin(true);
       showToast(`💰 售出 ${cnt} 枚灵丹，暴赚 +${fmt(gain)} 灵髓！`);
-      renderSide();
+      renderSide(true);
     }
 
     function countMergePairs(tiles) {
@@ -1320,100 +1816,69 @@
       }
       if (merged > 0) {
         sfxMerge();
-        showToast(`✨ 一键合成 ${merged} 次！建筑像素外观进化，收益暴涨！`);
-        renderSide(); saveState();
+        showToast(`✨ 一键合成 ${merged} 次！也可以直接按住建筑拖到同星建筑上合成哦！`);
+        checkCombosOnMap(tiles);
+        renderSide(true); saveState();
       } else showToast('当前地图没有两座同款同星（<5★）的建筑可合成！');
     }
 
-    function recruitDisciple() {
-      if (state.disciples.length >= 10) { showToast('宗门像素弟子已满 10 人！'); return; }
-      const cost = getRecruitCost();
-      if (state.essence < cost) { showToast(`招收新弟子需要 ${fmt(cost)} 灵髓！`); return; }
-      state.essence -= cost;
-      const d = createDisciple(0, false);
-      state.disciples.push(d);
-      sfxMerge();
-      showToast(`🧙 新弟子【${d.name}】(${getTrait(d.trait).name}) 拜入山门，已开始在地图干活！`);
-      renderSide(); saveState();
-    }
-
-    function feedDisciple(id) {
-      const d = state.disciples.find(x => x.id === id);
-      if (!d || d.realm >= REALMS.length - 1) return;
-      if (state.pill < 1) { showToast('灵丹不足！修建【废炉丹坪】炼丹即可喂给弟子涨修为！'); return; }
-      state.pill -= 1;
-      const gain = Math.floor(38 * (getTrait(d.trait).expMult || 1));
-      d.exp = Math.min(REALMS[d.realm].exp, d.exp + gain);
-      d.bubble = '丹药好猛!'; d.bubbleT = 2.2;
-      addFloat(d.x, d.y - 0.5, `修为 +${gain}`, '#5cc8ff', false);
-      sfxCoin(false);
-      renderSide(); saveState();
-    }
-
-    function tribulateDisciple(id) {
-      const d = state.disciples.find(x => x.id === id);
-      if (!d || d.realm >= REALMS.length - 1) return;
-      const need = REALMS[d.realm].exp;
-      if (d.exp < need) { showToast('修为尚未圆满，先让弟子干活或喂丹涨满修为！'); return; }
-      // 消耗 2 枚灵丹护体，提升成功率至 85%+
-      const usePill = state.pill >= 2;
-      if (usePill) state.pill -= 2;
-      const chance = Math.min(0.98, 0.72 + (usePill ? 0.18 : 0) + (getTrait(d.trait).tribBonus || 0));
-
-      // 触发震撼像素天雷动画！
-      lightnings.push({ x: d.x, y: d.y, life: 0.75 });
-      screenShake = 0.45;
-      sfxThunder();
-
-      if (Math.random() < chance) {
-        d.realm += 1;
-        d.exp = 0;
-        d.bubble = `突破${REALMS[d.realm].name}啦!`; d.bubbleT = 3.5;
-        addFloat(d.x, d.y - 0.7, `⚡渡劫成功·${REALMS[d.realm].name}!`, '#f4b942', true);
-        showToast(`⚡ 天雷落尽！【${d.name}】成功突破至【${REALMS[d.realm].name}期】，全宗产速与战力暴涨！`);
-      } else {
-        d.exp = Math.floor(need * 0.65);
-        d.bubble = '差点被劈焦...'; d.bubbleT = 3.0;
-        addFloat(d.x, d.y - 0.6, '⚡渡劫受挫', '#f26457', true);
-        showToast(`【${d.name}】渡劫受挫保留 65% 修为，备足灵丹再试！`);
-      }
-      renderSide(); saveState();
-    }
-
     /* =====================================================================
-       7. 实时像素妖兽攻山 & 磁吸掉落物
+       7. Boss 攻城系统（巨型像素妖王 + 震荡波 + 召唤小妖 + 必掉法宝！）
        ===================================================================== */
-    function triggerMonsterWave() {
-      const tiles = getCurTiles();
-      const b = getVisibleBounds(tiles);
-      const count = Math.min(6, 2 + Math.floor(state.stage / 2));
-      const baseHp = Math.max(80, getTotalPower() * 0.55);
-      for (let i = 0; i < count; i++) {
-        const edge = Math.floor(Math.random() * 4);
-        let x = b.minC, y = b.minR;
-        if (edge === 0) { x = b.minC + Math.random() * (b.maxC - b.minC + 1); y = b.minR; }
-        else if (edge === 1) { x = b.minC + Math.random() * (b.maxC - b.minC + 1); y = b.maxR + 0.8; }
-        else if (edge === 2) { x = b.minC; y = b.minR + Math.random() * (b.maxR - b.minR + 1); }
-        else { x = b.maxC + 0.8; y = b.minR + Math.random() * (b.maxR - b.minR + 1); }
-        monsters.push({ x, y, hp: baseHp, maxHp: baseHp, hitFlash: 0, speed: 0.45 + Math.random() * 0.25 });
-      }
-      beep(200, 0.16, 'sawtooth', 0.08);
-      showToast(`👹 ${count} 只红雾妖兽来袭！像素弟子与镇魔塔自动迎战！`);
-      waveTimer = 38;
+    function triggerBossSiege() {
+      if (activeBoss) { showToast('当前已有妖王正在攻城！全宗弟子正在围攻！'); return; }
+      const tpl = BOSSES[(state.bossTier - 1) % BOSSES.length];
+      const scale = Math.pow(1.45, Math.floor((state.bossTier - 1) / BOSSES.length));
+      const hp = Math.floor(Math.max(tpl.baseHp * scale, getTotalPower() * 4.8));
+      const b = getVisibleBounds(getCurTiles());
+      activeBoss = {
+        name: `Lv.${state.bossTier} ${tpl.name}`,
+        title: tpl.title,
+        elem: ELEMENTS[(state.bossTier - 1) % ELEMENTS.length].id,
+        minRar: tpl.minRar,
+        rewardMult: tpl.rewardMult,
+        x: (b.minC + b.maxC + 1) / 2,
+        y: b.minR + 0.2,
+        hp, maxHp: hp,
+        timeLeft: 45,
+        skillCd: 4.5,
+        hitFlash: 0,
+        speed: 0.26
+      };
+      // 随行召唤 2 只小妖护卫
+      spawnMinions(2, activeBoss.x, activeBoss.y);
+      sfxBossHorn();
+      screenShake = 0.5;
+      showToast(`⚠️ 警报！【${activeBoss.name}】率众攻城！全宗弟子集火迎战，击杀必掉极品法宝！`);
     }
 
-    function spawnDrops(x, y) {
-      const rate = Math.max(12, getTotalRate());
-      const cnt = 2 + Math.floor(Math.random() * 2);
+    function spawnMinions(cnt, bx, by) {
+      const hp = Math.max(60, getTotalPower() * 0.45);
       for (let i = 0; i < cnt; i++) {
-        const isTicket = i === 0 && Math.random() < 0.25;
-        drops.push({
-          x: x + (Math.random() - 0.5) * 0.7,
-          y: y + (Math.random() - 0.5) * 0.7,
-          type: isTicket ? 'ticket' : 'essence',
-          val: isTicket ? 1 : Math.floor(rate * (6 + Math.random() * 6)),
-          life: 25
+        monsters.push({
+          x: bx + (Math.random() - 0.5) * 1.4,
+          y: by + (Math.random() - 0.5) * 1.0,
+          hp, maxHp: hp, hitFlash: 0, speed: 0.48 + Math.random() * 0.2
         });
+      }
+    }
+
+    function spawnDrops(x, y, guaranteedArtMinRar = 0) {
+      const rate = Math.max(15, getTotalRate()) * getSeason().dropMult;
+      const cnt = guaranteedArtMinRar ? 5 : 2;
+      for (let i = 0; i < cnt; i++) {
+        const isTicket = i === 0 && (guaranteedArtMinRar || Math.random() < 0.25);
+        drops.push({
+          x: x + (Math.random() - 0.5) * 1.0,
+          y: y + (Math.random() - 0.5) * 1.0,
+          type: isTicket ? 'ticket' : 'essence',
+          val: isTicket ? (guaranteedArtMinRar ? 2 : 1) : Math.floor(rate * (guaranteedArtMinRar ? 14 : 6)),
+          life: 30
+        });
+      }
+      if (guaranteedArtMinRar > 0) {
+        const art = generateArtifact(guaranteedArtMinRar);
+        drops.push({ x, y, type: 'artifact', art, life: 45 });
       }
     }
 
@@ -1421,19 +1886,69 @@
       const dr = drops[idx];
       if (!dr) return;
       drops.splice(idx, 1);
-      if (dr.type === 'ticket') {
+      if (dr.type === 'artifact' && dr.art) {
+        state.artifacts.unshift(dr.art);
+        addFloat(dr.x, dr.y, `${dr.art.emoji}[${RARITIES[dr.art.rarity].name}]${dr.art.name}`, RARITIES[dr.art.rarity].color, true);
+        showToast(`🎁 拾取 Boss 掉落法宝：[${RARITIES[dr.art.rarity].name}] ${dr.art.emoji}${dr.art.name}！快去给弟子装备！`);
+        sfxMerge();
+        renderSide(true);
+      } else if (dr.type === 'ticket') {
         state.tickets += dr.val;
-        addFloat(dr.x, dr.y, '+🎟️1 天机令', '#b78bfa', true);
+        addFloat(dr.x, dr.y, `+🎟️${dr.val} 天机令`, '#b78bfa', true);
+        sfxCoin(true);
       } else {
         state.essence += dr.val;
         addFloat(dr.x, dr.y, `+${fmt(dr.val)}`, '#f4b942', false);
+        sfxCoin(false);
       }
-      sfxCoin(dr.type === 'ticket');
     }
 
     /* =====================================================================
-       8. 天机转盘 & 秘境四流派斗法 & 阶段任务
+       8. 买地开盲盒 + 地图切换 + 天机转盘 + 秘境斗法 + 目标链
        ===================================================================== */
+    function openBlindBox(t) {
+      const r = Math.random();
+      const rate = Math.max(12, getTotalRate());
+      if (r < 0.17) {
+        t.vein = true;
+        const g = Math.floor(rate * 22); state.essence += g;
+        addFloat(t.c + 0.5, t.r + 0.4, `💎太古灵脉! +${fmt(g)}`, '#5cc8ff', true);
+        showToast('✨ 盲盒开出【天然灵脉格】（建于此产速 +50%）！');
+      } else if (r < 0.30) {
+        const g = Math.floor(rate * 30); state.essence += g; state.tickets += 1; state.pill += 3;
+        addFloat(t.c + 0.5, t.r + 0.4, '📦古宝盒 +🎟️1', '#f4b942', true);
+        showToast(`📦 盲盒开出前辈遗宝：灵髓 +${fmt(g)}、灵丹 +3、天机令 +1！`);
+      } else if (r < 0.40 && state.activeMap === 0) {
+        t.buildingId = 'well'; t.star = 1; t.prog = 0.8;
+        addFloat(t.c + 0.5, t.r + 0.4, '⛲野生灵泉!', '#3dd598', true);
+      } else if (r < 0.48) {
+        const art = generateArtifact(2);
+        state.artifacts.unshift(art);
+        addFloat(t.c + 0.5, t.r + 0.4, `${art.emoji}古修法宝!`, '#b78bfa', true);
+        showToast(`🗡️ 迷雾下挖出古修法宝：[${RARITIES[art.rarity].name}] ${art.emoji}${art.name}！`);
+      } else {
+        addFloat(t.c + 0.5, t.r + 0.4, '🗺️破禁成功', '#3dd598', false);
+      }
+      checkCombosOnMap(getCurTiles());
+    }
+
+    function switchMap(mIdx) {
+      if (mIdx === 1 && !state.map2Unlocked) {
+        if (state.essence < MAP2_COST) { showToast(`开启二图【悬镜丹阁】需要 ${fmt(MAP2_COST)} 灵髓！`); return; }
+        if (!confirm(`消耗 ${fmt(MAP2_COST)} 灵髓开启第二张像素大地图【🏯 悬镜丹阁】？`)) return;
+        state.essence -= MAP2_COST;
+        state.map2Unlocked = true;
+        state.maps[1][4 * GRID + 4] = { r: 4, c: 4, unlocked: true, variant: 1, vein: true, buildingId: 'elixir_lab', star: 1, prog: 0.9 };
+        sfxMerge();
+        showToast('🏯 第二张地图【悬镜丹阁】已开启！');
+      }
+      state.activeMap = mIdx;
+      selectedTile = null;
+      selectedBp = BUILDINGS[mIdx][0].id;
+      monsters = []; activeBoss = null; projectiles = []; drops = [];
+      renderSide(true); updateInspectorUI(); saveState();
+    }
+
     function drawWheel() {
       const cv = document.getElementById('wheel-canvas');
       if (!cv) return;
@@ -1463,30 +1978,25 @@
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
     function grantWheel(p) {
-      const rate = Math.max(15, getTotalRate());
+      const rate = Math.max(15, getTotalRate()) * getSeason().dropMult;
       if (p.id === 'gold') { const g = rate * 85; state.essence += g; return `💎 灵髓 +${fmt(g)}`; }
       if (p.id === 'tide') { state.tideUntil = Math.max(Date.now(), state.tideUntil) + 60000; return '🔥 全宗灵潮 ×3 (60秒)'; }
       if (p.id === 'pills') { state.pill += 12; return '⚗️ 上品灵丹 +12'; }
       if (p.id === 'tickets') { state.tickets += 3; return '🎟️ 天机令 ×3'; }
+      if (p.id === 'artifact' || p.id === 'ssr_art') {
+        const a = generateArtifact(p.id === 'ssr_art' ? 4 : 2);
+        state.artifacts.unshift(a);
+        return `${a.emoji}[${RARITIES[a.rarity].name}]${a.name}`;
+      }
       if (p.id === 'star') {
         const list = getCurTiles().filter(t => t.buildingId && t.star < 5);
         if (list.length) { const t = list[Math.floor(Math.random() * list.length)]; t.star++; t.prog = 1; return `⭐ ${getDef(t.buildingId).name}直升 ${t.star}★`; }
-        state.essence += rate * 100; return `⭐ 建筑已满星，折算 +${fmt(rate * 100)}`;
+        state.essence += rate * 100; return `⭐ 已满星折算 +${fmt(rate * 100)}`;
       }
       if (p.id === 'land') {
         const tiles = getCurTiles(), b = tiles.filter(t => isBuyable(tiles, t));
         if (b.length) { b[0].unlocked = true; openBlindBox(b[0]); return '🗺️ 免费破禁开 1 格盲盒！'; }
-        state.essence += rate * 100; return `🗺️ 已全开，折算 +${fmt(rate * 100)}`;
-      }
-      if (p.id === 'disciple' || p.id === 'ssr') {
-        if (state.disciples.length < 10) {
-          const d = createDisciple(p.id === 'ssr' ? 2 : 0, p.id === 'ssr');
-          state.disciples.push(d);
-          return `${p.id === 'ssr' ? '👑筑基天骄' : '🧙新弟子'}【${d.name}】拜入山门！`;
-        }
-        const d = state.disciples[Math.floor(Math.random() * state.disciples.length)];
-        d.exp = REALMS[d.realm].exp;
-        return `🧙 【${d.name}】修为直接灌满，可立刻渡劫！`;
+        state.essence += rate * 100; return `🗺️ 折算 +${fmt(rate * 100)}`;
       }
       return '';
     }
@@ -1504,39 +2014,32 @@
         for (let i = 0; i < WHEEL_PRIZES.length; i++) { r -= WHEEL_PRIZES[i].w; if (r <= 0) return i; }
         return 0;
       };
-
       if (times > 1) {
         const out = [];
         for (let i = 0; i < times; i++) out.push(grantWheel(WHEEL_PRIZES[pick()]));
         sfxMerge();
         document.getElementById('wheel-res').innerHTML = '🔥 5连机缘：<br/>' + out.join(' ｜ ');
-        renderSide(); saveState();
-        return;
+        renderSide(true); saveState(); return;
       }
-
       wheelSpinning = true;
       const idx = pick(), arc = (Math.PI * 2) / WHEEL_PRIZES.length;
       const base = (Math.PI * 2 - (idx * arc + arc / 2)) % (Math.PI * 2);
       const s0 = wheelAngle, fin = s0 - (s0 % (Math.PI * 2)) + Math.PI * 2 * 5 + base;
       const t0 = performance.now();
       function step(now) {
-        const p = Math.min(1, (now - t0) / 1450);
+        const p = Math.min(1, (now - t0) / 1400);
         wheelAngle = s0 + (fin - s0) * (1 - Math.pow(1 - p, 3));
         drawWheel();
         if (p < 1) requestAnimationFrame(step);
         else {
           wheelSpinning = false;
-          const m = grantWheel(WHEEL_PRIZES[idx]);
-          sfxMerge();
-          document.getElementById('wheel-res').textContent = '🎉 ' + m;
-          document.getElementById('wheel-tip').textContent = `优先消耗天机令（现有 ${state.tickets}）；无令时 ${fmt(gCost)} 灵髓/次`;
-          renderSide(); saveState();
+          document.getElementById('wheel-res').textContent = '🎉 ' + grantWheel(WHEEL_PRIZES[idx]);
+          sfxMerge(); renderSide(true); saveState();
         }
       }
       requestAnimationFrame(step);
     }
 
-    // 秘境四流派斗法
     function getEnemy(st) {
       const list = [
         { type: 'swarm', name: '红雾尸潮', tag: '阴祟群' },
@@ -1544,18 +2047,9 @@
         { type: 'merchant', name: '阴司藏宝辇', tag: '运宝诡商' },
         { type: 'sniper', name: '无目诡瞳使', tag: '远程邪修' }
       ];
-      return {
-        ...list[(st - 1) % 4],
-        pow: Math.floor(85 * Math.pow(1.48, st - 1)),
-        gold: Math.floor(Math.max(220, getTotalRate() * 34) * (1 + st * 0.25)),
-        tickets: st % 3 === 0 ? 3 : 2
-      };
+      return { ...list[(st - 1) % 4], pow: Math.floor(85 * Math.pow(1.48, st - 1)), gold: Math.floor(Math.max(220, getTotalRate() * 34) * (1 + st * 0.25)), tickets: st % 3 === 0 ? 3 : 2 };
     }
-
-    function openBattleModal() {
-      document.getElementById('battle-modal').classList.add('open');
-      renderBattle();
-    }
+    function openBattleModal() { document.getElementById('battle-modal').classList.add('open'); renderBattle(); }
     function renderBattle() {
       const en = getEnemy(state.stage);
       document.getElementById('bt-title').textContent = `第 ${state.stage} 劫 · ${en.name} (${en.tag})`;
@@ -1563,15 +2057,13 @@
       document.getElementById('bt-mp').textContent = fmt(getTotalPower());
       document.getElementById('bt-en').textContent = en.name;
       document.getElementById('bt-ep').textContent = fmt(en.pow);
-      document.getElementById('bt-mhp').style.width = '100%';
-      document.getElementById('bt-ehp').style.width = '100%';
+      document.getElementById('bt-mhp').style.width = '100%'; document.getElementById('bt-ehp').style.width = '100%';
       document.getElementById('bt-styles').innerHTML = STYLES.map(s => `
         <div class="card clickable ${state.battleStyle === s.id ? 'selected' : ''}" onclick="state.battleStyle='${s.id}';renderBattle();saveState();">
           <div style="font-size:12.5px;font-weight:900;">${s.name} ${s.counter === en.type ? '<span style="color:var(--jade)">[克制]</span>' : ''}</div>
           <div class="card-desc">${s.desc}</div>
         </div>`).join('');
     }
-
     function startBattle() {
       if (battleRunning) return;
       battleRunning = true;
@@ -1591,34 +2083,19 @@
           const g = state.battleStyle === 'econ' ? en.gold * 2 : en.gold;
           state.essence += g; state.tickets += en.tickets; state.stage++;
           sfxMerge();
-          log.innerHTML = `🎉 <b>破劫大胜！</b>斩灭【${en.name}】，得 <b>+${fmt(g)} 灵髓</b>、🎟️×${en.tickets}，全宗产速 +12%！`;
-          renderBattle(); renderSide(); saveState();
-          return;
+          log.innerHTML = `🎉 <b>破劫大胜！</b>得 <b>+${fmt(g)} 灵髓</b>、🎟️×${en.tickets}，全宗产速 +12%！`;
+          renderBattle(); renderSide(true); saveState(); return;
         }
         const dodge = state.battleStyle === 'dodge' && Math.random() < (en.type === 'sniper' ? 0.6 : 0.48);
-        if (dodge) {
-          eh = Math.max(0, eh - mp * 0.55);
-          log.textContent = `第 ${rd} 回合：造成 ${fmt(dmg)} 伤害｜💨 御风闪避并反击！`;
-        } else {
-          const ed = en.pow * (0.55 + Math.random() * 0.35);
-          mh = Math.max(0, mh - ed);
-          document.getElementById('bt-mhp').style.width = Math.round((mh / mm) * 100) + '%';
-          log.textContent = `第 ${rd} 回合：造成 ${fmt(dmg)} 伤害｜受击 ${fmt(ed)}。`;
-        }
-        if (mh <= 0 || rd >= 14) {
-          clearInterval(iv); battleRunning = false;
-          const p = Math.floor(en.gold * 0.2); state.essence += p;
-          log.textContent = `暂且退守（带回 +${fmt(p)} 灵髓）。助弟子渡劫突破或合高星建筑后再战！`;
-        }
+        if (dodge) { eh = Math.max(0, eh - mp * 0.55); log.textContent = `第 ${rd} 回合：造成 ${fmt(dmg)}｜💨 御风闪避反击！`; }
+        else { const ed = en.pow * (0.55 + Math.random() * 0.35); mh = Math.max(0, mh - ed); document.getElementById('bt-mhp').style.width = Math.round((mh / mm) * 100) + '%'; log.textContent = `第 ${rd} 回合：造成 ${fmt(dmg)}｜受击 ${fmt(ed)}。`; }
+        if (mh <= 0 || rd >= 14) { clearInterval(iv); battleRunning = false; state.essence += Math.floor(en.gold * 0.2); log.textContent = '暂且退守，给弟子换更好法宝或渡劫后再来！'; }
       }, 340);
     }
-
     function quickRaid() {
-      if (state.stage <= 1) { showToast('先通过第 1 劫即可一键扫荡！'); return; }
-      const en = getEnemy(state.stage - 1);
-      const g = Math.floor(en.gold * 0.65);
-      state.essence += g; state.tickets += 1;
-      sfxCoin(true);
+      if (state.stage <= 1) { showToast('先通过第 1 劫即可扫荡！'); return; }
+      const en = getEnemy(state.stage - 1), g = Math.floor(en.gold * 0.65);
+      state.essence += g; state.tickets += 1; sfxCoin(true);
       document.getElementById('bt-log').innerHTML = `⚡ 扫荡第 ${state.stage - 1} 劫入库 <b>+${fmt(g)} 灵髓</b> 与 🎟️×1！`;
       saveState();
     }
@@ -1633,57 +2110,36 @@
       state.questIdx++;
       sfxMerge();
       showToast(`🎉 完成宗门目标！领奖 +${fmt(q.rew.essence || 0)} 灵髓 ${q.rew.ticket ? '+🎟️' + q.rew.ticket : ''}`);
-      renderSide(); saveState();
+      renderSide(true); saveState();
     }
 
     /* =====================================================================
-       9. 地图切换、Canvas 点击与侧边栏渲染
+       9. 侧边栏渲染（防抖保滚动位置！）
        ===================================================================== */
-    function switchMap(mIdx) {
-      if (mIdx === 1 && !state.map2Unlocked) {
-        if (state.essence < MAP2_COST) { showToast(`开启二图【悬镜丹阁】需要 ${fmt(MAP2_COST)} 灵髓！`); return; }
-        if (!confirm(`消耗 ${fmt(MAP2_COST)} 灵髓开启第二张像素大地图【🏯 悬镜丹阁】？两张地图同时为您产灵髓！`)) return;
-        state.essence -= MAP2_COST;
-        state.map2Unlocked = true;
-        state.maps[1][4 * GRID + 4] = { r: 4, c: 4, unlocked: true, variant: 1, vein: true, buildingId: 'elixir_lab', star: 1, prog: 0.9 };
-        sfxMerge();
-        showToast('🏯 第二张地图【悬镜丹阁】已开启！双洞天并行产灵髓！');
-      }
-      state.activeMap = mIdx;
-      selectedTile = null;
-      selectedBp = BUILDINGS[mIdx][0].id;
-      monsters = [];
-      projectiles = [];
-      drops = [];
-      renderSide(); saveState();
-    }
-
     function setSideTab(t) {
       sideTab = t;
-      ['build', 'disciples', 'combos', 'tech'].forEach(k => document.getElementById('st-' + k).classList.toggle('active', k === t));
-      renderSide();
+      ['build', 'disciples', 'artifacts', 'combos', 'tech'].forEach(k => document.getElementById('st-' + k).classList.toggle('active', k === t));
+      renderSide(true);
     }
 
-    function spriteToDataURL(key) {
-      return SPRITES[key] ? SPRITES[key].toDataURL() : '';
-    }
+    function spriteURL(k) { return SPRITES[k] ? SPRITES[k].toDataURL() : ''; }
 
     let lastSideSig = '';
     function getSideSig() {
       if (sideTab === 'build') {
-        const list = BUILDINGS[state.activeMap];
         const tiles = getCurTiles();
-        return `b:${state.activeMap}:${selectedBp}:` + list.map(b => `${tiles.filter(t => t.buildingId === b.id).length}_${state.essence >= getBuildCost(b.id) ? 1 : 0}`).join(',');
+        return `b:${state.activeMap}:${selectedBp}:` + BUILDINGS[state.activeMap].map(b => `${tiles.filter(t => t.buildingId === b.id).length}_${state.essence >= getBuildCost(b.id) ? 1 : 0}`).join(',');
       }
       if (sideTab === 'disciples') {
-        return `d:${state.disciples.length}:${state.essence >= getRecruitCost() ? 1 : 0}:${Math.floor(state.pill)}:` +
-          state.disciples.map(d => `${d.id}_${d.realm}_${Math.floor(d.exp / 10)}_${d.exp >= REALMS[d.realm].exp ? 1 : 0}`).join(',');
+        const nextS = getNextSectInfo();
+        return `d:${state.sectLv}:${nextS ? (state.essence >= nextS.cost ? 1 : 0) : 0}:${state.disciples.length}:${state.essence >= getRecruitCost() ? 1 : 0}:${Math.floor(state.pill)}:` +
+          state.disciples.map(d => `${d.id}_${d.realm}_${d.weaponId}_${d.relicId}_${Math.floor(d.exp / 12)}_${d.exp >= REALMS[d.realm].exp ? 1 : 0}`).join(',');
       }
-      if (sideTab === 'combos') {
-        return `c:` + Object.keys(state.unlockedCombos).sort().join(',');
+      if (sideTab === 'artifacts') {
+        return `a:${state.artifacts.length}:${state.essence >= getForgeCost() ? 1 : 0}:${Math.floor(state.herb >= 5 ? 1 : 0)}:` + state.artifacts.slice(0, 15).map(a => `${a.id}_${a.equippedBy}_${a.refine || 0}`).join(',');
       }
-      return `t:${state.map2Unlocked}:${state.essence >= MAP2_COST ? 1 : 0}:` +
-        TECHS.map(u => `${state.techs[u.id] || 0}_${state.essence >= Math.floor(u.baseCost * Math.pow(u.scale, state.techs[u.id] || 0)) ? 1 : 0}`).join(',');
+      if (sideTab === 'combos') return 'c:' + Object.keys(state.unlockedCombos).sort().join(',');
+      return `t:${state.map2Unlocked}:${state.essence >= MAP2_COST ? 1 : 0}:` + TECHS.map(u => `${state.techs[u.id] || 0}_${state.essence >= Math.floor(u.baseCost * Math.pow(u.scale, state.techs[u.id] || 0)) ? 1 : 0}`).join(',');
     }
 
     function renderSide(force = true) {
@@ -1695,119 +2151,155 @@
       const tiles = getCurTiles();
 
       if (sideTab === 'build') {
-        const list = BUILDINGS[state.activeMap];
-        box.innerHTML = list.map(b => {
-          const cost = getBuildCost(b.id);
-          const cnt = tiles.filter(t => t.buildingId === b.id).length;
-          const r = b.rate * getGlobalMult();
-          return `
-            <div class="card clickable ${selectedBp === b.id ? 'selected' : ''} ${state.essence < cost ? 'dim' : ''}" onclick="selectedBp='${b.id}';renderSide();">
-              <div class="card-row">
-                <img class="sprite-preview" src="${spriteToDataURL(b.id)}" alt="${b.name}" />
-                <div class="card-main">
-                  <div class="card-top">
-                    <div class="card-name">${b.name} ${cnt ? `<span style="color:var(--text-sub);font-size:11px">×${cnt}</span>` : ''}</div>
-                    <div class="cost-tag mono">${fmt(cost)}</div>
+        box.innerHTML = `<div class="card" style="padding:7px 9px;font-size:11.5px;color:var(--jade);background:var(--jade-dim);border-color:var(--jade);">💡 <b>按住地图上的建筑拖拽</b>可自由挪位置摆仙阵，拖到同款同星建筑上直接合成升星！</div>` +
+          BUILDINGS[state.activeMap].map(b => {
+            const cost = getBuildCost(b.id), cnt = tiles.filter(t => t.buildingId === b.id).length, r = b.rate * getGlobalMult();
+            return `
+              <div class="card clickable ${selectedBp === b.id ? 'selected' : ''} ${state.essence < cost ? 'dim' : ''}" onclick="selectedBp='${b.id}';renderSide(true);updateInspectorUI();">
+                <div class="card-row">
+                  <img class="sprite-preview" src="${spriteURL(b.id)}" alt="${b.name}" />
+                  <div class="card-main">
+                    <div class="card-top">
+                      <div class="card-name">${b.name} ${cnt ? `<span style="color:var(--text-sub);font-size:11px">×${cnt}</span>` : ''}</div>
+                      <div class="cost-tag mono">${fmt(cost)}</div>
+                    </div>
+                    <div class="card-rate mono">+${fmt(r)}/s ${b.herbRate ? '· 🌿' : ''}${b.pillRate ? '· ⚗️' : ''}${b.atk ? '· ⚔️守城' : ''}</div>
+                    <div class="card-desc">${b.desc}</div>
                   </div>
-                  <div class="card-rate mono">+${fmt(r)}/s ${b.herbRate ? '· 🌿' : ''}${b.pillRate ? '· ⚗️' : ''}${b.atk ? '· ⚔️塔防' : ''}</div>
-                  <div class="card-desc">${b.desc}</div>
                 </div>
-              </div>
-            </div>`;
-        }).join('');
+              </div>`;
+          }).join('');
       } else if (sideTab === 'disciples') {
-        const rCost = getRecruitCost();
+        const sect = getSectInfo(), nextS = getNextSectInfo(), rCost = getRecruitCost();
         let html = `
+          <div class="card" style="background:var(--jade-dim);border-color:var(--jade);">
+            <div class="card-top">
+              <div class="card-name">🏛️ Lv.${sect.lv} ${sect.name} (上限 ${sect.cap} 人)</div>
+              ${nextS ? `<button class="btn btn-jade" style="padding:4px 9px;font-size:11px;" ${state.essence < nextS.cost ? 'disabled' : ''} onclick="upgradeSect()">⬆️ 升级 (${fmt(nextS.cost)})</button>` : '<span style="font-size:11px;color:var(--gold);font-weight:800;">已满阶</span>'}
+            </div>
+            <div class="card-desc">${nextS ? `晋升【${nextS.name}】后可容纳 <b>${nextS.cap} 名弟子</b>，全体移速/收菜与产速同步提升！` : '已达至高宗门规模，全宗弟子如云飞奔收菜！'}</div>
+          </div>
+
           <div class="card" style="background:var(--gold-dim);border-color:var(--gold);">
             <div class="card-top">
-              <div class="card-name">👥 宗门像素弟子 (${state.disciples.length}/10)</div>
-              <button class="btn btn-gold" ${state.essence < rCost || state.disciples.length >= 10 ? 'disabled' : ''} onclick="recruitDisciple()">招募 (${fmt(rCost)})</button>
+              <div class="card-name">👥 像素弟子 (${state.disciples.length}/${sect.cap})</div>
+              <div style="display:flex;gap:5px;">
+                <button class="btn" style="padding:4px 7px;font-size:11px;" onclick="autoEquipAll()">⚡一键配装</button>
+                <button class="btn btn-gold" style="padding:4px 8px;font-size:11px;" ${state.essence < rCost || state.disciples.length >= sect.cap ? 'disabled' : ''} onclick="recruitDisciple()">招募 (${fmt(rCost)})</button>
+              </div>
             </div>
-            <div class="card-desc">弟子会在像素地图上自动采草、炼丹、打坐与迎击攻山妖兽！修为满时点「⚡渡劫」当场劈下像素天雷！</div>
+            <div class="card-desc">成熟建筑全靠弟子跑过去收菜，<b>弟子越多收菜越快</b>！点下方槽位可装备法宝。</div>
           </div>`;
+
         html += state.disciples.map(d => {
-          const rm = REALMS[d.realm], tr = getTrait(d.trait);
+          const rm = REALMS[d.realm], tr = getTrait(d.trait), ds = getDiscipleStats(d), el = getElem(d.elem);
+          const wp = getArtById(d.weaponId), rl = getArtById(d.relicId);
           const canTrib = d.realm < REALMS.length - 1 && d.exp >= rm.exp;
           const pct = d.realm >= REALMS.length - 1 ? 100 : Math.min(100, Math.floor((d.exp / rm.exp) * 100));
           return `
             <div class="card">
               <div class="card-row">
-                <img class="sprite-preview" src="${spriteToDataURL('disc_' + d.robe + '_0')}" />
+                <img class="sprite-preview" src="${spriteURL('disc_' + d.robe + '_0')}" />
                 <div class="card-main">
                   <div class="card-top">
-                    <div class="card-name">${d.name} <span style="color:${rm.color};font-size:11.5px;">[${rm.name}]</span></div>
-                    <span style="font-size:11px;color:var(--purple);font-weight:800;">${tr.name}</span>
+                    <div class="card-name">${d.name} <span style="color:${rm.color};font-size:11px;">[${rm.name}]</span> <span style="color:${el.color};font-size:10.5px;border:1px solid ${el.color};border-radius:4px;padding:0 3px;">${el.name}灵根</span></div>
+                    <span style="font-size:11px;color:var(--purple);font-weight:800;">${tr.name} · 战${fmt(ds.pow)}</span>
                   </div>
-                  <div class="card-desc">${tr.desc} · 全宗产速+${Math.round(rm.rate * 100)}%</div>
-                  <div style="height:6px;background:#181b1c;border-radius:99px;overflow:hidden;margin:5px 0;">
+                  <div class="card-desc">跑速 ${ds.moveSpd.toFixed(1)} · 收菜 ×${ds.harvestYield.toFixed(2)}</div>
+                  <div style="height:5px;background:#181b1c;border-radius:99px;overflow:hidden;margin:4px 0;">
                     <div style="height:100%;width:${pct}%;background:${canTrib ? '#f4b942' : '#5cc8ff'};"></div>
                   </div>
-                  <div style="display:flex;gap:6px;">
+                  <div class="equip-slots">
+                    <div class="eq-slot ${wp ? 'filled' : ''}" onclick="openEquipModal('${d.id}','weapon')">
+                      <span class="${wp ? RARITIES[wp.rarity].cls : ''}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${wp ? wp.emoji + wp.name : '⚔️ 装备飞剑'}</span>
+                    </div>
+                    <div class="eq-slot ${rl ? 'filled' : ''}" onclick="openEquipModal('${d.id}','relic')">
+                      <span class="${rl ? RARITIES[rl.rarity].cls : ''}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${rl ? rl.emoji + rl.name : '🎒 装备灵宝'}</span>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:5px;margin-top:6px;">
                     ${d.realm < REALMS.length - 1 ? `
-                      <button class="btn" style="padding:4px 8px;font-size:11px;" onclick="feedDisciple('${d.id}')">⚗️ 喂丹(+修为)</button>
-                      <button class="btn ${canTrib ? 'btn-gold' : ''}" style="padding:4px 8px;font-size:11px;" ${canTrib ? '' : 'disabled'} onclick="tribulateDisciple('${d.id}')">⚡ 劈雷渡劫</button>
-                    ` : `<span style="font-size:11px;color:var(--gold);font-weight:800;">👑 已登化神巅峰！</span>`}
+                      <button class="btn" style="padding:3px 8px;font-size:11px;" onclick="feedDisciple('${d.id}')">⚗️喂丹</button>
+                      <button class="btn ${canTrib ? 'btn-gold' : ''}" style="padding:3px 8px;font-size:11px;" ${canTrib ? '' : 'disabled'} onclick="tribulateDisciple('${d.id}')">⚡劈雷渡劫</button>
+                    ` : `<span style="font-size:11px;color:var(--gold);font-weight:800;">👑 化神老祖</span>`}
                   </div>
                 </div>
               </div>
             </div>`;
         }).join('');
         box.innerHTML = html;
-      } else if (sideTab === 'combos') {
-        box.innerHTML = `
-          <div class="card" style="background:var(--jade-dim);border-color:var(--jade);">
-            <div class="card-name">☯️ 开罗式「建筑相性仙阵」图鉴</div>
-            <div class="card-desc">在像素地图上把对应建筑摆在上下左右相邻位置，即可点亮仙阵并获得永久高额加成！</div>
-          </div>` + COMBOS.map(cb => {
-            const on = !!state.unlockedCombos[cb.id];
+      } else if (sideTab === 'artifacts') {
+        const fCost = getForgeCost();
+        let html = `
+          <div class="card" style="background:var(--purple-dim);border-color:var(--purple);">
+            <div class="card-top">
+              <div class="card-name">🗡️ 宗门法宝库 (${state.artifacts.length} 件)</div>
+              <button class="btn btn-purple" style="padding:4px 9px;font-size:11px;" onclick="forgeArtifact()">⚒️ 炼器 (${fmt(fCost)}+5草)</button>
+            </div>
+            <div class="card-desc">击杀攻城 Boss 必掉高阶法宝！攻击法宝大幅拉升战力，辅助法宝让弟子跑得飞快、收菜翻倍。</div>
+            <div style="display:flex;gap:6px;margin-top:7px;">
+              <button class="btn btn-gold" style="flex:1;justify-content:center;padding:5px;font-size:11px;" onclick="autoEquipAll()">⚡ 一键全员配装</button>
+              <button class="btn" style="padding:5px 8px;font-size:11px;" onclick="dismantleUnusedArtifacts()">🔥 熔炼低阶</button>
+            </div>
+          </div>`;
+        if (state.artifacts.length === 0) {
+          html += `<div class="card" style="text-align:center;color:var(--text-sub);">暂无法宝，点上方炼器或打败攻城 Boss 获取！</div>`;
+        } else {
+          html += state.artifacts.map(a => {
+            const r = RARITIES[a.rarity], refLv = a.refine || 0, refCost = getRefineCost(a);
+            const owner = a.equippedBy ? state.disciples.find(x => x.id === a.equippedBy)?.name : null;
+            const st = a.slot === 'weapon' ? `⚔️ 战力 +${fmt(getArtEffPow(a))}` : `👢 移速 +${Math.round(getArtEffSpd(a) * 100)}% · 🌿收菜 +${Math.round(getArtEffYield(a) * 100)}%`;
             return `
-              <div class="card" style="${on ? 'border-color:var(--gold);background:var(--gold-dim);' : 'opacity:0.7;'}">
+              <div class="card">
                 <div class="card-top">
-                  <div class="card-name">${on ? '✅' : '🔒'} ${cb.name}</div>
-                  <span style="font-size:11.5px;color:var(--jade);font-weight:800;">${cb.bonus}</span>
+                  <div class="card-name ${r.cls}">${a.emoji} [${r.name}] ${a.name} ${refLv > 0 ? `<span style="color:var(--gold);">+${refLv}</span>` : ''}</div>
+                  <span style="font-size:11px;color:${owner ? 'var(--jade)' : 'var(--text-sub)'};font-weight:800;">${owner ? owner : '闲置'}</span>
                 </div>
-                <div class="card-desc">条件：${cb.desc}</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;gap:6px;">
+                  <div class="card-rate" style="margin:0;">${st}</div>
+                  <button class="btn" style="padding:2px 7px;font-size:10.5px;" ${refLv >= 10 || state.essence < refCost ? 'disabled' : ''} onclick="refineArtifact('${a.id}')">${refLv >= 10 ? '已满+10' : '⚒️淬炼 ' + fmt(refCost)}</button>
+                </div>
               </div>`;
           }).join('');
+        }
+        box.innerHTML = html;
+      } else if (sideTab === 'combos') {
+        box.innerHTML = `<div class="card" style="background:var(--jade-dim);border-color:var(--jade);"><div class="card-name">☯️ 开罗式「建筑相性仙阵」</div><div class="card-desc">可直接<b>拖拽建筑挪位置</b>凑出下方相邻组合，点亮后永久生效！</div></div>` +
+          COMBOS.map(cb => {
+            const on = !!state.unlockedCombos[cb.id];
+            return `<div class="card" style="${on ? 'border-color:var(--gold);background:var(--gold-dim);' : 'opacity:0.72;'}">
+              <div class="card-top"><div class="card-name">${on ? '✅' : '🔒'} ${cb.name}</div><span style="font-size:11px;color:var(--jade);font-weight:800;">${cb.bonus}</span></div>
+              <div class="card-desc">${cb.desc}</div>
+            </div>`;
+          }).join('');
       } else {
-        let html = `
+        box.innerHTML = `
           <div class="card" style="background:var(--gold-dim);border-color:var(--gold);">
-            <div class="card-top">
-              <div class="card-name">🏯 第二张像素地图：悬镜丹阁</div>
-            </div>
-            <div class="card-desc">${state.map2Unlocked ? '已解锁！与青云外院双图同时产出灵髓。' : `独立 9×9 高阶像素内门，专属仙阶建筑与玄金阵法！需 ${fmt(MAP2_COST)} 灵髓开启。`}</div>
+            <div class="card-name">🏯 第二张像素地图：悬镜丹阁</div>
+            <div class="card-desc">${state.map2Unlocked ? '已开启！与青云外院双图并行产灵髓。' : `独立 9×9 高阶像素内门，需 ${fmt(MAP2_COST)} 灵髓开启。`}</div>
             <button class="btn btn-crimson" style="width:100%;justify-content:center;margin-top:6px;" onclick="switchMap(1)">
               ${state.map2Unlocked ? '🏯 切换至悬镜丹阁' : `🔓 开启悬镜丹阁 (${fmt(MAP2_COST)})`}
             </button>
-          </div>`;
-        html += TECHS.map(u => {
-          const lv = state.techs[u.id] || 0, max = lv >= u.maxLv;
-          const cost = Math.floor(u.baseCost * Math.pow(u.scale, lv));
-          return `
-            <div class="card clickable ${!max && state.essence >= cost ? '' : 'dim'}" onclick="${max ? '' : `buyTech('${u.id}')`}">
-              <div class="card-top">
-                <div class="card-name">${u.name} <span class="mono" style="color:var(--gold);font-size:11px;">${lv}/${u.maxLv}</span></div>
-                <div class="cost-tag mono">${max ? '圆满' : fmt(cost)}</div>
-              </div>
+          </div>` + TECHS.map(u => {
+            const lv = state.techs[u.id] || 0, max = lv >= u.maxLv;
+            const cost = Math.floor(u.baseCost * Math.pow(u.scale, lv));
+            return `<div class="card clickable ${!max && state.essence >= cost ? '' : 'dim'}" onclick="${max ? '' : `buyTech('${u.id}')`}">
+              <div class="card-top"><div class="card-name">${u.name} <span class="mono" style="color:var(--gold);font-size:11px;">${lv}/${u.maxLv}</span></div><div class="cost-tag mono">${max ? '圆满' : fmt(cost)}</div></div>
               <div class="card-desc">${u.desc}</div>
             </div>`;
-        }).join('');
-        box.innerHTML = html;
+          }).join('');
       }
       box.scrollTop = prevScroll;
     }
 
     function buyTech(id) {
-      const u = TECHS.find(x => x.id === id);
-      const lv = state.techs[id] || 0;
+      const u = TECHS.find(x => x.id === id), lv = state.techs[id] || 0;
       if (lv >= u.maxLv) return;
       const cost = Math.floor(u.baseCost * Math.pow(u.scale, lv));
       if (state.essence < cost) { showToast(`需要 ${fmt(cost)} 灵髓！`); return; }
-      state.essence -= cost;
-      state.techs[id] = lv + 1;
-      sfxCoin(true);
-      showToast(`📜 【${u.name}】升至第 ${lv + 1} 重！`);
-      renderSide(); saveState();
+      state.essence -= cost; state.techs[id] = lv + 1;
+      sfxCoin(true); showToast(`📜 【${u.name}】修至第 ${lv + 1} 重！`);
+      renderSide(true); saveState();
     }
 
     function updateInspectorUI() {
@@ -1815,19 +2307,16 @@
       const tiles = getCurTiles();
       if (selectedTile === null || !tiles[selectedTile] || !tiles[selectedTile].buildingId) {
         const bp = selectedBp ? getDef(selectedBp) : null;
-        box.innerHTML = `<div class="insp-text"><b>${bp ? `🏗️ 当前选中：${bp.name} (${fmt(getBuildCost(bp.id))} 灵髓)` : '⛰️ 宗门洞天'}</b> · 点空草地直接建造 · 点金色封印格破雾开盲盒！</div>`;
+        box.innerHTML = `<div class="insp-text"><b>${bp ? `🏗️ 选中建造：${bp.name} (${fmt(getBuildCost(bp.id))})` : '⛰️ 宗门洞天'}</b> · <b>按住建筑拖拽</b>可移动或拖到同星建筑合成 · 熟菜由弟子自动飞奔收取！</div>`;
         return;
       }
       const t = tiles[selectedTile], def = getDef(t.buildingId);
       const r = getTileEssenceRate(tiles, t), cm = getTileComboMult(tiles, t);
       box.innerHTML = `
         <div class="insp-text">
-          <b>${def.name} ${'★'.repeat(t.star)}</b> ${t.vein ? '<span style="color:#5cc8ff">[灵脉+50%]</span>' : ''} · <span class="mono" style="color:var(--jade)">+${fmt(r)}/s</span> (阵法×${cm.toFixed(2)})
+          <b>${def.name} ${'★'.repeat(t.star)}</b> ${t.vein ? '<span style="color:#5cc8ff">[灵脉+50%]</span>' : ''} · <span class="mono" style="color:var(--jade)">+${fmt(r)}/s</span> (阵法×${cm.toFixed(2)}) · <i>按住可拖拽移动/合成</i>
         </div>
-        <div style="display:flex;gap:6px;">
-          ${t.prog >= 1 ? `<button class="btn btn-jade" style="padding:4px 9px;" onclick="harvestTile(state.activeMap,${selectedTile});updateInspectorUI();">🌿 收菜</button>` : ''}
-          <button class="btn btn-crimson" style="padding:4px 9px;" onclick="demolishTile(${selectedTile})">🗑️ 拆除</button>
-        </div>`;
+        <button class="btn btn-crimson" style="padding:4px 9px;" onclick="demolishTile(${selectedTile})">🗑️ 拆除</button>`;
     }
 
     function demolishTile(idx) {
@@ -1838,21 +2327,21 @@
       t.buildingId = null; t.star = 0; t.prog = 0;
       selectedTile = null;
       showToast(`已拆除，返还 ${fmt(ref)} 灵髓`);
-      updateInspectorUI(); renderSide(); saveState();
+      updateInspectorUI(); renderSide(true); saveState();
     }
 
     function resetGame() {
-      if (!confirm('确定重置像素洞天存档重新开局？')) return;
+      if (!confirm('确定重置存档重新开局？')) return;
       localStorage.removeItem(SAVE_KEY);
       state = createInitialState();
-      monsters = []; projectiles = []; drops = [];
+      monsters = []; activeBoss = null; projectiles = []; drops = []; shockwaves = [];
       selectedBp = 'field'; selectedTile = null;
-      renderSide(); updateInspectorUI();
+      renderSide(true); updateInspectorUI();
       showToast('♻️ 已重启宗门轮回！');
     }
 
     /* =====================================================================
-       10. Canvas 坐标映射与鼠标/触屏交互
+       10. Canvas 指针事件：支持拖拽移动建筑 / 拖拽合成 + 点击建造/扩地/渡劫！
        ===================================================================== */
     const canvas = document.getElementById('game-canvas');
     const ctx = canvas.getContext('2d');
@@ -1879,38 +2368,105 @@
     function screenToGrid(clientX, clientY) {
       const rect = canvas.getBoundingClientRect();
       const x = clientX - rect.left, y = clientY - rect.top;
-      const gc = Math.floor((x - view.ox) / view.cell) + view.minC;
-      const gr = Math.floor((y - view.oy) / view.cell) + view.minR;
-      return { r: gr, c: gc, gx: (x - view.ox) / view.cell + view.minC, gy: (y - view.oy) / view.cell + view.minR, px: x, py: y };
+      const c = Math.floor((x - view.ox) / view.cell) + view.minC;
+      const r = Math.floor((y - view.oy) / view.cell) + view.minR;
+      return { r, c, gx: (x - view.ox) / view.cell + view.minC, gy: (y - view.oy) / view.cell + view.minR, px: x, py: y };
     }
 
-    canvas.addEventListener('mousemove', e => {
+    canvas.addEventListener('pointerdown', e => {
       const p = screenToGrid(e.clientX, e.clientY);
-      mouseGrid = { x: p.c, y: p.r, px: p.px, py: p.py };
-      // 浮岛物语磁吸拾取！鼠标划过掉落物直接吸走！
-      for (let i = drops.length - 1; i >= 0; i--) {
-        if (Math.hypot(drops[i].x - p.gx, drops[i].y - p.gy) < 0.85) collectDrop(i);
-      }
-    });
-
-    canvas.addEventListener('click', e => {
-      const p = screenToGrid(e.clientX, e.clientY);
-      // 优先拾取掉落物
+      // 先看是否点到掉落物
       for (let i = drops.length - 1; i >= 0; i--) {
         if (Math.hypot(drops[i].x - p.gx, drops[i].y - p.gy) < 0.9) { collectDrop(i); return; }
       }
-      // 优先点击头顶带雷云的像素弟子直接渡劫！
+      // 看是否点到满修为待渡劫的弟子
       for (const d of state.disciples) {
-        if (d.realm < REALMS.length - 1 && d.exp >= REALMS[d.realm].exp && Math.hypot(d.x - p.gx, d.y - p.gy) < 0.65) {
-          tribulateDisciple(d.id);
-          return;
+        if (d.realm < REALMS.length - 1 && d.exp >= REALMS[d.realm].exp && Math.hypot(d.x - p.gx, d.y - p.gy) < 0.7) {
+          tribulateDisciple(d.id); return;
         }
       }
       if (p.r < 0 || p.r >= GRID || p.c < 0 || p.c >= GRID) return;
       const idx = p.r * GRID + p.c;
+      const t = getCurTiles()[idx];
+      if (t && t.unlocked && t.buildingId) {
+        dragState = { active: true, moved: false, srcIdx: idx, startX: p.px, startY: p.py, curX: p.px, curY: p.py };
+        canvas.setPointerCapture(e.pointerId);
+      } else {
+        handleTileTap(idx);
+      }
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      const p = screenToGrid(e.clientX, e.clientY);
+      mouseGrid = { x: p.c, y: p.r };
+      for (let i = drops.length - 1; i >= 0; i--) {
+        if (Math.hypot(drops[i].x - p.gx, drops[i].y - p.gy) < 0.85) collectDrop(i);
+      }
+      if (dragState.active) {
+        dragState.curX = p.px; dragState.curY = p.py;
+        if (Math.hypot(p.px - dragState.startX, p.py - dragState.startY) > 10) {
+          dragState.moved = true;
+          canvas.classList.add('dragging');
+        }
+      }
+    });
+
+    canvas.addEventListener('pointerup', e => {
+      if (!dragState.active) return;
+      canvas.classList.remove('dragging');
+      const srcIdx = dragState.srcIdx;
+      const wasMoved = dragState.moved;
+      dragState.active = false;
+      dragState.moved = false;
+
+      if (!wasMoved) {
+        selectedTile = srcIdx;
+        updateInspectorUI();
+        return;
+      }
+
+      // 执行拖拽落子：移动 / 交换 / 直接合成升星！
+      const p = screenToGrid(e.clientX, e.clientY);
+      if (p.r < 0 || p.r >= GRID || p.c < 0 || p.c >= GRID) return;
+      const dstIdx = p.r * GRID + p.c;
+      if (dstIdx === srcIdx) return;
+
+      const tiles = getCurTiles();
+      const src = tiles[srcIdx], dst = tiles[dstIdx];
+      if (!dst.unlocked) { showToast('不能拖到未破禁的迷雾地块上！'); return; }
+
+      if (!dst.buildingId) {
+        // 移动到空地
+        dst.buildingId = src.buildingId; dst.star = src.star; dst.prog = src.prog;
+        src.buildingId = null; src.star = 0; src.prog = 0;
+        selectedTile = dstIdx;
+        beep(440, 0.06, 'triangle', 0.07);
+        addFloat(dst.c + 0.5, dst.r + 0.35, '📦 迁移成功', '#5cc8ff', false);
+        checkCombosOnMap(tiles);
+      } else if (dst.buildingId === src.buildingId && dst.star === src.star && dst.star < 5) {
+        // 拖拽直接合成升星！
+        dst.star += 1; dst.prog = 1;
+        src.buildingId = null; src.star = 0; src.prog = 0;
+        selectedTile = dstIdx;
+        sfxMerge();
+        addFloat(dst.c + 0.5, dst.r + 0.3, `✨拖拽合成 ${dst.star}★!`, '#b78bfa', true);
+        checkCombosOnMap(tiles);
+      } else {
+        // 互换两座建筑位置（超方便摆开罗相性阵！）
+        const tmp = { id: dst.buildingId, star: dst.star, prog: dst.prog };
+        dst.buildingId = src.buildingId; dst.star = src.star; dst.prog = src.prog;
+        src.buildingId = tmp.id; src.star = tmp.star; src.prog = tmp.prog;
+        selectedTile = dstIdx;
+        beep(480, 0.06, 'triangle', 0.07);
+        addFloat(dst.c + 0.5, dst.r + 0.35, '🔄 交换布局', '#5cc8ff', false);
+        checkCombosOnMap(tiles);
+      }
+      updateInspectorUI(); renderSide(true); saveState();
+    });
+
+    function handleTileTap(idx) {
       const tiles = getCurTiles();
       const t = tiles[idx];
-
       if (!t.unlocked) {
         if (!isBuyable(tiles, t)) { showToast('请先破除紧邻已辟灵地的金色封印迷雾！'); return; }
         const cost = getLandCost();
@@ -1919,12 +2475,11 @@
         t.unlocked = true;
         sfxMerge();
         openBlindBox(t);
-        renderSide(); saveState();
+        renderSide(true); saveState();
         return;
       }
-
       if (!t.buildingId) {
-        if (!selectedBp) { showToast('先在右侧「营造」选建筑！'); return; }
+        if (!selectedBp) { showToast('先在右侧「营造」栏选建筑！'); return; }
         const cost = getBuildCost(selectedBp);
         if (state.essence < cost) { showToast(`营造【${getDef(selectedBp).name}】需要 ${fmt(cost)} 灵髓！`); return; }
         state.essence -= cost;
@@ -1933,28 +2488,66 @@
         beep(340, 0.08, 'triangle', 0.08);
         addFloat(t.c + 0.5, t.r + 0.35, `🏗️${getDef(selectedBp).name}`, '#3dd598', false);
         checkCombosOnMap(tiles);
-        updateInspectorUI(); renderSide(); saveState();
-        return;
+        updateInspectorUI(); renderSide(true); saveState();
       }
-
-      if (t.prog >= 1) harvestTile(state.activeMap, idx, false);
-      selectedTile = idx;
-      updateInspectorUI();
-    });
+    }
 
     /* =====================================================================
-       11. 60fps 像素世界主循环（AI小人 + 产业链 + 塔防战斗 + 昼夜光影）
+       11. 60fps 像素仿真循环（弟子智能分流收菜 + Boss攻城 + 昼夜光影）
        ===================================================================== */
     let lastT = performance.now();
-    let uiAcc = 0, autoAcc = 0, saveAcc = 0, animTick = 0;
+    let uiAcc = 0, saveAcc = 0, animTick = 0;
 
     function updateSimulation(dt) {
       animTick += dt;
-      state.dayTime = (state.dayTime + dt * 0.008) % 1; // 柔和昼夜轮转
+      state.dayTime = (state.dayTime + dt * 0.008) % 1;
       if (screenShake > 0) screenShake = Math.max(0, screenShake - dt);
 
-      // 1) 实时经济与轻产业链运转（灵草 → 丹炉炼丹 → 坊市卖天价灵髓）
+      // 四季节气轮转 + 宗门年终评比 + 游商刷新 + 宗门奇遇触发
+      state.seasonTimer = (state.seasonTimer || 36) - dt;
+      if (state.seasonTimer <= 0) {
+        state.seasonTimer = 36;
+        state.seasonIdx = ((state.seasonIdx || 0) + 1) % 4;
+        if (state.seasonIdx === 0) {
+          state.year = (state.year || 1) + 1;
+          const bonus = Math.max(300, Math.floor(getTotalRate() * 25));
+          state.essence += bonus;
+          state.rep = (state.rep || 0) + 20;
+          sfxMerge();
+          showToast(`🏆 第 ${state.year - 1} 年宗门年终评比！发放分红 +${fmt(bonus)} 灵髓、⭐声望 +20！`);
+        } else {
+          const ns = getSeason();
+          showToast(`${ns.ico} 节气更替：进入【${ns.name}】（${ns.desc}）`);
+        }
+      }
+      state.merchantCd = (state.merchantCd || 75) - dt;
+      if (state.merchantCd <= 0) {
+        state.merchantCd = 75;
+        state.merchant = makeMerchantStock(getTotalRate(), state.rep || 0);
+      }
+      if (!pendingEvent) {
+        eventTimer -= dt;
+        if (eventTimer <= 0) {
+          eventTimer = 46;
+          pendingEvent = SECT_EVENTS[Math.floor(Math.random() * SECT_EVENTS.length)];
+          beep(780, 0.09, 'triangle', 0.06);
+        }
+      }
+      // 四季像素天气粒子
+      if (weatherParticles.length < 22 && Math.random() < dt * 4) {
+        weatherParticles.push({ x: Math.random(), y: -0.05, vx: (Math.random() - 0.3) * 0.04, vy: 0.04 + Math.random() * 0.05, sz: 2 + Math.floor(Math.random() * 3) });
+      }
+      for (let i = weatherParticles.length - 1; i >= 0; i--) {
+        const wp = weatherParticles[i];
+        wp.x += wp.vx * dt; wp.y += wp.vy * dt;
+        if (wp.y > 1.05 || wp.x < -0.05 || wp.x > 1.05) weatherParticles.splice(i, 1);
+      }
+
+      // 1) 双图实时经济、轻产业链与守城塔防
       const gm = getGlobalMult();
+      const season = getSeason();
+      const combatTargets = activeBoss ? [activeBoss, ...monsters] : monsters;
+
       for (let m = 0; m < 2; m++) {
         if (m === 1 && !state.map2Unlocked) continue;
         const tiles = state.maps[m];
@@ -1966,18 +2559,16 @@
           const cm = getTileComboMult(tiles, t);
 
           state.essence += def.rate * sm * cm * gm * dt;
-          if (def.herbRate) state.herb += def.herbRate * sm * dt;
+          if (def.herbRate) state.herb += def.herbRate * sm * season.herbMult * dt;
           if (def.pillRate) {
             if (def.consumesHerb) {
               const need = def.consumesHerb * dt;
               if (state.herb >= need) {
                 state.herb -= need;
                 const alchB = 1 + state.disciples.reduce((s, d) => s + (getTrait(d.trait).pillBonus || 0), 0);
-                state.pill += def.pillRate * sm * cm * alchB * dt;
+                state.pill += def.pillRate * sm * cm * alchB * season.pillMult * dt;
               }
-            } else {
-              state.pill += def.pillRate * sm * dt;
-            }
+            } else state.pill += def.pillRate * sm * season.pillMult * dt;
           }
           if (def.sellsPill && state.pill >= 0.05) {
             const sold = Math.min(state.pill, def.sellsPill * sm * dt);
@@ -1990,16 +2581,24 @@
             t.prog = Math.min(1, t.prog + dt / dur);
           }
 
-          // 镇魔塔 / 悬镜台自动发射像素追踪符雷
-          if (m === state.activeMap && def.atk && monsters.length > 0) {
+          // 后台另一张图（非当前视角）也由部分宗门弟子按人数速度自动收菜
+          if (m !== state.activeMap && t.prog >= 1) {
+            t._bgHarv = (t._bgHarv || 0) + dt * (0.12 * state.disciples.length);
+            if (t._bgHarv >= 1) {
+              t._bgHarv = 0;
+              if (state.disciples.length > 0) discipleHarvestTile(state.disciples[0], m, i);
+            }
+          }
+
+          // 镇魔塔 / 悬镜台 / 仙殿自动轰击攻城 Boss 与妖兽！
+          if (m === state.activeMap && def.atk && combatTargets.length > 0) {
             t._cd = (t._cd || 0) - dt;
             if (t._cd <= 0) {
-              const spdBoost = state.unlockedCombos['c_exorcism'] ? 0.55 : 1.0;
-              t._cd = 1.15 * spdBoost;
-              const target = monsters[0];
+              t._cd = (state.unlockedCombos['c_exorcism'] ? 0.55 : 1.0) * 1.05;
+              const target = combatTargets[0];
               projectiles.push({
-                x: t.c + 0.5, y: t.r + 0.4,
-                target, dmg: def.atk * sm * (1 + (state.techs.sword || 0) * 0.4),
+                x: t.c + 0.5, y: t.r + 0.4, target,
+                dmg: def.atk * sm * (1 + (state.techs.sword || 0) * 0.4),
                 color: t.buildingId === 'mirror_eye' ? '#5cc8ff' : '#f4b942'
               });
             }
@@ -2007,146 +2606,201 @@
         }
       }
 
-      // 2) 像素小弟子 AI 生态（满图走动干活、修炼、气泡、追打妖兽）
+      // 2) 像素弟子智能收菜 + 围攻 Boss AI！
       const curTiles = getCurTiles();
-      const builtTiles = curTiles.filter(t => t.buildingId);
+      const builtIndices = [];
+      const ripeIndices = [];
+      curTiles.forEach((t, idx) => {
+        if (t.buildingId) {
+          builtIndices.push(idx);
+          if (t.prog >= 1) ripeIndices.push(idx);
+        }
+      });
       const unlockedTiles = curTiles.filter(t => t.unlocked);
+      const claimedRipe = new Set();
 
       for (const d of state.disciples) {
+        const ds = getDiscipleStats(d);
         const tr = getTrait(d.trait);
         if (d.bubbleT > 0) d.bubbleT -= dt;
         if (d.atkCd > 0) d.atkCd -= dt;
+        if (d.realm < REALMS.length - 1) d.exp = Math.min(REALMS[d.realm].exp, d.exp + 2.5 * (tr.expMult || 1) * dt);
 
-        // 持续涨修为
-        if (d.realm < REALMS.length - 1) {
-          d.exp = Math.min(REALMS[d.realm].exp, d.exp + (2.6 * (tr.expMult || 1)) * dt);
-        }
-
-        // 若有妖兽攻山，主动拦截发射像素剑气！
-        if (monsters.length > 0) {
-          const mob = monsters[0];
-          const dist = Math.hypot(mob.x - d.x, mob.y - d.y);
-          if (dist > 1.3) {
-            const spd = 1.8 * (tr.workSpd || 1);
-            d.x += ((mob.x - d.x) / dist) * spd * dt;
-            d.y += ((mob.y - d.y) / dist) * spd * dt;
+        // 优先级 1：有 Boss 或妖兽攻城 -> 全宗弟子集火迎战！
+        if (combatTargets.length > 0) {
+          d.targetTileIdx = null;
+          const enemy = combatTargets[0];
+          const dist = Math.hypot(enemy.x - d.x, enemy.y - d.y);
+          if (dist > 1.35) {
+            const spd = ds.moveSpd * 1.25;
+            d.x += ((enemy.x - d.x) / dist) * spd * dt;
+            d.y += ((enemy.y - d.y) / dist) * spd * dt;
           } else if (d.atkCd <= 0) {
-            d.atkCd = 0.85;
-            const dmg = REALMS[d.realm].pow * (tr.powMult || 1) * (1 + (state.techs.sword || 0) * 0.4);
-            projectiles.push({ x: d.x, y: d.y - 0.1, target: mob, dmg, color: '#3dd598' });
-            if (Math.random() < 0.3) { d.bubble = '斩妖除魔!'; d.bubbleT = 1.6; }
+            d.atkCd = 0.78;
+            const el = getElem(d.elem);
+            const counter = enemy.elem && el.beats === enemy.elem;
+            projectiles.push({ x: d.x, y: d.y - 0.1, target: enemy, dmg: ds.pow * (counter ? 1.5 : 1), color: ds.projCol, counterText: counter ? `${el.name}克${getElem(enemy.elem).name}!` : '' });
+            if (Math.random() < 0.22) { d.bubble = counter ? `${el.name}克制!` : (activeBoss ? '集火妖王!' : '斩妖!'); d.bubbleT = 1.5; }
           }
-        } else {
-          // 日常巡逻干活（走向宗门建筑采集/炼丹）
-          const dist = Math.hypot(d.tx - d.x, d.ty - d.y);
-          if (dist > 0.08) {
-            const spd = 1.15 * (tr.workSpd || 1);
-            d.x += ((d.tx - d.x) / dist) * spd * dt;
-            d.y += ((d.ty - d.y) / dist) * spd * dt;
-          } else {
-            d.wait -= dt;
-            if (d.wait <= 0) {
-              // 抵达建筑时顺手产出一小笔干活奖励并挑下一个目标
-              const curIdx = Math.floor(d.y) * GRID + Math.floor(d.x);
-              const tileHere = curTiles[curIdx];
-              if (tileHere && tileHere.buildingId) {
-                if (tileHere.prog >= 1) harvestTile(state.activeMap, curIdx, true);
-                else {
-                  const bonus = Math.max(2, getTileEssenceRate(curTiles, tileHere) * 0.9);
-                  state.essence += bonus;
-                  addFloat(d.x, d.y - 0.35, `+${fmt(bonus)}`, '#7ee787', false);
-                }
-              }
-              if (Math.random() < 0.25) {
-                d.bubble = CHAT_BUBBLES[Math.floor(Math.random() * CHAT_BUBBLES.length)];
-                d.bubbleT = 2.4;
-              }
-              const pool = builtTiles.length ? builtTiles : unlockedTiles;
-              const next = pool[Math.floor(Math.random() * pool.length)];
-              d.tx = next.c + 0.25 + Math.random() * 0.5;
-              d.ty = next.r + 0.25 + Math.random() * 0.5;
-              d.wait = 1.4 + Math.random() * 1.6;
+        }
+        // 优先级 2：有熟透建筑 -> 智能分配最近的成熟建筑，飞奔收菜！
+        else if (ripeIndices.length > 0) {
+          let ti = d.targetTileIdx;
+          if (ti === null || !curTiles[ti] || !curTiles[ti].buildingId || curTiles[ti].prog < 1) {
+            // 优先选还没被别的弟子盯上的最近熟菜格
+            let best = null, bestDist = 999;
+            for (const cand of ripeIndices) {
+              const penalty = claimedRipe.has(cand) ? 6 : 0;
+              const ct = curTiles[cand];
+              const dist = Math.hypot(ct.c + 0.5 - d.x, ct.r + 0.5 - d.y) + penalty;
+              if (dist < bestDist) { bestDist = dist; best = cand; }
+            }
+            d.targetTileIdx = best;
+            ti = best;
+          }
+          if (ti !== null) {
+            claimedRipe.add(ti);
+            const ct = curTiles[ti];
+            const tx = ct.c + 0.5, ty = ct.r + 0.5;
+            const dist = Math.hypot(tx - d.x, ty - d.y);
+            if (dist > 0.22) {
+              d.x += ((tx - d.x) / dist) * ds.moveSpd * 1.15 * dt;
+              d.y += ((ty - d.y) / dist) * ds.moveSpd * 1.15 * dt;
+            } else {
+              discipleHarvestTile(d, state.activeMap, ti);
+              d.targetTileIdx = null;
             }
           }
         }
-        // 弟子路过自动捡掉落物
+        // 优先级 3：巡逻照看宗门建筑、打坐冒泡
+        else {
+          d.targetTileIdx = null;
+          const dist = Math.hypot(d.tx - d.x, d.ty - d.y);
+          if (dist > 0.08) {
+            d.x += ((d.tx - d.x) / dist) * ds.moveSpd * 0.85 * dt;
+            d.y += ((d.ty - d.y) / dist) * ds.moveSpd * 0.85 * dt;
+          } else {
+            d.wait -= dt;
+            if (d.wait <= 0) {
+              if (Math.random() < 0.24) {
+                d.bubble = CHAT_BUBBLES[Math.floor(Math.random() * CHAT_BUBBLES.length)];
+                d.bubbleT = 2.2;
+              }
+              const pool = builtIndices.length ? builtIndices.map(i => curTiles[i]) : unlockedTiles;
+              const next = pool[Math.floor(Math.random() * pool.length)];
+              d.tx = next.c + 0.25 + Math.random() * 0.5;
+              d.ty = next.r + 0.25 + Math.random() * 0.5;
+              d.wait = 1.0 + Math.random() * 1.3;
+            }
+          }
+        }
+
+        // 弟子路过自动捡掉落宝物
         for (let i = drops.length - 1; i >= 0; i--) {
-          if (Math.hypot(drops[i].x - d.x, drops[i].y - d.y) < 0.7) collectDrop(i);
+          if (Math.hypot(drops[i].x - d.x, drops[i].y - d.y) < 0.75) collectDrop(i);
         }
       }
 
-      // 3) 妖兽移动与弹幕结算
-      waveTimer -= dt;
-      if (waveTimer <= 0 && monsters.length === 0 && builtTiles.length >= 2) triggerMonsterWave();
+      // 3) Boss 攻城逻辑 & 普通小妖波次
+      if (activeBoss) {
+        if (activeBoss.hitFlash > 0) activeBoss.hitFlash -= dt;
+        activeBoss.timeLeft -= dt;
+        const dx = 4.5 - activeBoss.x, dy = 4.5 - activeBoss.y, dist = Math.hypot(dx, dy);
+        if (dist > 0.65) {
+          activeBoss.x += (dx / dist) * activeBoss.speed * dt;
+          activeBoss.y += (dy / dist) * activeBoss.speed * dt;
+        }
+        // Boss 周期释放像素暗红震荡波 + 召唤小妖
+        activeBoss.skillCd -= dt;
+        if (activeBoss.skillCd <= 0) {
+          activeBoss.skillCd = 6.5;
+          shockwaves.push({ x: activeBoss.x, y: activeBoss.y, r: 0.2, life: 0.7 });
+          screenShake = 0.28;
+          if (monsters.length < 4) spawnMinions(2, activeBoss.x, activeBoss.y);
+          addFloat(activeBoss.x, activeBoss.y - 0.8, '💥妖王怒吼!', '#ff6b6b', true);
+        }
+        if (activeBoss.timeLeft <= 0) {
+          showToast(`⚠️ 【${activeBoss.name}】退去！强化法宝与弟子境界后再来讨伐！`);
+          activeBoss = null;
+        }
+      } else {
+        waveTimer -= dt;
+        if (waveTimer <= 0 && monsters.length === 0 && builtIndices.length >= 2) {
+          const b = getVisibleBounds(curTiles);
+          spawnMinions(2, b.minC + 0.2, b.minR + 0.2);
+          waveTimer = 40;
+        }
+      }
 
       for (const m of monsters) {
         if (m.hitFlash > 0) m.hitFlash -= dt;
         const dx = 4.5 - m.x, dy = 4.5 - m.y, d = Math.hypot(dx, dy);
-        if (d > 0.4) { m.x += (dx / d) * m.speed * dt; m.y += (dy / d) * m.speed * dt; }
+        if (d > 0.45) { m.x += (dx / d) * m.speed * dt; m.y += (dy / d) * m.speed * dt; }
       }
 
+      // 4) 弹幕命中结算
       for (let i = projectiles.length - 1; i >= 0; i--) {
         const pr = projectiles[i];
-        if (!monsters.includes(pr.target)) { projectiles.splice(i, 1); continue; }
+        const alive = (pr.target === activeBoss) || monsters.includes(pr.target);
+        if (!alive) { projectiles.splice(i, 1); continue; }
         const dx = pr.target.x - pr.x, dy = pr.target.y - pr.y, d = Math.hypot(dx, dy);
-        if (d < 0.25) {
+        if (d < 0.3) {
           pr.target.hp -= pr.dmg;
-          pr.target.hitFlash = 0.14;
-          addFloat(pr.target.x, pr.target.y - 0.3, `-${fmt(pr.dmg)}`, '#ff8a80', false);
+          pr.target.hitFlash = 0.12;
+          addFloat(pr.target.x, pr.target.y - 0.35, (pr.counterText ? pr.counterText + ' -' : '-') + fmt(pr.dmg), pr.counterText ? '#f4b942' : '#ff8a80', !!pr.counterText);
           projectiles.splice(i, 1);
+
           if (pr.target.hp <= 0) {
-            const mi = monsters.indexOf(pr.target);
-            if (mi !== -1) monsters.splice(mi, 1);
-            state.monstersKilled++;
-            spawnDrops(pr.target.x, pr.target.y);
-            beep(520, 0.07, 'square', 0.05);
+            if (pr.target === activeBoss) {
+              const bx = activeBoss.x, by = activeBoss.y, minRar = activeBoss.minRar, bName = activeBoss.name;
+              activeBoss = null;
+              state.bossesKilled++;
+              state.bossTier++;
+              state.rep = (state.rep || 0) + 35;
+              screenShake = 0.5;
+              sfxMerge();
+              spawnDrops(bx, by, minRar);
+              showToast(`🏆 斩杀攻城妖王【${bName}】！⭐声望+35，满地爆宝并掉落高阶法宝！`);
+            } else {
+              const mi = monsters.indexOf(pr.target);
+              if (mi !== -1) monsters.splice(mi, 1);
+              spawnDrops(pr.target.x, pr.target.y, 0);
+              beep(520, 0.06, 'square', 0.04);
+            }
           }
         } else {
-          pr.x += (dx / d) * 6.5 * dt;
-          pr.y += (dy / d) * 6.5 * dt;
+          pr.x += (dx / d) * 6.8 * dt;
+          pr.y += (dy / d) * 6.8 * dt;
         }
       }
 
-      // 4) 飘字、天雷、自动傀儡
+      for (let i = shockwaves.length - 1; i >= 0; i--) { shockwaves[i].r += dt * 3.8; shockwaves[i].life -= dt; if (shockwaves[i].life <= 0) shockwaves.splice(i, 1); }
       for (let i = floats.length - 1; i >= 0; i--) { floats[i].y -= dt * 0.65; floats[i].life -= dt * 1.1; if (floats[i].life <= 0) floats.splice(i, 1); }
       for (let i = lightnings.length - 1; i >= 0; i--) { lightnings[i].life -= dt; if (lightnings[i].life <= 0) lightnings.splice(i, 1); }
       for (let i = drops.length - 1; i >= 0; i--) { drops[i].life -= dt; if (drops[i].life <= 0) drops.splice(i, 1); }
-
-      if ((state.techs.auto || 0) > 0) {
-        autoAcc += dt;
-        if (autoAcc >= Math.max(1, 6 - state.techs.auto)) {
-          autoAcc = 0;
-          harvestAll(true);
-          while (drops.length > 0) collectDrop(0);
-        }
-      }
     }
 
     function renderCanvas() {
       const w = canvas.clientWidth, h = canvas.clientHeight;
       ctx.clearRect(0, 0, w, h);
-
-      // 背景底色
       ctx.fillStyle = state.activeMap === 0 ? '#18241c' : '#18131a';
       ctx.fillRect(0, 0, w, h);
 
       const tiles = getCurTiles();
       const b = getVisibleBounds(tiles);
       const cols = b.maxC - b.minC + 1, rows = b.maxR - b.minR + 1;
-      const padX = 26, padTop = 58, padBot = 68;
+      const padX = 24, padTop = activeBoss ? 105 : 58, padBot = 68;
       const cell = Math.max(36, Math.min(82, Math.floor(Math.min((w - padX * 2) / cols, (h - padTop - padBot) / rows))));
       const ox = Math.floor((w - cols * cell) / 2);
       const oy = Math.floor(padTop + (h - padTop - padBot - rows * cell) / 2);
       view = { ox, oy, cell, minR: b.minR, maxR: b.maxR, minC: b.minC, maxC: b.maxC };
 
       ctx.save();
-      if (screenShake > 0) {
-        ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
-      }
+      if (screenShake > 0) ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
 
       const landCost = getLandCost();
 
-      // 1) 绘制像素网格地块与建筑
+      // 1) 绘制网格与建筑
       for (let r = b.minR; r <= b.maxR; r++) {
         for (let c = b.minC; c <= b.maxC; c++) {
           const idx = r * GRID + c;
@@ -2160,8 +2814,7 @@
             ctx.fillRect(sx + 1, sy + 1, cell - 2, cell - 2);
             if (buy) {
               ctx.strokeStyle = mouseGrid.x === c && mouseGrid.y === r ? '#ffe07d' : '#c79238';
-              ctx.lineWidth = 2;
-              ctx.setLineDash([4, 3]);
+              ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
               ctx.strokeRect(sx + 3, sy + 3, cell - 6, cell - 6);
               ctx.setLineDash([]);
               ctx.fillStyle = '#f4b942';
@@ -2169,7 +2822,6 @@
               ctx.textAlign = 'center';
               ctx.fillText('🔓' + fmt(landCost), sx + cell / 2, sy + cell / 2 + 4);
             } else {
-              // 飘动像素迷雾块
               const drift = Math.sin(animTick * 1.4 + r + c) * 3;
               ctx.fillStyle = 'rgba(130, 85, 95, 0.16)';
               ctx.fillRect(sx + 6 + drift, sy + cell * 0.38, cell - 14, 8);
@@ -2177,196 +2829,209 @@
             continue;
           }
 
-          // 已解锁像素地砖
           ctx.drawImage(SPRITES[`ground${state.activeMap}_${t.variant}`], sx, sy, cell, cell);
+          if (t.vein) { ctx.strokeStyle = 'rgba(92,200,255,0.7)'; ctx.lineWidth = 2; ctx.strokeRect(sx + 2, sy + 2, cell - 4, cell - 4); }
 
-          // 天然灵脉格微光
-          if (t.vein) {
-            ctx.strokeStyle = 'rgba(92, 200, 255, 0.7)';
-            ctx.lineWidth = 2;
+          // 拖拽目标高亮（绿色=空地移动，紫色=直接合成，蓝色=交换！）
+          if (dragState.active && dragState.moved && mouseGrid.x === c && mouseGrid.y === r && idx !== dragState.srcIdx) {
+            const src = tiles[dragState.srcIdx];
+            const isMerge = t.buildingId && t.buildingId === src.buildingId && t.star === src.star && t.star < 5;
+            ctx.fillStyle = isMerge ? 'rgba(183,139,250,0.38)' : 'rgba(61,213,152,0.32)';
+            ctx.fillRect(sx + 2, sy + 2, cell - 4, cell - 4);
+            ctx.strokeStyle = isMerge ? '#d7b8fa' : '#3dd598';
+            ctx.lineWidth = 3;
             ctx.strokeRect(sx + 2, sy + 2, cell - 4, cell - 4);
-          }
-
-          // 鼠标悬停高亮
-          if (mouseGrid.x === c && mouseGrid.y === r) {
+          } else if (mouseGrid.x === c && mouseGrid.y === r) {
             ctx.strokeStyle = t.buildingId ? '#fff' : '#3dd598';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(sx + 2, sy + 2, cell - 4, cell - 4);
+            ctx.lineWidth = 2; ctx.strokeRect(sx + 2, sy + 2, cell - 4, cell - 4);
           }
 
-          // 绘制建筑像素图 + 星级边框 + 熟度进度条
           if (t.buildingId) {
+            const isDraggedSrc = dragState.active && dragState.moved && dragState.srcIdx === idx;
+            ctx.globalAlpha = isDraggedSrc ? 0.35 : 1;
             const spr = SPRITES[t.buildingId];
             const bob = t.prog >= 1 ? Math.sin(animTick * 6 + idx) * 2 : 0;
             if (spr) ctx.drawImage(spr, sx + 2, sy + 2 + bob, cell - 4, cell - 4);
+            if (t.star >= 4) { ctx.strokeStyle = t.star === 5 ? '#ffe066' : '#b78bfa'; ctx.lineWidth = 2; ctx.strokeRect(sx + 2, sy + 2, cell - 4, cell - 4); }
+            if (selectedTile === idx && !isDraggedSrc) { ctx.strokeStyle = '#5cc8ff'; ctx.lineWidth = 2.5; ctx.strokeRect(sx + 1, sy + 1, cell - 2, cell - 2); }
 
-            // 5★ 传说金光环
-            if (t.star >= 4) {
-              ctx.strokeStyle = t.star === 5 ? '#ffe066' : '#b78bfa';
-              ctx.lineWidth = 2;
-              ctx.strokeRect(sx + 2, sy + 2, cell - 4, cell - 4);
-            }
-            if (selectedTile === idx) {
-              ctx.strokeStyle = '#5cc8ff';
-              ctx.lineWidth = 2.5;
-              ctx.strokeRect(sx + 1, sy + 1, cell - 2, cell - 2);
-            }
-
-            // 左上角星级
             ctx.fillStyle = 'rgba(15,18,18,0.75)';
             ctx.fillRect(sx + 3, sy + 3, Math.min(cell - 6, 8 + t.star * 7), 11);
-            ctx.fillStyle = '#f4b942';
-            ctx.font = 'bold 9px sans-serif';
-            ctx.textAlign = 'left';
+            ctx.fillStyle = '#f4b942'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'left';
             ctx.fillText('★'.repeat(t.star), sx + 5, sy + 12);
 
-            // 成熟金标
             if (t.prog >= 1) {
-              ctx.fillStyle = '#f4b942';
-              ctx.fillRect(sx + cell - 18, sy + 3, 15, 12);
-              ctx.fillStyle = '#221500';
-              ctx.font = 'bold 9px sans-serif';
-              ctx.textAlign = 'center';
-              ctx.fillText('收', sx + cell - 10.5, sy + 12);
+              ctx.fillStyle = '#3dd598';
+              ctx.fillRect(sx + cell - 20, sy + 3, 17, 12);
+              ctx.fillStyle = '#0c261b'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
+              ctx.fillText('熟', sx + cell - 11.5, sy + 12);
             }
 
-            // 底部熟度条
-            ctx.fillStyle = 'rgba(0,0,0,0.55)';
-            ctx.fillRect(sx + 5, sy + cell - 7, cell - 10, 4);
+            ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(sx + 5, sy + cell - 7, cell - 10, 4);
             ctx.fillStyle = t.prog >= 1 ? '#f4b942' : '#3dd598';
             ctx.fillRect(sx + 5, sy + cell - 7, Math.floor((cell - 10) * Math.min(1, t.prog)), 4);
+            ctx.globalAlpha = 1;
           }
         }
       }
 
-      // 2) 绘制满地发光掉落物
+      // 2) Boss 暗红震荡波
+      for (const sw of shockwaves) {
+        const sx = ox + (sw.x - b.minC) * cell, sy = oy + (sw.y - b.minR) * cell;
+        ctx.strokeStyle = `rgba(242, 100, 87, ${sw.life})`;
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(sx, sy, sw.r * cell, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      // 3) 掉落物（含 Boss 必掉的发光法宝盒！）
       for (const dr of drops) {
         const pxX = ox + (dr.x - b.minC) * cell;
         const pxY = oy + (dr.y - b.minR) * cell + Math.sin(animTick * 7 + dr.x) * 3;
-        ctx.fillStyle = dr.type === 'ticket' ? '#b78bfa' : '#f4b942';
-        ctx.fillRect(pxX - 5, pxY - 5, 10, 10);
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(pxX - 2, pxY - 2, 4, 4);
+        if (dr.type === 'artifact') {
+          ctx.fillStyle = RARITIES[dr.art.rarity].color;
+          ctx.fillRect(pxX - 9, pxY - 9, 18, 18);
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(pxX - 9, pxY - 9, 18, 18);
+          ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(dr.art.emoji, pxX, pxY + 4);
+        } else {
+          ctx.fillStyle = dr.type === 'ticket' ? '#b78bfa' : '#f4b942';
+          ctx.fillRect(pxX - 5, pxY - 5, 10, 10);
+          ctx.fillStyle = '#fff'; ctx.fillRect(pxX - 2, pxY - 2, 4, 4);
+        }
       }
 
-      // 3) 绘制像素小弟子（含御剑/渡劫雷云/对话气泡）
-      const frame = Math.floor(animTick * 5) % 2;
+      // 4) 像素小弟子（装备飞剑时身旁绕着一把小剑！）
+      const frame = Math.floor(animTick * 6) % 2;
       for (const d of state.disciples) {
-        const dx = ox + (d.x - b.minC) * cell;
-        const dy = oy + (d.y - b.minR) * cell;
+        const dx = ox + (d.x - b.minC) * cell, dy = oy + (d.y - b.minR) * cell;
         const sz = Math.max(22, Math.floor(cell * 0.48));
-        // 金丹及以上脚下踩像素飞剑！
-        if (d.realm >= 2) {
-          ctx.fillStyle = '#5cc8ff';
-          ctx.fillRect(dx - sz * 0.45, dy + sz * 0.35, sz * 0.9, 3);
-        }
+        if (d.realm >= 2) { ctx.fillStyle = '#5cc8ff'; ctx.fillRect(dx - sz * 0.45, dy + sz * 0.35, sz * 0.9, 3); }
         ctx.drawImage(SPRITES[`disc_${d.robe}_${frame}`], dx - sz / 2, dy - sz / 2, sz, sz);
-
-        // 修为满头顶闪雷云⚡提示玩家点他渡劫！
+        // 装备攻击法宝时身侧悬浮发光小飞剑！
+        if (d.weaponId) {
+          const wp = getArtById(d.weaponId);
+          if (wp) {
+            const floatY = Math.sin(animTick * 8 + d.x) * 3;
+            ctx.fillStyle = wp.projCol;
+            ctx.fillRect(dx + sz * 0.35, dy - sz * 0.2 + floatY, 3, 9);
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(dx + sz * 0.35, dy - sz * 0.2 + floatY, 3, 2);
+          }
+        }
         if (d.realm < REALMS.length - 1 && d.exp >= REALMS[d.realm].exp) {
-          ctx.fillStyle = '#f4b942';
-          ctx.font = 'bold 13px sans-serif';
-          ctx.textAlign = 'center';
+          ctx.fillStyle = '#f4b942'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
           ctx.fillText('⚡渡劫', dx, dy - sz * 0.55 + Math.sin(animTick * 8) * 2);
         } else if (d.bubbleT > 0 && d.bubble) {
           ctx.font = 'bold 10px sans-serif';
           const tw = ctx.measureText(d.bubble).width + 10;
-          ctx.fillStyle = 'rgba(20,24,24,0.85)';
-          ctx.fillRect(dx - tw / 2, dy - sz * 0.9 - 8, tw, 15);
-          ctx.fillStyle = '#f0ebe0';
-          ctx.textAlign = 'center';
-          ctx.fillText(d.bubble, dx, dy - sz * 0.9 + 3);
+          ctx.fillStyle = 'rgba(20,24,24,0.85)'; ctx.fillRect(dx - tw / 2, dy - sz * 0.9 - 8, tw, 15);
+          ctx.fillStyle = '#f0ebe0'; ctx.textAlign = 'center'; ctx.fillText(d.bubble, dx, dy - sz * 0.9 + 3);
         }
       }
 
-      // 4) 绘制像素妖兽与血条
+      // 5) 攻城巨型妖王 Boss 与普通小妖
+      if (activeBoss) {
+        const bx = ox + (activeBoss.x - b.minC) * cell, by = oy + (activeBoss.y - b.minR) * cell;
+        const bsz = Math.max(46, Math.floor(cell * 1.1));
+        ctx.drawImage(SPRITES[`boss_${frame}`], bx - bsz / 2, by - bsz / 2, bsz, bsz);
+        if (activeBoss.hitFlash > 0) {
+          ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(bx - bsz / 2, by - bsz / 2, bsz, bsz);
+        }
+      }
       for (const m of monsters) {
-        const mx = ox + (m.x - b.minC) * cell;
-        const my = oy + (m.y - b.minR) * cell;
-        const sz = Math.max(22, Math.floor(cell * 0.52));
+        const mx = ox + (m.x - b.minC) * cell, my = oy + (m.y - b.minR) * cell;
+        const sz = Math.max(22, Math.floor(cell * 0.5));
         ctx.drawImage(SPRITES[`mob_${frame}`], mx - sz / 2, my - sz / 2, sz, sz);
-        if (m.hitFlash > 0) {
-          ctx.fillStyle = 'rgba(255,255,255,0.65)';
-          ctx.fillRect(mx - sz / 2, my - sz / 2, sz, sz);
-        }
-        ctx.fillStyle = '#111';
-        ctx.fillRect(mx - 14, my - sz / 2 - 6, 28, 4);
-        ctx.fillStyle = '#f26457';
-        ctx.fillRect(mx - 14, my - sz / 2 - 6, Math.max(0, Math.floor(28 * (m.hp / m.maxHp))), 4);
+        if (m.hitFlash > 0) { ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(mx - sz / 2, my - sz / 2, sz, sz); }
+        ctx.fillStyle = '#111'; ctx.fillRect(mx - 13, my - sz / 2 - 5, 26, 4);
+        ctx.fillStyle = '#f26457'; ctx.fillRect(mx - 13, my - sz / 2 - 5, Math.max(0, Math.floor(26 * (m.hp / m.maxHp))), 4);
       }
 
-      // 5) 绘制像素剑气与镇魔符雷弹幕
+      // 6) 弹幕 & 渡劫天雷
       for (const pr of projectiles) {
-        const pxX = ox + (pr.x - b.minC) * cell;
-        const pxY = oy + (pr.y - b.minR) * cell;
-        ctx.fillStyle = pr.color;
-        ctx.fillRect(pxX - 4, pxY - 4, 8, 8);
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(pxX - 2, pxY - 2, 4, 4);
+        const pxX = ox + (pr.x - b.minC) * cell, pxY = oy + (pr.y - b.minR) * cell;
+        ctx.fillStyle = pr.color; ctx.fillRect(pxX - 4, pxY - 4, 8, 8);
+        ctx.fillStyle = '#fff'; ctx.fillRect(pxX - 2, pxY - 2, 4, 4);
       }
-
-      // 6) 绘制渡劫天雷光柱！
       for (const lt of lightnings) {
-        const lx = ox + (lt.x - b.minC) * cell;
-        const ly = oy + (lt.y - b.minR) * cell;
-        ctx.fillStyle = `rgba(255, 240, 140, ${lt.life})`;
-        ctx.fillRect(lx - 10, 0, 20, ly + 8);
-        ctx.fillStyle = `rgba(255, 255, 255, ${lt.life})`;
-        ctx.fillRect(lx - 4, 0, 8, ly + 8);
+        const lx = ox + (lt.x - b.minC) * cell, ly = oy + (lt.y - b.minR) * cell;
+        ctx.fillStyle = `rgba(255,240,140,${lt.life})`; ctx.fillRect(lx - 10, 0, 20, ly + 8);
+        ctx.fillStyle = `rgba(255,255,255,${lt.life})`; ctx.fillRect(lx - 4, 0, 8, ly + 8);
       }
 
-      // 7) 柔和昼夜光影（仙夜微蓝 + 建筑暖灯晕）
-      const nightAlpha = Math.max(0, Math.sin((state.dayTime - 0.5) * Math.PI * 2)) * 0.24;
+      // 7) 柔和昼夜光影
+      const nightAlpha = Math.max(0, Math.sin((state.dayTime - 0.5) * Math.PI * 2)) * 0.23;
       if (nightAlpha > 0.02) {
-        ctx.fillStyle = `rgba(12, 18, 38, ${nightAlpha})`;
+        ctx.fillStyle = `rgba(12,18,38,${nightAlpha})`;
         ctx.fillRect(0, 0, w, h);
-        // 建筑暖黄像素灯晕
         for (const t of tiles) {
           if (!t.buildingId) continue;
-          const gx = ox + (t.c - b.minC + 0.5) * cell;
-          const gy = oy + (t.r - b.minR + 0.5) * cell;
+          const gx = ox + (t.c - b.minC + 0.5) * cell, gy = oy + (t.r - b.minR + 0.5) * cell;
           const grad = ctx.createRadialGradient(gx, gy, 4, gx, gy, cell * 0.75);
-          grad.addColorStop(0, `rgba(255, 210, 110, ${nightAlpha * 0.95})`);
-          grad.addColorStop(1, 'rgba(255, 210, 110, 0)');
-          ctx.fillStyle = grad;
-          ctx.fillRect(gx - cell, gy - cell, cell * 2, cell * 2);
+          grad.addColorStop(0, `rgba(255,210,110,${nightAlpha * 0.95})`);
+          grad.addColorStop(1, 'rgba(255,210,110,0)');
+          ctx.fillStyle = grad; ctx.fillRect(gx - cell, gy - cell, cell * 2, cell * 2);
         }
       }
 
-      // 8) Canvas 像素飘字
+      // 7.5) 四季像素天气粒子（春花/夏萤/秋叶/冬雪）
+      ctx.fillStyle = getSeason().pCol;
+      for (const wp of weatherParticles) {
+        ctx.globalAlpha = 0.65;
+        ctx.fillRect(Math.floor(wp.x * w), Math.floor(wp.y * h), wp.sz, wp.sz);
+      }
+      ctx.globalAlpha = 1;
+
+      // 8) 正在拖拽中的建筑虚影（跟手显示！）
+      if (dragState.active && dragState.moved && tiles[dragState.srcIdx]?.buildingId) {
+        const src = tiles[dragState.srcIdx];
+        const spr = SPRITES[src.buildingId];
+        if (spr) {
+          ctx.globalAlpha = 0.88;
+          ctx.drawImage(spr, dragState.curX - cell / 2, dragState.curY - cell / 2, cell, cell);
+          ctx.strokeStyle = '#f4b942'; ctx.lineWidth = 2;
+          ctx.strokeRect(dragState.curX - cell / 2, dragState.curY - cell / 2, cell, cell);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // 9) Canvas 像素飘字
       for (const fl of floats) {
-        const fx = ox + (fl.x - b.minC) * cell;
-        const fy = oy + (fl.y - b.minR) * cell;
+        const fx = ox + (fl.x - b.minC) * cell, fy = oy + (fl.y - b.minR) * cell;
         ctx.globalAlpha = Math.max(0, Math.min(1, fl.life));
-        ctx.font = `900 ${fl.big ? 16 : 12.5}px monospace`;
+        ctx.font = `900 ${fl.big ? 15.5 : 12.5}px monospace`;
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#111';
-        ctx.fillText(fl.text, fx + 1, fy + 1);
-        ctx.fillStyle = fl.color;
-        ctx.fillText(fl.text, fx, fy);
+        ctx.fillStyle = '#111'; ctx.fillText(fl.text, fx + 1, fy + 1);
+        ctx.fillStyle = fl.color; ctx.fillText(fl.text, fx, fy);
       }
       ctx.globalAlpha = 1;
       ctx.restore();
     }
 
     function updateHUD() {
+      const sect = getSectInfo(), seas = getSeason();
       document.getElementById('ui-essence').textContent = fmt(state.essence) + ' 灵髓';
       document.getElementById('ui-rate').textContent = `+${fmt(getTotalRate())}/秒`;
+      document.getElementById('ui-sect-lv').textContent = `宗门 Lv.${sect.lv} (${state.disciples.length}/${sect.cap}人)`;
       document.getElementById('ui-herb').textContent = fmt(state.herb);
       document.getElementById('ui-pill').textContent = fmt(state.pill);
       document.getElementById('ui-ticket').textContent = state.tickets;
-      document.getElementById('ui-power').textContent = '战力 ' + fmt(getTotalPower());
-      document.getElementById('ui-time-ico').textContent = state.dayTime > 0.58 && state.dayTime < 0.92 ? '🌙' : '☀️';
+      document.getElementById('ui-rep').textContent = fmt(state.rep || 0);
+      document.getElementById('ui-time-ico').textContent = seas.ico;
+      document.getElementById('ui-season-txt').textContent = `第${state.year || 1}年·${seas.name.slice(0, 1)}`;
+      document.getElementById('ui-season-chip').title = `当前节气：${seas.name}（${seas.desc}）`;
+      document.getElementById('ui-power').textContent = fmt(getTotalPower());
+
+      const readyOrders = (state.orders || []).filter(o => (o.item === 'pill' ? state.pill : state.herb) >= o.qty).length;
+      const ob = document.getElementById('ui-order-badge');
+      ob.style.display = readyOrders > 0 ? 'inline-block' : 'none';
+      ob.textContent = readyOrders;
+
+      document.getElementById('ui-event-pill').style.display = pendingEvent ? 'inline-flex' : 'none';
 
       const tideS = Math.ceil((state.tideUntil - Date.now()) / 1000);
       const tEl = document.getElementById('ui-tide');
       tEl.style.display = tideS > 0 ? 'inline-block' : 'none';
       if (tideS > 0) tEl.textContent = `🔥灵潮×3 ${tideS}s`;
-
-      let ripe = 0;
-      for (let m = 0; m < 2; m++) if (m === 0 || state.map2Unlocked) ripe += state.maps[m].filter(t => t.buildingId && t.prog >= 1).length;
-      const rEl = document.getElementById('ui-ripe');
-      rEl.style.display = ripe > 0 ? 'inline-block' : 'none'; rEl.textContent = ripe;
 
       const mp = countMergePairs(getCurTiles());
       const mEl = document.getElementById('ui-merge');
@@ -2376,6 +3041,18 @@
       document.getElementById('mp-1').classList.toggle('active', state.activeMap === 1);
       document.getElementById('mp-1-lock').textContent = state.map2Unlocked ? '' : '🔒';
 
+      // Boss 大血条同步（含五行灵根标识，方便玩家看克制！）
+      const bb = document.getElementById('boss-banner');
+      if (activeBoss) {
+        const be = getElem(activeBoss.elem);
+        bb.classList.add('show');
+        document.getElementById('boss-name-txt').innerHTML = `⚠️ 攻城妖王：${activeBoss.name} <span style="color:${be.color};">[${be.name}属性]</span>`;
+        document.getElementById('boss-hp-txt').textContent = `HP ${fmt(Math.max(0, activeBoss.hp))}/${fmt(activeBoss.maxHp)} · ${Math.ceil(activeBoss.timeLeft)}s`;
+        document.getElementById('boss-bar-fill').style.width = Math.max(0, (activeBoss.hp / activeBoss.maxHp) * 100) + '%';
+      } else {
+        bb.classList.remove('show');
+      }
+
       const q = QUESTS[state.questIdx];
       const qBox = document.getElementById('ui-quest');
       if (q) {
@@ -2384,7 +3061,7 @@
         document.getElementById('ui-quest-txt').textContent = done ? `🎁 目标达成！点此领奖：${q.text}` : `📜 目标：${q.text}`;
       } else {
         qBox.classList.remove('ready');
-        document.getElementById('ui-quest-txt').textContent = '👑 宗门大兴！自由扩建双图冲刺 5★ 通天仙殿！';
+        document.getElementById('ui-quest-txt').textContent = '👑 宗门鼎盛！冲击 22 名满编仙门弟子与 5★ 通天仙殿！';
       }
     }
 
@@ -2397,7 +3074,7 @@
       document.getElementById('ui-essence').textContent = fmt(state.essence) + ' 灵髓';
 
       uiAcc += dt;
-      if (uiAcc >= 0.35) {
+      if (uiAcc >= 0.3) {
         uiAcc = 0;
         updateHUD();
         renderSide(false);
@@ -2405,15 +3082,13 @@
       }
       saveAcc += dt;
       if (saveAcc >= 5) { saveAcc = 0; saveState(); }
-
       requestAnimationFrame(loop);
     }
 
-    // 启动像素引擎
     buildPixelAtlas();
     resizeCanvas();
     updateHUD();
-    renderSide();
+    renderSide(true);
     updateInspectorUI();
     document.getElementById('btn-sound').textContent = state.soundOn ? '🔊' : '🔇';
     requestAnimationFrame(loop);
