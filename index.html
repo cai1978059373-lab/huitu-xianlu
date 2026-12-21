@@ -1801,19 +1801,19 @@
       { lv: 7, name: '太虚仙庭·终极飞升', cap: 28, cost: 3200000000000, herbReq: 24000, pillReq: 3600, repReq: 3800, needMap3: true, towerReq: 3, floorReq: 10, spdBonus: 1.10, rateBonus: 2.40, reqDesc: '3.2兆灵髓 + 🌿2.4万 + ⚗️3600丹 + 三图 + 塔3幕 + 秘境10层' }
     ];
 
-    // 完整十一重正统修仙境界体系（含真实宗门月俸/灵丹供奉维护，防止无限招人滚雪球！）
+    // 完整十一重正统修仙境界体系（含宗门品阶灵脉门槛 + 真实破境灵髓/灵草/灵丹消耗 + 陡峭高阶三资源月俸，杜绝3年速成真仙与资源大溢出！）
     const REALMS = [
-      { name: '凡躯', exp: 180, tribPills: 2, pow: 28, rate: 0.05, upkeepEss: 0.35, upkeepHerb: 0.03, upkeepPill: 0, color: '#a8b5a2' },
-      { name: '炼气', exp: 520, tribPills: 3, pow: 62, rate: 0.10, upkeepEss: 1.8, upkeepHerb: 0.06, upkeepPill: 0, color: '#3dd598' },
-      { name: '筑基', exp: 1500, tribPills: 5, pow: 130, rate: 0.17, upkeepEss: 11, upkeepHerb: 0.11, upkeepPill: 0, color: '#5cc8ff' },
-      { name: '金丹', exp: 4200, tribPills: 8, pow: 255, rate: 0.26, upkeepEss: 65, upkeepHerb: 0.18, upkeepPill: 0.01, color: '#f4b942' },
-      { name: '元婴', exp: 11000, tribPills: 12, pow: 480, rate: 0.38, upkeepEss: 380, upkeepHerb: 0.26, upkeepPill: 0.02, color: '#b78bfa' },
-      { name: '化神', exp: 26000, tribPills: 18, pow: 880, rate: 0.54, upkeepEss: 2200, upkeepHerb: 0.36, upkeepPill: 0.035, color: '#ff6b6b' },
-      { name: '炼虚', exp: 60000, tribPills: 26, pow: 1550, rate: 0.74, upkeepEss: 14000, upkeepHerb: 0.48, upkeepPill: 0.055, color: '#38bdf8' },
-      { name: '合体', exp: 135000, tribPills: 38, pow: 2650, rate: 0.98, upkeepEss: 85000, upkeepHerb: 0.65, upkeepPill: 0.085, color: '#fb923c' },
-      { name: '大乘', exp: 290000, tribPills: 52, pow: 4400, rate: 1.28, upkeepEss: 520000, upkeepHerb: 0.85, upkeepPill: 0.13, color: '#f472b6' },
-      { name: '渡劫', exp: 600000, tribPills: 72, pow: 7200, rate: 1.65, upkeepEss: 3200000, upkeepHerb: 1.05, upkeepPill: 0.19, color: '#ffe066' },
-      { name: '真仙', exp: 9999999, tribPills: 0, pow: 11800, rate: 2.20, upkeepEss: 18000000, upkeepHerb: 1.30, upkeepPill: 0.28, color: '#ff4d6d' }
+      { name: '凡躯', exp: 320,      minSectLv: 1, tribEss: 300,           tribHerb: 0,     tribPills: 2,    pow: 28,    rate: 0.05, upkeepEss: 0.4,        upkeepHerb: 0.04, upkeepPill: 0,     color: '#a8b5a2' },
+      { name: '炼气', exp: 1200,     minSectLv: 1, tribEss: 2200,          tribHerb: 25,    tribPills: 5,    pow: 64,    rate: 0.10, upkeepEss: 2.8,        upkeepHerb: 0.10, upkeepPill: 0,     color: '#3dd598' },
+      { name: '筑基', exp: 4800,     minSectLv: 2, tribEss: 24000,         tribHerb: 80,    tribPills: 12,   pow: 138,   rate: 0.17, upkeepEss: 22,         upkeepHerb: 0.24, upkeepPill: 0.025, color: '#5cc8ff' },
+      { name: '金丹', exp: 20000,    minSectLv: 3, tribEss: 320000,        tribHerb: 220,   tribPills: 28,   pow: 280,   rate: 0.26, upkeepEss: 180,        upkeepHerb: 0.55, upkeepPill: 0.07,  color: '#f4b942' },
+      { name: '元婴', exp: 85000,    minSectLv: 4, tribEss: 6500000,       tribHerb: 600,   tribPills: 65,   pow: 540,   rate: 0.38, upkeepEss: 1600,       upkeepHerb: 1.25, upkeepPill: 0.18,  color: '#b78bfa' },
+      { name: '化神', exp: 340000,   minSectLv: 5, tribEss: 160000000,     tribHerb: 1600,  tribPills: 150,  pow: 1020,  rate: 0.54, upkeepEss: 16000,      upkeepHerb: 2.80, upkeepPill: 0.45,  color: '#ff6b6b' },
+      { name: '炼虚', exp: 1300000,  minSectLv: 5, tribEss: 3600000000,    tribHerb: 4200,  tribPills: 340,  pow: 1850,  rate: 0.74, upkeepEss: 180000,     upkeepHerb: 6.20, upkeepPill: 1.10,  color: '#38bdf8' },
+      { name: '合体', exp: 4800000,  minSectLv: 6, tribEss: 85000000000,   tribHerb: 11000, tribPills: 780,  pow: 3250,  rate: 0.98, upkeepEss: 2200000,    upkeepHerb: 13.5, upkeepPill: 2.60,  color: '#fb923c' },
+      { name: '大乘', exp: 18000000, minSectLv: 6, tribEss: 2000000000000, tribHerb: 28000, tribPills: 1800, pow: 5600,  rate: 1.28, upkeepEss: 28000000,   upkeepHerb: 29.0, upkeepPill: 6.00,  color: '#f472b6' },
+      { name: '渡劫', exp: 65000000, minSectLv: 7, tribEss: 50000000000000,tribHerb: 70000, tribPills: 4500, pow: 9400,  rate: 1.65, upkeepEss: 380000000,  upkeepHerb: 62.0, upkeepPill: 14.0,  color: '#ffe066' },
+      { name: '真仙', exp: 99999999, minSectLv: 7, tribEss: 0,             tribHerb: 0,     tribPills: 0,    pow: 16500, rate: 2.20, upkeepEss: 5800000000, upkeepHerb: 135,  upkeepPill: 32.0,  color: '#ff4d6d' }
     ];
 
     // 28 席位弟子招募阶梯表（严格与 Lv.1~Lv.7 宗门经济规模咬合：每席占该阶段预算 8%~22%，并消耗灵草/灵丹拜师礼！）
@@ -1944,24 +1944,24 @@
 
     const BUILDINGS = {
       0: [
-        { id: 'field', name: '青云灵田', cost: 35, rate: 0.8, herbRate: 0.9, ripeSec: 12.0, buildSec: 0, role: 'herb', collector: true, capByLv: [3, 5, 7, 9, 11, 13, 16], funcTag: '🌿主产灵草(满熟停产待收) · 喜灵溪', desc: '采集器：瞬建！建在【💧灵溪水脉】产速+60%，成熟满仓后待像素弟子收割！' },
-        { id: 'woodshed', name: '松木柴房', cost: 400, rate: 2.6, herbRate: 0.3, ripeSec: 14.0, buildSec: 15, role: 'wood', herbCap: 280, capByLv: [2, 3, 4, 5, 6, 7, 8], funcTag: '📦灵草仓+营造加速10% · 喜古林', desc: '工坊仓库：扩容灵草上限、降修城费6%、全宗施工提速+10%！建【🌲古松灵林】+60%！' },
+        { id: 'field', name: '青云灵田', cost: 35, rate: 0.8, herbRate: 0.75, ripeSec: 12.0, buildSec: 0, role: 'herb', collector: true, capByLv: [3, 5, 7, 9, 11, 13, 16], funcTag: '🌿主产灵草(满熟停产待收) · 喜灵溪', desc: '采集器：瞬建！建在【💧灵溪水脉】产速+60%，成熟满仓后待像素弟子收割！' },
+        { id: 'woodshed', name: '松木柴房', cost: 400, rate: 2.6, herbRate: 0.22, ripeSec: 14.0, buildSec: 15, role: 'wood', herbCap: 280, capByLv: [2, 3, 4, 5, 6, 7, 8], funcTag: '📦灵草仓+营造加速10% · 喜古林', desc: '工坊仓库：扩容灵草上限、降修城费6%、全宗施工提速+10%！建【🌲古松灵林】+60%！' },
         { id: 'well', name: '灵泉井台', cost: 5200, rate: 9.0, ripeSec: 16.0, buildSec: 45, role: 'aura', auraCross: 0.40, capByLv: [2, 3, 4, 5, 6, 7, 8], funcTag: '💧十字+40%+守城回血 · 喜灵溪', desc: '功能光环：十字4格产速+40%，攻城回血+1.8%/s，渡劫+3%！建【💧灵溪水脉】+60%！' },
-        { id: 'furnace', name: '废炉丹坪', cost: 65000, rate: 30, consumesHerb: 1.5, pillRate: 0.48, ripeSec: 17.5, buildSec: 95, role: 'pill', collector: true, pillCap: 70, capByLv: [2, 3, 4, 5, 6, 7, 9], funcTag: '⚗️炼丹坊+灵丹仓 · 喜地火/古林', desc: '耗灵草炼灵丹并扩容上限！建【🌋地火灵窟】+85%、紧邻柴房额外+30%！' },
+        { id: 'furnace', name: '废炉丹坪', cost: 65000, rate: 30, consumesHerb: 2.4, pillRate: 0.36, ripeSec: 17.5, buildSec: 95, role: 'pill', collector: true, pillCap: 70, capByLv: [2, 3, 4, 5, 6, 7, 9], funcTag: '⚗️炼丹坊+灵丹仓 · 喜地火/古林', desc: '耗灵草炼灵丹并扩容上限！建【🌋地火灵窟】+85%、紧邻柴房额外+30%！' },
         { id: 'market', name: '外门坊市', cost: 780000, rate: 105, sellsPill: 1.0, ripeSec: 19.0, buildSec: 180, role: 'sell', essCap: 8000000, capByLv: [0, 3, 4, 5, 6, 7, 8], funcTag: '🏦灵髓宝库+自动售丹 · 喜遗阵/灵溪', desc: '宗门金库：巨幅扩容灵髓上限并自动售丹！建【🏛️太古遗阵】+75%、临灵溪+25%！' },
         { id: 'library', name: '聚宝藏经阁', cost: 9200000, rate: 360, ripeSec: 21.0, buildSec: 320, role: 'aura8', auraAll: 0.30, capByLv: [0, 2, 3, 4, 5, 6, 7], funcTag: '📚功法降价5%+修为加速 · 喜仙峰', desc: '周围8格+30%！降功法费5%、修为涨速+12%！建【⛰️仙山灵峰】+70%！' },
         { id: 'tower', name: '青云镇魔塔', cost: 95000000, rate: 1250, ripeSec: 19.0, buildSec: 480, role: 'defense', atk: 70, capByLv: [0, 0, 3, 5, 6, 7, 9], funcTag: '🏹城防雷塔+耐久+8% · 喜仙峰', desc: '高频符雷炮塔猛轰妖王！建【⛰️仙山灵峰】产速+70%且炮塔火力+25%！' }
       ],
       1: [
-        { id: 'elixir_lab', name: '玄晶丹房', cost: 260000000, rate: 6500, pillRate: 1.5, ripeSec: 14.5, buildSec: 600, role: 'pill', collector: true, pillCap: 400, capByLv: [0, 0, 0, 3, 5, 7, 9], funcTag: '⚗️高阶丹炉+大丹仓 · 喜古林/地火', desc: '内门仙房：高产灵丹并大幅扩容！建【🌲古松灵林/🌋地火】享超高地形加成！' },
+        { id: 'elixir_lab', name: '玄晶丹房', cost: 260000000, rate: 6500, pillRate: 1.05, ripeSec: 14.5, buildSec: 600, role: 'pill', collector: true, pillCap: 400, capByLv: [0, 0, 0, 3, 5, 7, 9], funcTag: '⚗️高阶丹炉+大丹仓 · 喜古林/地火', desc: '内门仙房：高产灵丹并大幅扩容！建【🌲古松灵林/🌋地火】享超高地形加成！' },
         { id: 'mirror_eye', name: '悬镜阵眼', cost: 1800000000, rate: 24000, ripeSec: 16.5, buildSec: 900, role: 'aura', auraCross: 0.50, atk: 210, capByLv: [0, 0, 0, 2, 4, 5, 7], funcTag: '🔮激光塔+十字50%+破甲5% · 喜仙峰', desc: '十字仙阵+50%、折射剑气守城！建【⛰️仙山灵峰】产速+70%！' },
-        { id: 'soul_kiln', name: '太虚炼魂炉', cost: 12000000000, rate: 88000, pillRate: 3.6, ripeSec: 18.0, buildSec: 1350, role: 'pill', collector: true, pillCap: 800, capByLv: [0, 0, 0, 2, 4, 6, 8], funcTag: '🔥极速生髓+渡劫+5% · 喜地火', desc: '高产灵髓灵丹，渡劫率+5%！建【🌋地火灵窟】产速+85%！' },
+        { id: 'soul_kiln', name: '太虚炼魂炉', cost: 12000000000, rate: 88000, pillRate: 2.3, ripeSec: 18.0, buildSec: 1350, role: 'pill', collector: true, pillCap: 800, capByLv: [0, 0, 0, 2, 4, 6, 8], funcTag: '🔥极速生髓+渡劫+5% · 喜地火', desc: '高产灵髓灵丹，渡劫率+5%！建【🌋地火灵窟】产速+85%！' },
         { id: 'stele', name: '九霄灵脉碑', cost: 80000000000, rate: 320000, ripeSec: 19.5, buildSec: 1800, role: 'aura8', auraAll: 0.40, essCap: 120000000000, capByLv: [0, 0, 0, 0, 3, 5, 6], funcTag: '🏦巨型宝库+8格40% · 喜遗阵', desc: '内门至高金库！周围8格+40%，建【🏛️太古遗阵】产速+75%！' },
         { id: 'immortal_hall', name: '通天飞升殿', cost: 550000000000, rate: 1200000, ripeSec: 19.0, buildSec: 2400, role: 'defense', atk: 1100, essCap: 800000000000, capByLv: [0, 0, 0, 0, 3, 5, 6], funcTag: '🏛️重炮+全宗战力+6% · 喜遗阵/仙峰', desc: '内门重型城防奇迹：镇压高阶妖王，每座赋予全宗 +6% 总战力光环！' }
       ],
       2: [
         { id: 'star_well', name: '星辰聚灵井', cost: 120000000000, rate: 1100000, ripeSec: 15.5, buildSec: 1800, role: 'aura', auraCross: 0.60, capByLv: [0, 0, 0, 0, 0, 3, 6], funcTag: '🌟十字60%+结界+15s · 喜灵溪', desc: '引星河灌注，十字+60%，每座延长护山结界休整 15 秒！建【💧灵溪水脉】+60%！' },
-        { id: 'void_cauldron', name: '九幽炼神鼎', cost: 820000000000, rate: 4200000, pillRate: 9.5, ripeSec: 17.5, buildSec: 2700, role: 'pill', collector: true, pillCap: 4500, capByLv: [0, 0, 0, 0, 0, 3, 6], funcTag: '🏺终极丹炉+万级丹仓 · 喜地火', desc: '狂产灵髓与极品灵丹！建【🌋地火灵窟】产速+85%！' },
+        { id: 'void_cauldron', name: '九幽炼神鼎', cost: 820000000000, rate: 4200000, pillRate: 5.8, ripeSec: 17.5, buildSec: 2700, role: 'pill', collector: true, pillCap: 4500, capByLv: [0, 0, 0, 0, 0, 3, 6], funcTag: '🏺终极丹炉+万级丹仓 · 喜地火', desc: '狂产灵髓与极品灵丹！建【🌋地火灵窟】产速+85%！' },
         { id: 'tai_array', name: '太虚星阵盘', cost: 5600000000000, rate: 16000000, ripeSec: 19.0, buildSec: 3600, role: 'aura8', auraAll: 0.55, capByLv: [0, 0, 0, 0, 0, 3, 5], funcTag: '☯️8格55%+全员暴击+3% · 喜仙峰', desc: '三图摆阵核心！周围8格+55%，全员暴击+3%！建【⛰️仙山灵峰】+70%！' },
         { id: 'abyss_stele', name: '万古镇渊碑', cost: 38000000000000, rate: 60000000, ripeSec: 20.0, buildSec: 4800, role: 'defense', atk: 4200, essCap: 500000000000000, capByLv: [0, 0, 0, 0, 0, 3, 5], funcTag: '🏦星渊金库+超强雷塔 · 喜遗阵', desc: '提供百兆级灵髓上限与星渊守城天雷！建【🏛️太古遗阵】+75%！' },
         { id: 'hongmeng_palace', name: '鸿蒙飞升天宫', cost: 260000000000000, rate: 230000000, ripeSec: 20.0, buildSec: 6400, role: 'defense', atk: 9800, essCap: 5000000000000000, herbCap: 40000, pillCap: 30000, capByLv: [0, 0, 0, 0, 0, 2, 5], funcTag: '👑终极奇观+战力+12% · 喜遗阵/仙峰', desc: '三图至高奇观！巨幅提升京级三资源库容，每座赋予全宗 +12% 终极战力光环！' }
@@ -3248,7 +3248,7 @@
       const towerMult = 1 + getTowerSeal().rate; // 稀缺独立乘区 1：通天塔印记
       const tideMult = Date.now() < state.tideUntil ? 2.2 : 1; // 稀缺独立乘区 2：灵潮爆发
       const civMult = (hasPolicy('pol_all_dao') ? 1.20 : 1) * (hasPolicy('pol_golden') ? 1.15 : 1) * (isWonderDone('w_pagoda') ? 1.45 : 1);
-      const paceBase = state.map3Unlocked ? 0.62 : (state.map2Unlocked ? 0.48 : 0.42);
+      const paceBase = state.map3Unlocked ? 0.46 : (state.map2Unlocked ? 0.36 : 0.30);
       return paceBase * infraBucket * towerMult * tideMult * civMult;
     }
 
@@ -3343,7 +3343,7 @@
       const infraBucket = 1 + tech + sect + repBonus + manBonus + affixRateB + disc + stage;
       const towerMult = 1 + getTowerSeal().rate;
       const tideMult = Date.now() < state.tideUntil ? 2.2 : 1;
-      const paceBase = state.map3Unlocked ? 0.62 : (state.map2Unlocked ? 0.48 : 0.42);
+      const paceBase = state.map3Unlocked ? 0.46 : (state.map2Unlocked ? 0.36 : 0.30);
       return { tech, sect, repBonus, manBonus, affixRateB, disc, stage, infraBucket, towerMult, tideMult, paceBase, total: paceBase * infraBucket * towerMult * tideMult };
     }
 
@@ -3356,7 +3356,7 @@
       const alchB = 1 + state.disciples.reduce((s, d) => s + (getTrait(d.trait).pillBonus || 0), 0);
       const furnB = 1 + (state.manuals?.m_heaven_furnace || 0) * 0.35;
       let grossEss = 0, grossHerb = 0, grossPill = 0;
-      let furnaceHerb = 0, marketPill = 0, marketEss = 0;
+      let furnaceHerb = 0, marketPill = 0, marketEss = 0, builtCnt = 0;
       for (let m = 0; m < 3; m++) {
         if (m === 1 && !state.map2Unlocked) continue;
         if (m === 2 && !state.map3Unlocked) continue;
@@ -3364,6 +3364,7 @@
         for (let i = 0; i < tiles.length; i++) {
           const t = tiles[i];
           if (!isTileBuilt(t)) continue;
+          builtCnt++;
           const def = getDef(t.buildingId);
           const sm = STAR_MULT[Math.min(5, Math.max(1, t.star || 1))];
           const cm = getTileComboMult(tiles, t);
@@ -3388,8 +3389,9 @@
         discUpkeepHerb += up.herb;
         discUpkeepPill += up.pill;
       }
-      // 护山大阵维护费：总建筑灵髓产出的 6%（防止无限制扩建无维护成本）
-      const arrayUpkeepEss = grossEss * 0.06;
+      // 护山大阵维护费：随宗门建筑规模递进（6%~14%），作为大后期反溢出结构性刹车！
+      const arrayRatePct = Math.min(0.14, 0.06 + builtCnt * 0.0016);
+      const arrayUpkeepEss = grossEss * arrayRatePct;
       const totalUpkeepEss = discUpkeepEss + arrayUpkeepEss;
       const netEss = grossEss - totalUpkeepEss;
       const netHerb = grossHerb - furnaceHerb - discUpkeepHerb;
@@ -3452,7 +3454,7 @@
             <span style="color:${L.netPill >= 0 ? '#5cc8ff' : '#ff6b6b'};font-weight:900;">${fRate(L.netPill)}</span>
           </div>
           <div style="font-size:10.5px;color:var(--text-sub);border-top:1px dashed rgba(255,255,255,0.08);padding-top:5px;">
-            • 灵髓维护明细：弟子月俸 <b>-${fmt(L.discUpkeepEss)}/s</b> + 护山大阵维护(6%) <b>-${fmt(L.arrayUpkeepEss)}/s</b><br>
+            • 灵髓维护明细：弟子月俸 <b>-${fmt(L.discUpkeepEss)}/s</b> + 护山大阵维护(${Math.round((L.arrayUpkeepEss / Math.max(1, L.grossEss)) * 100)}%) <b>-${fmt(L.arrayUpkeepEss)}/s</b><br>
             • 库容上限：💎${fmt(caps.ess)} · 🌿${fmt(caps.herb)} · ⚗️${fmt(caps.pill)}${L.marketEss > 0 ? ` · 坊市售丹潜力 +${fmt(L.marketEss)}/s` : ''}
           </div>
         </div>
@@ -3490,15 +3492,15 @@
       const isCrit = Math.random() < Math.min(0.85, 0.10 + (tr.luck || 0) + getDiscipleAffix(d, 'harvCrit') / 100);
       const defMult = getEconomyLedger().inDeficit ? 0.65 : 1.0;
       const mult = (1 + (state.techs.ripe || 0) * 0.18) * ds.harvestYield * (isCrit ? 1.8 : 1) * defMult;
-      const rew = Math.max(5, getTileEssenceRate(tiles, t) * 2.8 * mult);
+      const rew = Math.max(4, getTileEssenceRate(tiles, t) * 2.1 * mult);
 
       t.prog = 0;
-      const herbAdd = def.herbRate ? Math.ceil(def.herbRate * 2.0 * (t.star || 1) * ds.harvestYield) : 0;
-      const pillAdd = def.pillRate ? Math.ceil(def.pillRate * 0.7 * (t.star || 1) * ds.harvestYield) : 0;
+      const herbAdd = def.herbRate ? Math.max(1, Math.floor(def.herbRate * 0.85 * (t.star || 1) * ds.harvestYield)) : 0;
+      const pillAdd = def.pillRate ? Math.max(1, Math.floor(def.pillRate * 0.35 * (t.star || 1) * ds.harvestYield)) : 0;
       addRes(rew, herbAdd, pillAdd, 1.0);
-      // 收菜顺便涨修为（随境界温和递增，赤字时效率降35%）
+      // 收菜顺便涨修为（温和积累，不靠收菜瞬间满境！）
       if (d.realm < REALMS.length - 1) {
-        d.exp = Math.min(REALMS[d.realm].exp, d.exp + 1.8 * (1 + d.realm * 0.25) * (tr.expMult || 1) * defMult);
+        d.exp = Math.min(REALMS[d.realm].exp, d.exp + 1.4 * (1 + d.realm * 0.22) * (tr.expMult || 1) * defMult);
       }
       if (mIdx === state.activeMap) {
         addFloat(t.c + 0.5, t.r + 0.25, (isCrit ? '💥收菜 +' : '🌿+') + fmt(rew), isCrit ? '#f26457' : '#3dd598', isCrit);
@@ -3868,8 +3870,8 @@
       const d = state.disciples.find(x => x.id === id);
       if (!d || d.realm >= REALMS.length - 1) return;
       const needExp = Math.max(0, REALMS[d.realm].exp - d.exp);
-      if (needExp <= 0) { showToast('修为已圆满，点击「⚡渡劫」突破境界！'); return; }
-      const perPill = Math.floor(16 * (1 + d.realm * 0.45 + (state.techs.pill_val || 0) * 0.12) * (getTrait(d.trait).expMult || 1));
+      if (needExp <= 0) { showToast('修为已圆满，准备破境资粮点击「⚡渡劫」突破境界！'); return; }
+      const perPill = Math.floor(14 * (1 + d.realm * 0.28 + (state.techs.pill_val || 0) * 0.10) * (getTrait(d.trait).expMult || 1));
       const maxUseful = Math.max(1, Math.ceil(needExp / Math.max(1, perPill)));
       const useCnt = Math.min(count, Math.floor(state.pill), maxUseful);
       if (useCnt < 1) { showToast('灵丹不足！建【废炉丹坪】可把灵草炼成灵丹！'); return; }
@@ -3882,17 +3884,33 @@
       renderSide(true); saveState();
     }
 
+    function getTribReqStatus(d) {
+      const rm = REALMS[d.realm];
+      if (!rm || d.realm >= REALMS.length - 1) return { ok: false, missing: ['已达真仙圆满'] };
+      const missing = [];
+      if (d.exp < rm.exp) missing.push(`修为 ${fmt(d.exp)}/${fmt(rm.exp)}`);
+      if ((state.sectLv || 1) < (rm.minSectLv || 1)) missing.push(`宗门需Lv.${rm.minSectLv}`);
+      if (state.essence < (rm.tribEss || 0)) missing.push(`💎${fmt(rm.tribEss)}`);
+      if (state.herb < (rm.tribHerb || 0)) missing.push(`🌿${rm.tribHerb}`);
+      if (state.pill < (rm.tribPills || 0)) missing.push(`⚗️${rm.tribPills}丹`);
+      return { ok: missing.length === 0, missing };
+    }
+
     function tribulateDisciple(id) {
       const d = state.disciples.find(x => x.id === id);
       if (!d || d.realm >= REALMS.length - 1) return;
       const rm = REALMS[d.realm];
-      const need = rm.exp;
-      if (d.exp < need) { showToast('修为尚未圆满！'); return; }
-      const pillNeed = rm.tribPills || 2;
-      const usePill = state.pill >= pillNeed;
-      if (usePill) state.pill -= pillNeed;
+      const chk = getTribReqStatus(d);
+      if (!chk.ok) {
+        showToast(`突破【${REALMS[d.realm + 1].name}】尚未达标：${chk.missing.join(' ｜ ')}`);
+        return;
+      }
+      // 严禁0丹白嫖渡劫！真实消耗破境灵髓 + 灵草 + 灵丹（强力消耗后期溢出资源！）
+      if (rm.tribEss) state.essence = Math.max(0, state.essence - rm.tribEss);
+      if (rm.tribHerb) state.herb = Math.max(0, state.herb - rm.tribHerb);
+      if (rm.tribPills) state.pill = Math.max(0, state.pill - rm.tribPills);
       const wellB = Math.min(0.18, countAllBuilding('well') * 0.03 + countAllBuilding('soul_kiln') * 0.05);
-      const chance = Math.min(0.98, 0.74 + (usePill ? 0.18 : 0) + (getTrait(d.trait).tribBonus || 0) + wellB);
+      const chance = Math.min(0.98, 0.84 + (getTrait(d.trait).tribBonus || 0) + wellB);
 
       lightnings.push({ x: d.x, y: d.y, life: 0.75 });
       screenShake = 0.45;
@@ -3900,15 +3918,17 @@
 
       if (Math.random() < chance) {
         d.realm += 1; d.exp = 0;
+        invalidatePerfCache();
         d.bubble = `突破${REALMS[d.realm].name}啦!`; d.bubbleT = 3.2;
         addFloat(d.x, d.y - 0.7, `⚡渡劫成功·${REALMS[d.realm].name}!`, '#f4b942', true);
-        showToast(`⚡ 天雷落尽！【${d.name}】突破至【${REALMS[d.realm].name}期】！`);
+        showToast(`⚡ 天雷落尽！【${d.name}】突破至【${REALMS[d.realm].name}期】！注意月俸已升至 -${fmt(REALMS[d.realm].upkeepEss)}💎/s！`);
+        checkCivProgress();
       } else {
-        d.exp = Math.floor(need * 0.65);
+        d.exp = Math.floor(rm.exp * 0.72);
         d.bubble = '差点被劈焦...'; d.bubbleT = 2.6;
         addFloat(d.x, d.y - 0.6, '⚡渡劫受挫', '#f26457', true);
       }
-      renderSide(true); saveState();
+      renderSide(true); updateHUD(); saveState();
     }
 
     function sellAllPills() {
@@ -6605,7 +6625,12 @@
           const wp = d.weaponId ? artMap.get(d.weaponId) : null;
           const rl = d.relicId ? artMap.get(d.relicId) : null;
           const isMaxRealm = d.realm >= REALMS.length - 1;
+          const tChk = isMaxRealm ? { ok: false, missing: [] } : getTribReqStatus(d);
           const canTrib = !isMaxRealm && d.exp >= rm.exp;
+          const tribLabel = (state.sectLv || 1) < (rm.minSectLv || 1)
+            ? `🔒需Lv.${rm.minSectLv}`
+            : `⚡渡劫(${fmt(rm.tribEss || 0)}+${rm.tribPills || 2}丹)`;
+          const tribTip = tChk.ok ? `满足突破【${REALMS[d.realm + 1]?.name}】全部条件，点击劈雷渡劫！` : `渡劫缺：${tChk.missing.join('、')}`;
           const pct = isMaxRealm ? 100 : Math.min(100, Math.floor((d.exp / rm.exp) * 100));
           const curHp = Math.ceil(d.hp !== undefined ? Math.min(ds.hp, d.hp) : ds.hp);
           return `
@@ -6634,7 +6659,7 @@
                       <button class="btn" style="padding:3px 6px;font-size:10.5px;" onclick="feedDisciple('${d.id}',1)">⚗️喂丹</button>
                       <button class="btn" style="padding:3px 6px;font-size:10.5px;" onclick="feedDisciple('${d.id}',10)">⚗️×10</button>
                       <button class="btn" style="padding:3px 6px;font-size:10.5px;" onclick="feedDisciple('${d.id}',999999)">⚗️喂满</button>
-                      <button class="btn ${canTrib ? 'btn-gold' : ''}" style="padding:3px 7px;font-size:10.5px;" ${canTrib ? '' : 'disabled'} onclick="tribulateDisciple('${d.id}')">⚡渡劫(${rm.tribPills || 2}丹)</button>
+                      <button class="btn ${tChk.ok ? 'btn-gold' : ''}" style="padding:3px 7px;font-size:10.5px;" ${canTrib ? '' : 'disabled'} onclick="tribulateDisciple('${d.id}')" title="${tribTip}">${tribLabel}</button>
                     ` : `<span style="font-size:11px;color:var(--gold);font-weight:800;">👑 ${rm.name}老祖（圆满）</span>`}
                     ${state.disciples.length > 1 ? `<button class="btn" style="padding:2px 6px;font-size:10px;margin-left:auto;color:#ff9c94;" onclick="dismissDisciple('${d.id}')" title="遣散弟子可立刻减轻宗门月俸开销，法宝自动卸回库中">👋遣散</button>` : ''}
                   </div>
@@ -9433,7 +9458,7 @@
       let maxExpShown = 0;
       state.disciples.forEach(d => {
         if (d.realm < REALMS.length - 1) {
-          const dExp = Math.min(Math.floor(REALMS[d.realm].exp * 0.85), Math.floor(baseOffExp * (1 + d.realm * 0.55)));
+          const dExp = Math.min(Math.floor(REALMS[d.realm].exp * 0.35), Math.floor(baseOffExp * (1 + d.realm * 0.35)));
           d.exp = Math.min(REALMS[d.realm].exp, d.exp + dExp);
           if (dExp > maxExpShown) maxExpShown = dExp;
         }
@@ -9455,7 +9480,7 @@
        ===================================================================== */
     const ALCH_RECIPES = [
       { id: 'pill_batch', name: '⚗️ 聚元回春丹炉', herb: 24, essMult: 10, pillCost: 0, desc: '消耗 24🌿灵草+丹火灵髓 → 控火炼出 6~20 枚宗门灵丹（完美控火大赚，防无脑套利！）' },
-      { id: 'realm_pill', name: '⚡ 九转破境金丹', herb: 40, essMult: 12, pillCost: 0, desc: '消耗 40🌿灵草+灵髓 → 为首位未满境界主力弟子灌注 22%~48% 巨额修为！' },
+      { id: 'realm_pill', name: '⚡ 九转破境金丹', herb: 45, essMult: 16, pillCost: 4, desc: '消耗 45🌿+4⚗️+灵髓 → 为首位未满境界弟子灌注 6%~18% 境界修为（稳步破境不速成！）' },
       { id: 'body_pill', name: '🛡️ 淬体玄罡圣丹', herb: 65, essMult: 24, pillCost: 0, desc: '消耗 65🌿灵草+灵髓 → 永久提升全宗 +2% 战力光环（最高+40%）并赠秘境丹符！' },
       { id: 'saint_pill', name: '👑 鸿蒙造化天丹', herb: 110, essMult: 48, pillCost: 8, desc: '消耗 110🌿+8⚗️+灵髓 → 以丹炼器！保底玄品，大圆满高概率直出地/仙品法宝或绝学！' }
     ];
@@ -9617,13 +9642,13 @@
         rewLines.push(`⚗️ 炼成宗门灵丹 <b>+${gain} 枚</b>！`);
       } else if (rec.id === 'realm_pill') {
         const cand = state.disciples.find(d => d.realm < REALMS.length - 1);
-        const pct = Math.min(0.55, 0.18 * mult);
+        const pct = Math.min(0.18, 0.06 * mult);
         if (cand) {
-          const g = Math.max(60, Math.floor(REALMS[cand.realm].exp * pct));
+          const g = Math.max(45, Math.floor(REALMS[cand.realm].exp * pct));
           cand.exp = Math.min(REALMS[cand.realm].exp, cand.exp + g);
-          rewLines.push(`⚡ 主力弟子【${cand.name}】吞服金丹，修为暴涨 <b>+${fmt(g)}</b>！`);
+          rewLines.push(`⚡ 主力弟子【${cand.name}】吞服金丹，修为精进 <b>+${fmt(g)}</b>（+${Math.round(pct * 100)}%）！`);
         }
-        const extraP = Math.floor(4 * mult);
+        const extraP = Math.floor(2 * mult);
         addRes(0, 0, extraP, 1.35);
         rewLines.push(`⚗️ 副产灵丹 <b>+${extraP}</b>`);
       } else if (rec.id === 'body_pill') {
