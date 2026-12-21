@@ -1678,9 +1678,9 @@
     const GRID = 9;
     const SAVE_KEY = 'huitu_pixel_v2';
     const SEASON_SEC = 300; // 每季 5 分钟 → 完整 1 年 = 20 分钟（稳健修仙节奏！）
-    const MAP2_COST = 1400000;
-    const MAP3_COST = 420000000;
-    const STAR_MULT = [1, 1, 2.1, 4.5, 9.8, 22.0];
+    const MAP2_COST = 320000000;
+    const MAP3_COST = 95000000000;
+    const STAR_MULT = [1, 1, 1.75, 3.0, 5.2, 8.8];
     const TOWER_SEAL_BONUSES = [
       { rate: 0, dgPow: 0, name: '未破塔' },
       { rate: 0.30, dgPow: 0.15, name: '一幕·血月破塔印' },
@@ -1767,15 +1767,15 @@
       }
     ];
 
-    // 宗门等级体系（7阶终极飞升线：普通玩家约3天72h通关，熟练利用爬塔印记/仙阵/单人秘境可压缩至约1.5天36h！）
+    // 宗门等级体系（真·3天72h通关曲线：一图贯穿第1天，二图第2天，三图第3天；绝不会半小时通一图！）
     const SECT_LEVELS = [
       { lv: 1, name: '荒山草堂', cap: 3, cost: 0, spdBonus: 0, rateBonus: 0, reqDesc: '初始山门' },
-      { lv: 2, name: '青云外门', cap: 5, cost: 5500, repReq: 20, spdBonus: 0.12, rateBonus: 0.15, reqDesc: '灵髓 5,500 + 声望 20' },
-      { lv: 3, name: '灵脉福地', cap: 8, cost: 85000, repReq: 85, spdBonus: 0.25, rateBonus: 0.34, reqDesc: '灵髓 8.5万 + 声望 85' },
-      { lv: 4, name: '洞天大宗', cap: 12, cost: 820000, repReq: 220, towerOrFloor: { act: 1, floor: 3 }, spdBonus: 0.40, rateBonus: 0.65, reqDesc: '声望220 + 通天塔1幕或秘境3层' },
-      { lv: 5, name: '悬镜仙门', cap: 16, cost: 14000000, repReq: 560, needMap2: true, spdBonus: 0.58, rateBonus: 1.10, reqDesc: '声望560 + 开启二图【悬镜丹阁】' },
-      { lv: 6, name: '九霄道统', cap: 21, cost: 280000000, repReq: 1400, towerReq: 2, floorReq: 6, spdBonus: 0.82, rateBonus: 1.80, reqDesc: '声望1400 + 通天塔2幕 + 秘境6层' },
-      { lv: 7, name: '太虚仙庭·终极飞升', cap: 28, cost: 65000000000, repReq: 3400, needMap3: true, towerReq: 3, floorReq: 10, spdBonus: 1.20, rateBonus: 3.10, reqDesc: '三图【无目仙渊】+通天塔3幕+秘境10层' }
+      { lv: 2, name: '青云外门', cap: 5, cost: 32000, repReq: 45, spdBonus: 0.12, rateBonus: 0.14, reqDesc: '灵髓 3.2万 + 声望 45' },
+      { lv: 3, name: '灵脉福地', cap: 8, cost: 2200000, repReq: 170, spdBonus: 0.24, rateBonus: 0.30, reqDesc: '灵髓 220万 + 声望 170' },
+      { lv: 4, name: '洞天大宗', cap: 12, cost: 110000000, repReq: 450, towerOrFloor: { act: 1, floor: 3 }, spdBonus: 0.38, rateBonus: 0.55, reqDesc: '灵髓 1.1亿 + 声望450 + 通天塔1幕或秘境3层' },
+      { lv: 5, name: '悬镜仙门', cap: 16, cost: 1600000000, repReq: 950, needMap2: true, spdBonus: 0.54, rateBonus: 0.90, reqDesc: '灵髓 16亿 + 声望950 + 开启二图【悬镜丹阁】' },
+      { lv: 6, name: '九霄道统', cap: 21, cost: 38000000000, repReq: 1900, towerReq: 2, floorReq: 6, spdBonus: 0.76, rateBonus: 1.45, reqDesc: '灵髓 380亿 + 声望1900 + 通天塔2幕 + 秘境6层' },
+      { lv: 7, name: '太虚仙庭·终极飞升', cap: 28, cost: 3200000000000, repReq: 3800, needMap3: true, towerReq: 3, floorReq: 10, spdBonus: 1.10, rateBonus: 2.40, reqDesc: '3.2兆灵髓 + 三图【无目仙渊】+通天塔3幕+秘境10层' }
     ];
 
     // 完整十一重正统修仙境界体系（凡躯→炼气→筑基→金丹→元婴→化神→炼虚→合体→大乘→渡劫→真仙！）
@@ -1876,40 +1876,40 @@
     const NAMES = ['清寒','无涯','子墨','长风','明月','青莲','疏影','扶摇','尘心','知秋','问剑','景行','归尘','玉衡'];
     const CHAT_BUBBLES = ['我去收菜啦!', '灵气好浓!', '刚炼出好丹!', '这法宝真顺手!', '宗门越来越旺!', '准备突破~', '妖王休想进门!'];
 
-    // 部落冲突式宗门大本营基础三资源库容（每级保底库容严格高于下一阶晋升费用，绝不卡死！）
+    // 部落冲突式宗门大本营基础三资源库容（每级保底库容严格高于下一阶晋升与开图费用，绝不卡死！）
     const SECT_BASE_CAPS = [
-      { ess: 7500, herb: 220, pill: 55 },
-      { ess: 115000, herb: 650, pill: 160 },
-      { ess: 1100000, herb: 2000, pill: 500 },
-      { ess: 20000000, herb: 6800, pill: 1600 },
-      { ess: 420000000, herb: 25000, pill: 5800 },
-      { ess: 90000000000, herb: 95000, pill: 22000 },
-      { ess: 1000000000000, herb: 380000, pill: 95000 }
+      { ess: 60000, herb: 240, pill: 60 },
+      { ess: 3600000, herb: 720, pill: 180 },
+      { ess: 180000000, herb: 2200, pill: 550 },
+      { ess: 3000000000, herb: 7200, pill: 1800 },
+      { ess: 100000000000, herb: 26000, pill: 6500 },
+      { ess: 8000000000000, herb: 100000, pill: 25000 },
+      { ess: 200000000000000, herb: 400000, pill: 100000 }
     ];
 
     const BUILDINGS = {
       0: [
-        { id: 'field', name: '青云灵田', cost: 25, rate: 2.0, herbRate: 1.1, ripeSec: 10.5, role: 'herb', collector: true, capByLv: [3, 5, 7, 9, 11, 13, 16], funcTag: '🌿主产灵草(满熟停产待收)', desc: '采集器：主产灵草与灵髓，成熟满仓后暂停产出，需像素弟子跑来收割！' },
-        { id: 'woodshed', name: '松木柴房', cost: 140, rate: 7.5, herbRate: 0.35, ripeSec: 12.5, role: 'wood', herbCap: 260, capByLv: [2, 3, 4, 5, 6, 7, 8], funcTag: '📦灵草仓+修城降价6%', desc: '灵草仓库：按星级大幅扩容【🌿灵草上限】，每座降修城费 6%（最高45%）！' },
-        { id: 'well', name: '灵泉井台', cost: 650, rate: 24, ripeSec: 14.0, role: 'aura', auraCross: 0.45, capByLv: [2, 3, 4, 5, 6, 7, 8], funcTag: '💧十字+45%+守城回血/渡劫', desc: '功能光环：十字4格产速+45%，攻城全员回血+1.8%/s，渡劫率+3%，弟子血+5%！' },
-        { id: 'furnace', name: '废炉丹坪', cost: 2400, rate: 65, consumesHerb: 1.6, pillRate: 0.55, ripeSec: 15.5, role: 'pill', collector: true, pillCap: 65, capByLv: [2, 3, 4, 5, 6, 7, 9], funcTag: '⚗️炼丹坊+灵丹仓(满停产)', desc: '耗灵草炼灵丹并扩容【⚗️灵丹上限】，满炉后需弟子及时收取！' },
-        { id: 'market', name: '外门坊市', cost: 11000, rate: 210, sellsPill: 1.1, ripeSec: 16.5, role: 'sell', essCap: 18000, capByLv: [2, 3, 4, 5, 6, 7, 8], funcTag: '🏦灵髓宝库+自动售丹', desc: '宗门金库：按星级巨幅扩容【💎灵髓上限】，并自动高价售卖库存灵丹！' },
-        { id: 'library', name: '聚宝藏经阁', cost: 62000, rate: 820, ripeSec: 18.0, role: 'aura8', auraAll: 0.35, capByLv: [0, 2, 3, 4, 5, 6, 7], funcTag: '📚功法降价5%+修为加速', desc: '周围8格+35%！每座降【📜功法】升级灵髓费5%(最高35%)，弟子修为涨速+12%！' },
-        { id: 'tower', name: '青云镇魔塔', cost: 260000, rate: 2400, ripeSec: 16.0, role: 'defense', atk: 70, capByLv: [2, 3, 4, 5, 6, 7, 9], funcTag: '🏹城防雷塔+全建筑耐久+8%', desc: '高频符雷炮塔猛轰攻城妖王，每座永久提升全宗建筑耐久上限 +8%！' }
+        { id: 'field', name: '青云灵田', cost: 35, rate: 0.8, herbRate: 0.9, ripeSec: 12.0, role: 'herb', collector: true, capByLv: [3, 5, 7, 9, 11, 13, 16], funcTag: '🌿主产灵草(满熟停产待收)', desc: '采集器：主产灵草与灵髓，成熟满仓后暂停产出，需像素弟子跑来收割！' },
+        { id: 'woodshed', name: '松木柴房', cost: 400, rate: 2.6, herbRate: 0.3, ripeSec: 14.0, role: 'wood', herbCap: 280, capByLv: [2, 3, 4, 5, 6, 7, 8], funcTag: '📦灵草仓+修城降价6%', desc: '灵草仓库：按星级大幅扩容【🌿灵草上限】，每座降修城费 6%（最高45%）！' },
+        { id: 'well', name: '灵泉井台', cost: 5200, rate: 9.0, ripeSec: 16.0, role: 'aura', auraCross: 0.40, capByLv: [2, 3, 4, 5, 6, 7, 8], funcTag: '💧十字+40%+守城回血/渡劫', desc: '功能光环：十字4格产速+40%，攻城全员回血+1.8%/s，渡劫率+3%，弟子血+5%！' },
+        { id: 'furnace', name: '废炉丹坪', cost: 65000, rate: 30, consumesHerb: 1.5, pillRate: 0.48, ripeSec: 17.5, role: 'pill', collector: true, pillCap: 70, capByLv: [2, 3, 4, 5, 6, 7, 9], funcTag: '⚗️炼丹坊+灵丹仓(满停产)', desc: '耗灵草炼灵丹并扩容【⚗️灵丹上限】，满炉后需弟子及时收取！' },
+        { id: 'market', name: '外门坊市', cost: 780000, rate: 105, sellsPill: 1.0, ripeSec: 19.0, role: 'sell', essCap: 2000000, capByLv: [2, 3, 4, 5, 6, 7, 8], funcTag: '🏦灵髓宝库+自动售丹', desc: '宗门金库：按星级巨幅扩容【💎灵髓上限】，并自动高价售卖库存灵丹！' },
+        { id: 'library', name: '聚宝藏经阁', cost: 9200000, rate: 360, ripeSec: 21.0, role: 'aura8', auraAll: 0.30, capByLv: [0, 2, 3, 4, 5, 6, 7], funcTag: '📚功法降价5%+修为加速', desc: '周围8格+30%！每座降【📜功法】升级灵髓费5%(最高35%)，弟子修为涨速+12%！' },
+        { id: 'tower', name: '青云镇魔塔', cost: 95000000, rate: 1250, ripeSec: 19.0, role: 'defense', atk: 70, capByLv: [2, 3, 4, 5, 6, 7, 9], funcTag: '🏹城防雷塔+全建筑耐久+8%', desc: '高频符雷炮塔猛轰攻城妖王，每座永久提升全宗建筑耐久上限 +8%！' }
       ],
       1: [
-        { id: 'elixir_lab', name: '玄晶丹房', cost: 600000, rate: 4000, pillRate: 1.6, ripeSec: 12.5, role: 'pill', collector: true, pillCap: 380, capByLv: [0, 0, 0, 3, 5, 7, 9], funcTag: '⚗️高阶丹炉+大型灵丹仓', desc: '内门仙房：高产灵丹并按星级巨幅扩容【⚗️灵丹上限】！' },
-        { id: 'mirror_eye', name: '悬镜阵眼', cost: 2800000, rate: 14000, ripeSec: 14.0, role: 'aura', auraCross: 0.60, atk: 210, capByLv: [0, 0, 0, 2, 4, 5, 7], funcTag: '🔮激光塔+十字60%+破甲5%', desc: '十字仙阵+60%、折射剑气守城，每座永久增加弟子破甲 +5%！' },
-        { id: 'soul_kiln', name: '太虚炼魂炉', cost: 12000000, rate: 48000, pillRate: 3.8, ripeSec: 15.5, role: 'pill', collector: true, pillCap: 750, capByLv: [0, 0, 0, 2, 4, 6, 8], funcTag: '🔥极速生髓+渡劫+5%', desc: '高产灵髓灵丹，每座提升全宗弟子劈雷渡劫成功率 +5%！' },
-        { id: 'stele', name: '九霄灵脉碑', cost: 55000000, rate: 175000, ripeSec: 16.5, role: 'aura8', auraAll: 0.45, essCap: 8000000, capByLv: [0, 0, 0, 2, 3, 5, 6], funcTag: '🏦巨型灵髓宝库+8格45%', desc: '内门至高金库！周围8格+45%，按星级提供数千万至数亿【💎灵髓上限】！' },
-        { id: 'immortal_hall', name: '通天飞升殿', cost: 260000000, rate: 680000, ripeSec: 16.0, role: 'defense', atk: 1100, essCap: 50000000, capByLv: [0, 0, 0, 2, 3, 5, 6], funcTag: '🏛️重炮+全宗战力+6%', desc: '内门重型城防奇迹：镇压高阶妖王，每座为全宗提供 +6% 总战力光环！' }
+        { id: 'elixir_lab', name: '玄晶丹房', cost: 260000000, rate: 6500, pillRate: 1.5, ripeSec: 14.5, role: 'pill', collector: true, pillCap: 400, capByLv: [0, 0, 0, 3, 5, 7, 9], funcTag: '⚗️高阶丹炉+大型灵丹仓', desc: '内门仙房：高产灵丹并按星级巨幅扩容【⚗️灵丹上限】！' },
+        { id: 'mirror_eye', name: '悬镜阵眼', cost: 1800000000, rate: 24000, ripeSec: 16.5, role: 'aura', auraCross: 0.50, atk: 210, capByLv: [0, 0, 0, 2, 4, 5, 7], funcTag: '🔮激光塔+十字50%+破甲5%', desc: '十字仙阵+50%、折射剑气守城，每座永久增加弟子破甲 +5%！' },
+        { id: 'soul_kiln', name: '太虚炼魂炉', cost: 12000000000, rate: 88000, pillRate: 3.6, ripeSec: 18.0, role: 'pill', collector: true, pillCap: 800, capByLv: [0, 0, 0, 2, 4, 6, 8], funcTag: '🔥极速生髓+渡劫+5%', desc: '高产灵髓灵丹，每座提升全宗弟子劈雷渡劫成功率 +5%！' },
+        { id: 'stele', name: '九霄灵脉碑', cost: 80000000000, rate: 320000, ripeSec: 19.5, role: 'aura8', auraAll: 0.40, essCap: 5000000000, capByLv: [0, 0, 0, 2, 3, 5, 6], funcTag: '🏦巨型灵髓宝库+8格40%', desc: '内门至高金库！周围8格+40%，按星级提供数十亿【💎灵髓上限】！' },
+        { id: 'immortal_hall', name: '通天飞升殿', cost: 550000000000, rate: 1200000, ripeSec: 19.0, role: 'defense', atk: 1100, essCap: 40000000000, capByLv: [0, 0, 0, 2, 3, 5, 6], funcTag: '🏛️重炮+全宗战力+6%', desc: '内门重型城防奇迹：镇压高阶妖王，每座为全宗提供 +6% 总战力光环！' }
       ],
       2: [
-        { id: 'star_well', name: '星辰聚灵井', cost: 180000000, rate: 420000, ripeSec: 13.5, role: 'aura', auraCross: 0.70, capByLv: [0, 0, 0, 0, 0, 3, 6], funcTag: '🌟十字70%+结界时长+15s', desc: '引星河灌注，十字+70%，每座使护山结界休整时间永久 +15 秒！' },
-        { id: 'void_cauldron', name: '九幽炼神鼎', cost: 850000000, rate: 1650000, pillRate: 10, ripeSec: 15.0, role: 'pill', collector: true, pillCap: 4200, capByLv: [0, 0, 0, 0, 0, 3, 6], funcTag: '🏺终极丹炉+巨量丹仓', desc: '狂产灵髓与极品灵丹，按星级提供万级【⚗️灵丹上限】！' },
-        { id: 'tai_array', name: '太虚星阵盘', cost: 4200000000, rate: 6500000, ripeSec: 16.0, role: 'aura8', auraAll: 0.65, capByLv: [0, 0, 0, 0, 0, 3, 5], funcTag: '☯️8格65%+全员暴击+3%', desc: '三图摆阵核心！周围8格+65%，每座永久提升全员暴击率 +3%！' },
-        { id: 'abyss_stele', name: '万古镇渊碑', cost: 20000000000, rate: 24000000, ripeSec: 17.0, role: 'defense', atk: 4200, essCap: 2500000000, capByLv: [0, 0, 0, 0, 0, 3, 5], funcTag: '🏦星渊金库+超强雷塔', desc: '提供百亿级【💎灵髓上限】与毁灭级星渊守城天雷！' },
-        { id: 'hongmeng_palace', name: '鸿蒙飞升天宫', cost: 95000000000, rate: 85000000, ripeSec: 17.0, role: 'defense', atk: 9800, essCap: 18000000000, herbCap: 18000, pillCap: 15000, capByLv: [0, 0, 0, 0, 0, 2, 5], funcTag: '👑终极奇观+战力+12%+全库容', desc: '三图至高奇观！巨幅提升三资源库容，每座赋予全宗 +12% 终极战力光环！' }
+        { id: 'star_well', name: '星辰聚灵井', cost: 120000000000, rate: 1100000, ripeSec: 15.5, role: 'aura', auraCross: 0.60, capByLv: [0, 0, 0, 0, 0, 3, 6], funcTag: '🌟十字60%+结界时长+15s', desc: '引星河灌注，十字+60%，每座使护山结界休整时间永久 +15 秒！' },
+        { id: 'void_cauldron', name: '九幽炼神鼎', cost: 820000000000, rate: 4200000, pillRate: 9.5, ripeSec: 17.5, role: 'pill', collector: true, pillCap: 4500, capByLv: [0, 0, 0, 0, 0, 3, 6], funcTag: '🏺终极丹炉+巨量丹仓', desc: '狂产灵髓与极品灵丹，按星级提供万级【⚗️灵丹上限】！' },
+        { id: 'tai_array', name: '太虚星阵盘', cost: 5600000000000, rate: 16000000, ripeSec: 19.0, role: 'aura8', auraAll: 0.55, capByLv: [0, 0, 0, 0, 0, 3, 5], funcTag: '☯️8格55%+全员暴击+3%', desc: '三图摆阵核心！周围8格+55%，每座永久提升全员暴击率 +3%！' },
+        { id: 'abyss_stele', name: '万古镇渊碑', cost: 38000000000000, rate: 60000000, ripeSec: 20.0, role: 'defense', atk: 4200, essCap: 4000000000000, capByLv: [0, 0, 0, 0, 0, 3, 5], funcTag: '🏦星渊金库+超强雷塔', desc: '提供兆级【💎灵髓上限】与毁灭级星渊守城天雷！' },
+        { id: 'hongmeng_palace', name: '鸿蒙飞升天宫', cost: 260000000000000, rate: 230000000, ripeSec: 20.0, role: 'defense', atk: 9800, essCap: 30000000000000, herbCap: 20000, pillCap: 16000, capByLv: [0, 0, 0, 0, 0, 2, 5], funcTag: '👑终极奇观+战力+12%+全库容', desc: '三图至高奇观！巨幅提升三资源库容，每座赋予全宗 +12% 终极战力光环！' }
       ]
     };
     const ALL_BLDS = [...BUILDINGS[0], ...BUILDINGS[1], ...BUILDINGS[2]];
@@ -1925,9 +1925,9 @@
     ];
 
     const TECHS = [
-      { id: 'rate', name: '全宗聚灵大法', baseCost: 240, scale: 3.45, maxLv: 30, desc: '三洞天所有建筑每秒灵髓产速永久 +24%' },
+      { id: 'rate', name: '全宗聚灵大法', baseCost: 240, scale: 3.45, maxLv: 30, desc: '三洞天所有建筑每秒灵髓产速永久 +12%' },
       { id: 'step', name: '弟子神行步法', baseCost: 300, scale: 3.35, maxLv: 22, desc: '全体像素弟子移动与跑图收菜速度 +16%！' },
-      { id: 'pill_val', name: '丹药提纯秘方', baseCost: 380, scale: 3.45, maxLv: 22, desc: '坊市与手动售丹单价永久 +38%' },
+      { id: 'pill_val', name: '丹药提纯秘方', baseCost: 380, scale: 3.45, maxLv: 22, desc: '坊市与手动售丹单价永久 +30%' },
       { id: 'ripe', name: '缩地催熟阵法', baseCost: 460, scale: 3.55, maxLv: 18, desc: '建筑成熟速度 +16%，弟子收菜红利 +24%' },
       { id: 'sword', name: '宗门护山剑意', baseCost: 600, scale: 3.25, maxLv: 28, desc: '弟子攻击与镇魔塔战力永久 +16%/+25%' },
       { id: 'offline', name: '闭关聚灵秘术', baseCost: 680, scale: 3.35, maxLv: 10, desc: '离线闭关收益效率永久 +5%（初始65%，满级115%）！' }
@@ -1943,7 +1943,7 @@
     const WHEEL_PRIZES = [
       { id: 'gold', label: '灵髓暴击', emoji: '💎', color: '#f7df96', w: 20 },
       { id: 'artifact', label: '极品法宝', emoji: '🗡️', color: '#9cd6fa', w: 18 },
-      { id: 'tide', label: '灵潮×3', emoji: '🔥', color: '#f4b08a', w: 15 },
+      { id: 'tide', label: '灵潮×2.2', emoji: '🔥', color: '#f4b08a', w: 15 },
       { id: 'star', label: '建筑+1星', emoji: '⭐', color: '#d7b8fa', w: 13 },
       { id: 'pills', label: '上品灵丹', emoji: '⚗️', color: '#f5b8d0', w: 12 },
       { id: 'land', label: '破禁扩地', emoji: '🗺️', color: '#a8ebb9', w: 11 },
@@ -1952,18 +1952,18 @@
     ];
 
     const QUESTS = [
-      { id: 'q1', text: '按住一块 1★ 灵田【拖到另一块 1★ 灵田上】直接合成 2★！', check: s => s.maps[0].some(t => t.star >= 2), rew: { essence: 180, ticket: 1 } },
-      { id: 'q2', text: '招募第 3 名像素弟子，感受弟子越多收菜越快！', check: s => s.disciples.length >= 3, rew: { essence: 420, ticket: 1 } },
-      { id: 'q3', text: '在「🗡️法宝」栏锻造法宝并给弟子装备上！', check: s => s.disciples.some(d => d.weaponId || d.relicId), rew: { essence: 850, pill: 6, ticket: 2 } },
-      { id: 'q4', text: '升级宗门至 Lv.2「青云外门」（人数上限 3→5人）！', check: s => s.sectLv >= 2, rew: { essence: 2800, ticket: 2 } },
-      { id: 'q5', text: '点击右下角「👹 妖王侦察/攻城」击杀 1 只攻城 Boss 爆法宝！', check: s => s.bossesKilled >= 1, rew: { essence: 7500, ticket: 2 } },
-      { id: 'q6', text: '进入「🗼 通天塔」挑战肉鸽爬塔并通关第 1 幕（10层血月妖狼王）！', check: s => (s.towerBestAct || 0) >= 1, rew: { essence: 52000, ticket: 4, contrib: 80 } },
-      { id: 'q7', text: '点亮「活水药园」并晋升宗门 Lv.4，开启二图【🏯 悬镜丹阁】！', check: s => s.map2Unlocked && !!s.unlockedCombos['c_garden'], rew: { essence: 380000, ticket: 5 } },
-      { id: 'q8', text: '手操弟子打通「⚔️ 秘境第 5 层」，收集秘境绝学功法！', check: s => (s.maxFloor || 1) >= 6, rew: { essence: 2200000, ticket: 6, contrib: 150 } },
-      { id: 'q9', text: '在「🗼 通天塔」征服第 2 幕（20层腐毒炼丹魔），点亮二幕印记！', check: s => (s.towerBestAct || 0) >= 2, rew: { essence: 15000000, ticket: 8, contrib: 260 } },
-      { id: 'q10', text: '晋升宗门 Lv.6「九霄道统」，开启三图【🌌 无目仙渊】！', check: s => s.map3Unlocked, rew: { essence: 110000000, ticket: 10 } },
-      { id: 'q11', text: '在「🗼 通天塔」全通第 3 幕（30层渊雷苍龙），加冕通天圣尊！', check: s => (s.towerBestAct || 0) >= 3, rew: { essence: 780000000, ticket: 15, contrib: 500 } },
-      { id: 'q12', text: '【终极飞升】晋升宗门至 Lv.7「太虚仙庭」，完成三天修仙大业！', check: s => s.sectLv >= 7, rew: { essence: 8000000000, ticket: 30, contrib: 1000 } }
+      { id: 'q1', text: '按住一块 1★ 灵田【拖到另一块 1★ 灵田上】直接合成 2★！', check: s => s.maps[0].some(t => t.star >= 2), rew: { essence: 220, ticket: 1 } },
+      { id: 'q2', text: '招募第 3 名像素弟子，感受弟子越多收菜越快！', check: s => s.disciples.length >= 3, rew: { essence: 650, ticket: 1 } },
+      { id: 'q3', text: '在「🗡️法宝」栏锻造法宝并给弟子装备上！', check: s => s.disciples.some(d => d.weaponId || d.relicId), rew: { essence: 1600, pill: 5, ticket: 2 } },
+      { id: 'q4', text: '升级宗门至 Lv.2「青云外门」（人数上限 3→5人）！', check: s => s.sectLv >= 2, rew: { essence: 10000, ticket: 2 } },
+      { id: 'q5', text: '点击右下角「👹 妖王侦察/攻城」击杀 1 只攻城 Boss 爆法宝！', check: s => s.bossesKilled >= 1, rew: { essence: 35000, ticket: 2 } },
+      { id: 'q6', text: '进入「🗼 通天塔」挑战肉鸽爬塔并通关第 1 幕（10层血月妖狼王）！', check: s => (s.towerBestAct || 0) >= 1, rew: { essence: 300000, ticket: 4, contrib: 80 } },
+      { id: 'q7', text: '点亮「活水药园」并晋升宗门 Lv.4，开启二图【🏯 悬镜丹阁】！', check: s => s.map2Unlocked && !!s.unlockedCombos['c_garden'], rew: { essence: 25000000, ticket: 5 } },
+      { id: 'q8', text: '手操弟子打通「⚔️ 秘境第 5 层」，收集秘境绝学功法！', check: s => (s.maxFloor || 1) >= 6, rew: { essence: 120000000, ticket: 6, contrib: 150 } },
+      { id: 'q9', text: '在「🗼 通天塔」征服第 2 幕（20层腐毒炼丹魔），点亮二幕印记！', check: s => (s.towerBestAct || 0) >= 2, rew: { essence: 1200000000, ticket: 8, contrib: 260 } },
+      { id: 'q10', text: '晋升宗门 Lv.6「九霄道统」，开启三图【🌌 无目仙渊】！', check: s => s.map3Unlocked, rew: { essence: 25000000000, ticket: 10 } },
+      { id: 'q11', text: '在「🗼 通天塔」全通第 3 幕（30层渊雷苍龙），加冕通天圣尊！', check: s => (s.towerBestAct || 0) >= 3, rew: { essence: 200000000000, ticket: 15, contrib: 500 } },
+      { id: 'q12', text: '【终极飞升】晋升宗门至 Lv.7「太虚仙庭」，完成三天修仙大业！', check: s => s.sectLv >= 7, rew: { essence: 500000000000, ticket: 30, contrib: 1000 } }
     ];
 
     /* =====================================================================
@@ -2432,7 +2432,7 @@
     function makeOrder(rate) {
       const wantPill = Math.random() < 0.48;
       const qty = wantPill ? (3 + Math.floor(Math.random() * 6)) : (12 + Math.floor(Math.random() * 24));
-      const baseVal = wantPill ? qty * getPillPrice() * 2.45 : Math.max(160, qty * 24 + rate * 20);
+      const baseVal = wantPill ? qty * getPillPrice() * 1.65 : Math.max(120, qty * 14 + rate * 10);
       return {
         id: 'ord_' + Math.random().toString(36).slice(2, 8),
         item: wantPill ? 'pill' : 'herb',
@@ -2951,19 +2951,19 @@
     }
 
     function getGlobalMult() {
-      // 行业防膨胀设计：同类产速词条归入同一个加算桶，彻底避免 8 乘区连乘爆炸！
-      const tech = (state.techs.rate || 0) * 0.24;
-      const sect = getSectInfo().rateBonus * 0.85;
-      const repBonus = Math.min(4.0, (state.rep || 0) * 0.0008); // 声望加算封顶 +400%
+      // 行业防膨胀设计：同类产速词条归入同一个加算桶，严控前期倍率防止30分钟速通一图！
+      const tech = (state.techs.rate || 0) * 0.12;
+      const sect = getSectInfo().rateBonus * 0.60;
+      const repBonus = Math.min(1.8, (state.rep || 0) * 0.00035); // 声望加算封顶 +180%
       const man = state.manuals || {};
-      const manBonus = (man.m_mana || 0) * 0.09 + (man.m_qingyun_sup || 0) * 0.14 + (man.m_chaos || 0) * 0.20 + (man.m_hongmeng_dao || 0) * 0.42;
-      const affixRateB = getSectEquippedAffixTotal('sectRate') / 100;
-      const disc = state.disciples.reduce((s, d) => s + REALMS[d.realm].rate, 0);
-      const stage = Math.min(2.5, (state.stage - 1) * 0.06);
+      const manBonus = (man.m_mana || 0) * 0.06 + (man.m_qingyun_sup || 0) * 0.09 + (man.m_chaos || 0) * 0.14 + (man.m_hongmeng_dao || 0) * 0.28;
+      const affixRateB = Math.min(2.4, getSectEquippedAffixTotal('sectRate') / 100);
+      const disc = state.disciples.reduce((s, d) => s + (REALMS[d.realm]?.rate || 0.05) * 0.45, 0);
+      const stage = Math.min(1.2, (state.stage - 1) * 0.03);
       const infraBucket = 1 + tech + sect + repBonus + manBonus + affixRateB + disc + stage;
       const towerMult = 1 + getTowerSeal().rate; // 稀缺独立乘区 1：通天塔印记
-      const tideMult = Date.now() < state.tideUntil ? 2.5 : 1; // 稀缺独立乘区 2：灵潮爆发
-      const paceBase = state.map3Unlocked ? 0.78 : 0.65;
+      const tideMult = Date.now() < state.tideUntil ? 2.2 : 1; // 稀缺独立乘区 2：灵潮爆发
+      const paceBase = state.map3Unlocked ? 0.62 : (state.map2Unlocked ? 0.48 : 0.42);
       return paceBase * infraBucket * towerMult * tideMult;
     }
 
@@ -2975,7 +2975,7 @@
     }
 
     function getPillPrice() {
-      return Math.floor(65 * (1 + (state.techs.pill_val || 0) * 0.38) * (1 + (state.stage - 1) * 0.08) * getSeason().tradeMult);
+      return Math.floor(42 * (1 + (state.techs.pill_val || 0) * 0.30) * (1 + (state.stage - 1) * 0.06) * getSeason().tradeMult);
     }
 
     function getTotalRate(forceFresh = false) {
@@ -3002,18 +3002,18 @@
     function getBuildCost(id) {
       const def = getDef(id);
       const cnt = getCurTiles().filter(t => t.buildingId === id).length;
-      return Math.floor(def.cost * Math.pow(1.28, cnt));
+      return Math.floor(def.cost * Math.pow(1.36, cnt));
     }
 
     function getLandCost(mapIdx = state.activeMap) {
       const extra = Math.max(0, state.maps[mapIdx].filter(t => t.unlocked).length - 9);
-      const base = mapIdx === 0 ? 90 : (mapIdx === 1 ? 320000 : 65000000);
-      return Math.floor(base * Math.pow(1.42, extra));
+      const base = mapIdx === 0 ? 160 : (mapIdx === 1 ? 35000000 : 60000000000);
+      return Math.floor(base * Math.pow(1.52, extra));
     }
 
     function getRecruitCost() {
       if (state.disciples.length === 0) return 0; // 若全员陨落，免费招1名新弟子防卡死
-      return Math.floor(380 * Math.pow(2.35, Math.max(0, state.disciples.length - 2)));
+      return Math.floor(480 * Math.pow(2.55, Math.max(0, state.disciples.length - 2)));
     }
 
     function getForgeCost() {
@@ -3035,8 +3035,8 @@
       const ds = getDiscipleStats(d);
       const tr = getTrait(d.trait);
       const isCrit = Math.random() < Math.min(0.85, 0.10 + (tr.luck || 0) + getDiscipleAffix(d, 'harvCrit') / 100);
-      const mult = (1 + (state.techs.ripe || 0) * 0.24) * ds.harvestYield * (isCrit ? 2.0 : 1);
-      const rew = Math.max(6, getTileEssenceRate(tiles, t) * 4.5 * mult);
+      const mult = (1 + (state.techs.ripe || 0) * 0.18) * ds.harvestYield * (isCrit ? 1.8 : 1);
+      const rew = Math.max(5, getTileEssenceRate(tiles, t) * 2.8 * mult);
 
       t.prog = 0;
       const herbAdd = def.herbRate ? Math.ceil(def.herbRate * 2.0 * (t.star || 1) * ds.harvestYield) : 0;
@@ -3983,14 +3983,14 @@
     function openWheelModal() {
       document.getElementById('wheel-modal').classList.add('open');
       drawWheel();
-      document.getElementById('wheel-tip').textContent = `优先消耗天机令（现有 ${state.tickets}）；无令时 ${fmt(Math.max(180, getTotalRate() * 32))} 灵髓/次`;
+      document.getElementById('wheel-tip').textContent = `优先消耗天机令（现有 ${state.tickets}）；无令时 ${fmt(Math.max(260, getTotalRate() * 65))} 灵髓/次`;
     }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
     function grantWheel(p) {
       const rate = Math.max(15, getTotalRate()) * getSeason().dropMult;
-      if (p.id === 'gold') { const g = rate * 48; addRes(g, 0, 0, 1.35); return `💎 灵髓 +${fmt(g)}`; }
-      if (p.id === 'tide') { state.tideUntil = Math.max(Date.now(), state.tideUntil) + 50000; return '🔥 全宗灵潮 ×2.5 (50秒)'; }
+      if (p.id === 'gold') { const g = rate * 32; addRes(g, 0, 0, 1.35); return `💎 灵髓 +${fmt(g)}`; }
+      if (p.id === 'tide') { state.tideUntil = Math.max(Date.now(), state.tideUntil) + 35000; return '🔥 全宗灵潮 ×2.2 (35秒)'; }
       if (p.id === 'pills') { addRes(0, 0, 10, 1.35); return '⚗️ 上品灵丹 +10'; }
       if (p.id === 'tickets') { state.tickets += 3; return '🎟️ 天机令 ×3'; }
       if (p.id === 'artifact' || p.id === 'ssr_art') {
@@ -3999,21 +3999,21 @@
         return `${a.emoji}[${RARITIES[a.rarity].name}]${a.name}`;
       }
       if (p.id === 'star') {
-        const list = getCurTiles().filter(t => t.buildingId && t.star < 5);
-        if (list.length) { const t = list[Math.floor(Math.random() * list.length)]; t.star++; t.prog = 1; return `⭐ ${getDef(t.buildingId).name}直升 ${t.star}★`; }
-        addRes(rate * 60, 0, 0, 1.35); return `⭐ 已满星折算 +${fmt(rate * 60)}`;
+        const list = getCurTiles().filter(t => t.buildingId && t.star < 4);
+        if (list.length) { const t = list[Math.floor(Math.random() * list.length)]; t.star++; t.prog = 1; invalidatePerfCache(); return `⭐ ${getDef(t.buildingId).name}直升 ${t.star}★`; }
+        addRes(rate * 40, 0, 0, 1.35); return `⭐ 高星折算 +${fmt(rate * 40)}`;
       }
       if (p.id === 'land') {
         const tiles = getCurTiles(), b = tiles.filter(t => isBuyable(tiles, t));
         if (b.length) { b[0].unlocked = true; openBlindBox(b[0]); return '🗺️ 免费破禁开 1 格盲盒！'; }
-        addRes(rate * 60, 0, 0, 1.35); return `🗺️ 折算 +${fmt(rate * 60)}`;
+        addRes(rate * 40, 0, 0, 1.35); return `🗺️ 折算 +${fmt(rate * 40)}`;
       }
       return '';
     }
 
     function spinWheel(times) {
       if (wheelSpinning) return;
-      const gCost = Math.max(180, Math.floor(getTotalRate() * 32));
+      const gCost = Math.max(260, Math.floor(getTotalRate() * 65));
       const useT = Math.min(state.tickets, times);
       const needG = (times - useT) * gCost;
       if (state.essence < needG) { showToast(`还差 ${fmt(needG - state.essence)} 灵髓！`); return; }
@@ -5894,7 +5894,7 @@
       else if (finalScore >= 1400 * df.mult * floorMult * rewShare) { grade = 'B'; gradeMult = 1.0; gradeCol = '#5cc8ff'; }
 
       const contribGain = Math.max(4, Math.floor(m.baseContrib * df.mult * floorMult * gradeMult * rewShare * (victory ? 1.45 : 0.35)));
-      const essenceGain = Math.max(120, Math.floor(getTotalRate() * (victory ? 30 : 2) * df.mult * floorMult * gradeMult * rewShare));
+      const essenceGain = Math.max(120, Math.floor(getTotalRate() * (victory ? 18 : 2) * df.mult * floorMult * gradeMult * rewShare));
       const herbGain = Math.floor((dg.lootHerb + (victory ? Math.floor(20 * fl * df.mult) : 0)) * rewShare);
       const pillGain = Math.floor((dg.lootPill + (victory ? Math.floor(6 * fl * df.mult) : 0)) * rewShare);
       const repGain = victory ? Math.max(1, Math.floor(24 * df.mult * floorMult * gradeMult * rewShare)) : 0;
@@ -6309,7 +6309,8 @@
       if (!t || !t.buildingId || (t.star || 1) >= 5) return 0;
       const def = getDef(t.buildingId);
       const cnt = getCurTiles().filter(x => x.buildingId === t.buildingId).length;
-      return Math.floor(def.cost * Math.pow(2.12, (t.star || 1) - 1) * Math.pow(1.20, Math.min(8, cnt)));
+      // 严防原地秒点5星导致经济雪崩：原地升星费用按 2.85^(星-1) 阶梯递增（拖拽合成更省钱，满限额时仍可直冲5★！）
+      return Math.floor(def.cost * Math.pow(3.20, (t.star || 1) - 1) * Math.pow(1.32, Math.min(8, cnt)) * 1.45);
     }
 
     function upgradeTileStar(idx) {
@@ -6710,9 +6711,9 @@
           const enemy = combatTargets[0];
           const dist = Math.hypot(enemy.x - d.x, enemy.y - d.y);
           if (dist > 1.35) {
-            const spd = ds.moveSpd * 1.25;
-            d.x += ((enemy.x - d.x) / dist) * spd * dt;
-            d.y += ((enemy.y - d.y) / dist) * spd * dt;
+            const cStep = Math.min(dist - 1.25, ds.moveSpd * 1.25 * dt);
+            d.x += ((enemy.x - d.x) / dist) * cStep;
+            d.y += ((enemy.y - d.y) / dist) * cStep;
           } else if (d.atkCd <= 0) {
             d.atkCd = 0.78;
             const el = getElem(d.elem);
@@ -6745,10 +6746,12 @@
             const ct = curTiles[ti];
             const tx = ct.c + 0.5, ty = ct.r + 0.5;
             const dist = Math.hypot(tx - d.x, ty - d.y);
-            if (dist > 0.22) {
-              d.x += ((tx - d.x) / dist) * ds.moveSpd * 1.15 * dt;
-              d.y += ((ty - d.y) / dist) * ds.moveSpd * 1.15 * dt;
+            const stepDist = ds.moveSpd * 1.15 * dt;
+            if (dist > Math.max(0.22, stepDist)) {
+              d.x += ((tx - d.x) / dist) * stepDist;
+              d.y += ((ty - d.y) / dist) * stepDist;
             } else {
+              d.x = tx; d.y = ty;
               discipleHarvestTile(d, state.activeMap, ti);
               d.targetTileIdx = null;
             }
@@ -6758,9 +6761,10 @@
         else {
           d.targetTileIdx = null;
           const dist = Math.hypot(d.tx - d.x, d.ty - d.y);
-          if (dist > 0.08) {
-            d.x += ((d.tx - d.x) / dist) * ds.moveSpd * 0.85 * dt;
-            d.y += ((d.ty - d.y) / dist) * ds.moveSpd * 0.85 * dt;
+          const patrolStep = ds.moveSpd * 0.85 * dt;
+          if (dist > Math.max(0.08, patrolStep)) {
+            d.x += ((d.tx - d.x) / dist) * patrolStep;
+            d.y += ((d.ty - d.y) / dist) * patrolStep;
           } else {
             d.wait -= dt;
             if (d.wait <= 0) {
@@ -6806,8 +6810,9 @@
         activeBoss.timeLeft -= dt;
         const dx = 4.5 - activeBoss.x, dy = 4.5 - activeBoss.y, dist = Math.hypot(dx, dy);
         if (dist > 0.65) {
-          activeBoss.x += (dx / dist) * activeBoss.speed * dt;
-          activeBoss.y += (dy / dist) * activeBoss.speed * dt;
+          const bStep = Math.min(dist - 0.65, activeBoss.speed * dt);
+          activeBoss.x += (dx / dist) * bStep;
+          activeBoss.y += (dy / dist) * bStep;
         }
         // 妖王近身猛击：攻击最近迎战弟子（可致永久死亡！）与邻近建筑
         activeBoss.meleeCd = (activeBoss.meleeCd || 1.8) - dt;
@@ -6891,7 +6896,7 @@
       for (const m of monsters) {
         if (m.hitFlash > 0) m.hitFlash -= dt;
         const dx = 4.5 - m.x, dy = 4.5 - m.y, d = Math.hypot(dx, dy);
-        if (d > 0.45) { m.x += (dx / d) * m.speed * dt; m.y += (dy / d) * m.speed * dt; }
+        if (d > 0.45) { const mStep = Math.min(d - 0.45, m.speed * dt); m.x += (dx / d) * mStep; m.y += (dy / d) * mStep; }
         m.atkCd = (m.atkCd || 2.4) - dt;
         if (m.atkCd <= 0 && d < 1.8) {
           m.atkCd = 2.6;
@@ -6906,7 +6911,8 @@
         const alive = (pr.target === activeBoss) || monsters.includes(pr.target);
         if (!alive) { projectiles.splice(i, 1); continue; }
         const dx = pr.target.x - pr.x, dy = pr.target.y - pr.y, d = Math.hypot(dx, dy);
-        if (d < 0.3) {
+        const pStep = 6.8 * dt;
+        if (d <= Math.max(0.3, pStep)) {
           pr.target.hp -= pr.dmg;
           pr.target.hitFlash = 0.12;
           addFloat(pr.target.x, pr.target.y - 0.35, (pr.counterText ? pr.counterText + ' -' : '-') + fmt(pr.dmg), pr.counterText ? '#f4b942' : '#ff8a80', !!pr.counterText);
@@ -8063,7 +8069,7 @@
 
       // 累加主宗门战利品袋（每层都有实在收益，同时严控经济膨胀！）
       const rate = Math.max(25, getTotalRate());
-      const essAdd = Math.floor(rate * (kind === 'boss' ? 45 : (kind === 'elite' ? 20 : 8)) * (1 + (r.act - 1) * 0.55));
+      const essAdd = Math.floor(rate * (kind === 'boss' ? 28 : (kind === 'elite' ? 12 : 5)) * (1 + (r.act - 1) * 0.45));
       const conAdd = kind === 'boss' ? 75 * r.act : (kind === 'elite' ? 32 * r.act : 14 * r.act);
       r.loot.essence += essAdd;
       r.loot.contrib += conAdd;
@@ -9009,12 +9015,12 @@
        13. 复合玩法 B：♟️ 仙盟演武场（3×3 修仙自走棋 · 排兵布阵 + 羁绊 + 实时蓄怒放大招！）
        ===================================================================== */
     const ARENA_TIERS = [
-      { tier: 0, name: '青铜外门', opp: '黑风散修团', powMult: 0.72, rewContrib: 35, rewRep: 20, essSec: 20, artRar: 2 },
-      { tier: 1, name: '白银名门', opp: '赤焰剑盟', powMult: 0.92, rewContrib: 65, rewRep: 35, essSec: 32, artRar: 2 },
-      { tier: 2, name: '黄金大宗', opp: '幽冥鬼宗精锐', powMult: 1.12, rewContrib: 110, rewRep: 55, essSec: 45, artRar: 3 },
-      { tier: 3, name: '紫霄圣地', opp: '太清紫霄天骄队', powMult: 1.35, rewContrib: 180, rewRep: 85, essSec: 60, artRar: 4 },
-      { tier: 4, name: '鸿蒙道统', opp: '九霄古圣卫队', powMult: 1.65, rewContrib: 290, rewRep: 130, essSec: 78, artRar: 4 },
-      { tier: 5, name: '👑 仙盟霸主', opp: '太虚仙庭守护神将', powMult: 2.00, rewContrib: 450, rewRep: 200, essSec: 95, artRar: 5 }
+      { tier: 0, name: '青铜外门', opp: '黑风散修团', powMult: 0.72, rewContrib: 35, rewRep: 20, essSec: 12, artRar: 2 },
+      { tier: 1, name: '白银名门', opp: '赤焰剑盟', powMult: 0.92, rewContrib: 65, rewRep: 35, essSec: 18, artRar: 2 },
+      { tier: 2, name: '黄金大宗', opp: '幽冥鬼宗精锐', powMult: 1.12, rewContrib: 110, rewRep: 55, essSec: 25, artRar: 3 },
+      { tier: 3, name: '紫霄圣地', opp: '太清紫霄天骄队', powMult: 1.35, rewContrib: 180, rewRep: 85, essSec: 34, artRar: 4 },
+      { tier: 4, name: '鸿蒙道统', opp: '九霄古圣卫队', powMult: 1.65, rewContrib: 290, rewRep: 130, essSec: 44, artRar: 4 },
+      { tier: 5, name: '👑 仙盟霸主', opp: '太虚仙庭守护神将', powMult: 2.00, rewContrib: 450, rewRep: 200, essSec: 55, artRar: 5 }
     ];
     let chessBoard = Array(9).fill(null); // 0..2 前排, 3..5 中排, 6..8 后排（存 disciple.id）
     let chessPickDiscId = null;
