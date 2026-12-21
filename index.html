@@ -1126,8 +1126,9 @@
       <button class="btn btn-purple" onclick="openWheelModal()">🎡 天机盘</button>
       <button class="btn btn-gold" id="btn-tower-entry" onclick="openTowerModal()" title="杀戮尖塔式三幕30层肉鸽爬塔！构筑流派卡组赢取永久宗门印记、仙品法宝与绝学！">🗼 通天塔 <span class="badge mono" id="ui-tower-badge" style="display:none;background:#7c4dff">进行中</span></button>
       <button class="btn btn-crimson" onclick="openBountyModal()">⚔️ 手操闯秘境</button>
-      <button class="btn" id="btn-sound" onclick="toggleSound()">🔊</button>
-      <button class="btn" onclick="resetGame()" title="重置存档">♻️</button>
+      <button class="btn" id="btn-sound" onclick="toggleSound()" title="开关音效">🔊</button>
+      <button class="btn btn-jade" onclick="openGameMenu()" title="打开游戏菜单（保存/导存档/操作指南/修城/重开）">⚙️ 菜单</button>
+      <button class="btn btn-crimson" onclick="confirmRestartGame()" title="清空存档，从零重新开始游戏">🔄 重新开始</button>
     </div>
   </header>
 
@@ -1144,7 +1145,7 @@
 
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <div class="quest-pill" id="ui-rival-pill" style="display:none;border-color:#ff6b6b;background:rgba(128,24,32,0.96);animation:pulse 0.9s infinite;" onclick="openRivalModal()">
-            <span>⚔️ 敌对宗门踢馆！速去迎战</span>
+            <span id="ui-rival-txt">⚔️ 敌对宗门踢馆！速去迎战</span>
           </div>
           <div class="quest-pill" id="ui-event-pill" style="display:none;border-color:#b78bfa;background:rgba(90,52,148,0.95);animation:pulse 1.1s infinite;" onclick="openEventModal()">
             <span>❗ 突发宗门奇遇！点击处置</span>
@@ -1155,9 +1156,9 @@
         </div>
       </div>
 
-      <!-- 前期妖王攻城倒计时备战提醒条 -->
-      <div class="warn-prep-bar" id="warn-prep-bar" onclick="showToast('⚠️ 备战指南：建造【青云镇魔塔】、多招弟子并装备高阶法宝！妖王会击杀弟子（不复活）并砸毁宗门建筑！')">
-        <span id="warn-prep-txt">⚠️ 妖王攻城备战预警加载中…</span>
+      <!-- 部落冲突式：妖王护山结界 / 战前侦察筹备倒计时条 -->
+      <div class="warn-prep-bar" id="warn-prep-bar" onclick="openBossPrepModal()">
+        <span id="warn-prep-txt">🛡️ 护山结界与妖王侦察加载中…</span>
       </div>
 
       <!-- Boss 攻城大血条 -->
@@ -1221,7 +1222,29 @@
     </div>
   </div>
 
-  <!-- 年度外宗上门挑战弹窗（一年一战：赢掠巨资，输扣40%本宗资源！） -->
+  <!-- 游戏主菜单弹窗（暂停/重新开始/存取档/修城/操作指南） -->
+  <div class="modal-bg" id="menu-modal" onclick="if(event.target===this) closeModal('menu-modal')">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-hd" style="background:linear-gradient(90deg,#1a2626,#241f36);">
+        <h3>⚙️ 游戏菜单 · 秽土仙录</h3>
+        <button class="modal-x" onclick="closeModal('menu-modal')">×</button>
+      </div>
+      <div class="modal-bd" id="menu-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 部落冲突式：妖王攻城战前侦察与筹备面板 -->
+  <div class="modal-bg" id="boss-prep-modal" onclick="if(event.target===this) closeModal('boss-prep-modal')">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-hd" style="background:linear-gradient(90deg,#3b181d,#2b1c26);">
+        <h3>🛡️ 妖王侦察与护山备战（部落冲突式筹备）</h3>
+        <button class="modal-x" onclick="closeModal('boss-prep-modal')">×</button>
+      </div>
+      <div class="modal-bd" id="boss-prep-body"></div>
+    </div>
+  </div>
+
+  <!-- 年度外宗上门挑战弹窗（一年一战：先给90秒战前缓冲筹备，赢掠巨资，输扣40%本宗资源！） -->
   <div class="modal-bg" id="rival-modal" onclick="if(event.target===this) closeModal('rival-modal')">
     <div class="modal" style="max-width:490px;">
       <div class="modal-hd" style="background:linear-gradient(90deg,#3d151c,#26182c);">
@@ -2135,7 +2158,7 @@
         questIdx: 0,
         bossTier: 1,
         bossesKilled: 0,
-        nextBossCd: 195, // 前期给足 3 分 15 秒备战倒计时！
+        nextBossCd: 300, // 部落冲突式 5 分钟新手护山结界，给足前期发育与布防缓冲时间！
         pendingRival: null,
         tideUntil: 0,
         dayTime: 0.2,
@@ -2185,7 +2208,7 @@
             p.sectLv = p.sectLv || 1;
             p.bossTier = p.bossTier || 1;
             p.bossesKilled = p.bossesKilled || 0;
-            if (p.nextBossCd === undefined) p.nextBossCd = 195;
+            if (p.nextBossCd === undefined) p.nextBossCd = 300;
             if (p.pendingRival === undefined) p.pendingRival = null;
             p.unlockedCombos = p.unlockedCombos || {};
             p.rep = p.rep || 0;
@@ -2924,48 +2947,229 @@
       renderSide(true);
     }
 
-    // ==================== 一年一次「外宗上门挑战（赢赚资源 / 输扣40%资源）」 ====================
+    function repairAllBuildings() {
+      let totalCost = 0, damagedList = [];
+      for (let m = 0; m < 3; m++) {
+        if (m === 1 && !state.map2Unlocked) continue;
+        if (m === 2 && !state.map3Unlocked) continue;
+        for (const t of state.maps[m]) {
+          if (!t.buildingId) continue;
+          const maxHp = getTileMaxHp(t);
+          if (t.hp !== undefined && t.hp < maxHp) {
+            const missRatio = (maxHp - t.hp) / Math.max(1, maxHp);
+            totalCost += Math.max(20, Math.floor(getDef(t.buildingId).cost * 0.4 * Math.pow(1.5, (t.star || 1) - 1) * missRatio));
+            damagedList.push({ t, maxHp });
+          }
+        }
+      }
+      if (!damagedList.length) { showToast('✅ 全宗建筑完好无损，无需修复！'); return; }
+      if (state.essence < totalCost) { showToast(`一键修复 ${damagedList.length} 座受损建筑需要 ${fmt(totalCost)} 灵髓！`); return; }
+      state.essence -= totalCost;
+      damagedList.forEach(x => { x.t.hp = x.maxHp; });
+      sfxMerge();
+      showToast(`🔧 已花费 ${fmt(totalCost)} 灵髓，一键修复全宗 ${damagedList.length} 座受损建筑！`);
+      updateInspectorUI(); updateHUD(); saveState();
+      if (document.getElementById('boss-prep-modal').classList.contains('open')) openBossPrepModal();
+      if (document.getElementById('menu-modal').classList.contains('open')) openGameMenu();
+    }
+
+    function getDamagedSummary() {
+      let count = 0, cost = 0;
+      for (let m = 0; m < 3; m++) {
+        if (m === 1 && !state.map2Unlocked) continue;
+        if (m === 2 && !state.map3Unlocked) continue;
+        for (const t of state.maps[m]) {
+          if (!t.buildingId) continue;
+          const maxHp = getTileMaxHp(t);
+          if (t.hp !== undefined && t.hp < maxHp) {
+            count++;
+            cost += Math.max(20, Math.floor(getDef(t.buildingId).cost * 0.4 * Math.pow(1.5, (t.star || 1) - 1) * ((maxHp - t.hp) / Math.max(1, maxHp))));
+          }
+        }
+      }
+      return { count, cost };
+    }
+
+    // ==================== 游戏主菜单 + 存档导入导出 + 重新开始 ====================
+    function openGameMenu() {
+      const sect = getSectInfo(), seal = getTowerSeal(), dmg = getDamagedSummary();
+      const bCd = Math.max(0, Math.ceil(state.nextBossCd !== undefined ? state.nextBossCd : 300));
+      const bMM = String(Math.floor(bCd / 60)).padStart(2, '0'), bSS = String(bCd % 60).padStart(2, '0');
+      const rv = state.pendingRival;
+      document.getElementById('menu-modal-body').innerHTML = `
+        <div class="card" style="background:var(--jade-dim);border-color:var(--jade);font-size:12px;line-height:1.7;">
+          <div style="font-weight:900;color:var(--gold);font-size:13.5px;">🏛️ Lv.${sect.lv} ${sect.name} · 第 ${state.year || 1} 年</div>
+          <div>👥 弟子 ${state.disciples.length}/${sect.cap} 人 ｜ ⚔️ 宗门总战力 <b class="mono">${fmt(getTotalPower())}</b> ｜ 🗼 塔印：${seal.name}</div>
+          <div>🛡️ 护山结界剩余：<b class="mono" style="color:var(--jade);">${activeBoss ? '妖王攻城中!' : bMM + ':' + bSS}</b> ${rv ? `｜ 📜外宗战书倒计时：<b>${Math.ceil(rv.prepCd || 0)}s</b>` : ''}</div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn btn-jade" style="justify-content:center;padding:10px;font-size:13px;" onclick="closeModal('menu-modal')">▶️ 继续游玩</button>
+          <button class="btn btn-gold" style="justify-content:center;padding:10px;font-size:13px;" onclick="saveState();sfxCoin(true);showToast('💾 游戏进度已立即保存至浏览器本地！');">💾 立即保存</button>
+          <button class="btn" style="justify-content:center;padding:9px;font-size:12px;" onclick="repairAllBuildings()">🔧 修城 (${dmg.count ? fmt(dmg.cost) : '完好'})</button>
+          <button class="btn" style="justify-content:center;padding:9px;font-size:12px;" onclick="toggleSound();openGameMenu();">${state.soundOn ? '🔊 音效：开启' : '🔇 音效：静音'}</button>
+          <button class="btn btn-purple" style="justify-content:center;padding:9px;font-size:12px;" onclick="openBossPrepModal();closeModal('menu-modal');">🛡️ 侦察下波妖王</button>
+          <button class="btn" style="justify-content:center;padding:9px;font-size:12px;" onclick="exportSaveCode()">📤 导出 / 导入存档</button>
+        </div>
+
+        <div class="card" style="font-size:11.5px;line-height:1.65;color:var(--text-sub);">
+          <div style="color:var(--gold);font-weight:900;margin-bottom:3px;">📖 核心玩法与 2D 横版 ACT 操作速查</div>
+          • <b>宗门经营</b>：按住建筑<b>拖拽</b>挪位摆仙阵，拖到同款同星建筑上直接合成升星；成熟资源全靠像素弟子跑动收菜。<br>
+          • <b>部落冲突式筹备</b>：每次妖王攻城前享 <b>5分钟护山结界</b>，每年外宗挑战前享 <b>90秒战前缓冲期</b>，可随时侦察敌情、修城配装或延缓进攻。<br>
+          • <b>横版秘境操作</b>：<code>A/D</code>奔跑 · <code>W/空格</code>二段跳 · <code>J/左键</code>三连斩 · <code>1/K</code>上挑浮空 · <code>Shift</code>瞬步无敌 · <code>F/右键</code>精准弹反破甲 · <code>3/U</code>万剑大招 · <code>Q/E</code>嗑药。<br>
+          • <b>装备升品</b>：在「🗡️法宝」栏可单件删除或用 <code>3/4/5/6/8</code> 件同阶垃圾装备合成更高阶神兵！
+        </div>
+
+        <button class="btn btn-crimson" style="width:100%;justify-content:center;padding:11px;font-size:13.5px;" onclick="confirmRestartGame()">🔄 重新开始游戏（清空存档重开新局）</button>`;
+      document.getElementById('menu-modal').classList.add('open');
+    }
+
+    function confirmRestartGame() {
+      if (!confirm('⚠️ 确定要【重新开始游戏】吗？\n\n这将清空当前所有灵髓、建筑、弟子、法宝与爬塔记录，从 Lv.1 荒山草堂开启全新开局！')) return;
+      closeModal('menu-modal');
+      closeModal('boss-prep-modal');
+      closeModal('rival-modal');
+      closeModal('tower-modal');
+      closeModal('bounty-modal');
+      localStorage.removeItem(SAVE_KEY);
+      state = createInitialState();
+      monsters = []; activeBoss = null; projectiles = []; drops = []; shockwaves = []; pendingEvent = null;
+      selectedBp = 'field'; selectedTile = null; selectedFloor = 1; selectedSupportIds = [];
+      selectedHeroId = state.disciples[0]?.id || null;
+      saveState();
+      renderSide(true); updateInspectorUI(); updateHUD();
+      sfxMerge();
+      showToast('🔄 已清空旧档，宗门轮回重新开始！（享 5 分钟新手护山结界！）');
+    }
+
+    function exportSaveCode() {
+      saveState();
+      const raw = localStorage.getItem(SAVE_KEY) || '';
+      const choice = prompt('【存档管理】\n• 若要备份存档：全选复制下方存档文本；\n• 若要恢复旧档：把之前复制的存档文本粘贴到此处并点确定：', raw);
+      if (choice && choice !== raw && choice.trim().startsWith('{')) {
+        try {
+          const parsed = JSON.parse(choice.trim());
+          if (parsed && Array.isArray(parsed.maps) && Array.isArray(parsed.disciples)) {
+            localStorage.setItem(SAVE_KEY, choice.trim());
+            state = loadState();
+            renderSide(true); updateHUD(); updateInspectorUI();
+            showToast('📥 存档导入成功！');
+          } else showToast('❌ 存档格式无效！');
+        } catch (e) { showToast('❌ 存档解析失败，请确认复制完整！'); }
+      }
+    }
+
+    // ==================== 部落冲突式：妖王战前侦察与护山筹备面板 ====================
+    function openBossPrepModal() {
+      if (activeBoss) { showToast('当前妖王正在攻城中！快率弟子迎战！'); return; }
+      const tpl = BOSSES[(state.bossTier - 1) % BOSSES.length];
+      const scale = Math.pow(1.42, Math.floor((state.bossTier - 1) / BOSSES.length));
+      const estHp = Math.floor(Math.max(tpl.baseHp * 0.72 * scale, getTotalPower() * 3.5));
+      const estAtk = Math.floor((14 + state.bossTier * 11) * scale);
+      const bElem = getElem(ELEMENTS[(state.bossTier - 1) % ELEMENTS.length].id);
+      const counterEl = ELEMENTS.find(e => e.beats === bElem.id);
+      const cd = Math.max(0, Math.ceil(state.nextBossCd !== undefined ? state.nextBossCd : 300));
+      const mm = String(Math.floor(cd / 60)).padStart(2, '0'), ss = String(cd % 60).padStart(2, '0');
+      const delayCost = Math.max(200, Math.floor(getTotalRate() * 25));
+      const dmg = getDamagedSummary();
+      const ourPow = getTotalPower();
+      const recPow = Math.floor(estHp / 18);
+      const ready = ourPow >= recPow;
+
+      document.getElementById('boss-prep-body').innerHTML = `
+        <div class="card" style="background:rgba(242,100,87,0.12);border-color:#f26457;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:14px;font-weight:900;color:#ff9c94;">👹 下波来犯：Lv.${state.bossTier} ${tpl.name}</span>
+            <span class="mono" style="color:${cd <= 60 ? '#ff6b6b' : 'var(--jade)'};font-weight:900;">⏳ ${mm}:${ss} 后进攻</span>
+          </div>
+          <div style="font-size:12px;margin-top:6px;line-height:1.7;">
+            • 五行灵根：<b style="color:${bElem.color};">[${bElem.name}属性]</b>（用 <b style="color:${counterEl.color};">[${counterEl.name}灵根]</b> 弟子可打 1.5 倍克制伤！）<br>
+            • 侦察实力：预计血量 <b class="mono">${fmt(estHp)}</b> ｜ 单击威力 <b class="mono">${estAtk}</b> ｜ 必掉 <b>${RARITIES[tpl.minRar].name}+</b> 法宝！
+          </div>
+        </div>
+
+        <div class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;">
+          <div>
+            <div style="font-size:11px;color:var(--text-sub);">本宗当前守城战力</div>
+            <div class="mono" style="font-size:17px;font-weight:900;color:${ready ? 'var(--jade)' : '#ffbe76'};">${fmt(ourPow)}</div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--text-sub);">稳健守城推荐战力</div>
+            <div class="mono" style="font-size:17px;font-weight:900;color:var(--gold);">${fmt(recPow)}</div>
+          </div>
+        </div>
+        <div style="font-size:11.5px;text-align:center;font-weight:800;color:${ready ? 'var(--jade)' : '#ff9c94'};">
+          ${ready ? '✅ 战力充沛！可以稳健击杀妖王爆高阶法宝！' : '⚠️ 战力略偏低！建议先修复城防、造【镇魔塔】、给弟子配强法宝或延缓进攻！'}
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn" style="justify-content:center;padding:9px;font-size:11.5px;" onclick="autoEquipAll();openBossPrepModal();">⚡ 一键全员配装</button>
+          <button class="btn" style="justify-content:center;padding:9px;font-size:11.5px;" onclick="repairAllBuildings()">🔧 一键修城 (${dmg.count ? fmt(dmg.cost) : '完好'})</button>
+          <button class="btn btn-jade" style="justify-content:center;padding:9px;font-size:11.5px;" ${state.essence < delayCost ? 'disabled' : ''} onclick="delayBossRaid(${delayCost})">🛡️ 护山延缓+3分钟 (${fmt(delayCost)})</button>
+          <button class="btn btn-crimson" style="justify-content:center;padding:9px;font-size:11.5px;" onclick="closeModal('boss-prep-modal');triggerBossSiege(false);">⚔️ 提前开战斩妖王</button>
+        </div>`;
+      document.getElementById('boss-prep-modal').classList.add('open');
+    }
+
+    function delayBossRaid(cost) {
+      if (activeBoss) return;
+      if (state.essence < cost) { showToast(`开启护山延缓阵需要 ${fmt(cost)} 灵髓！`); return; }
+      state.essence -= cost;
+      state.nextBossCd = Math.min(600, (state.nextBossCd || 0) + 180);
+      sfxMerge();
+      showToast('🛡️ 护山延缓阵已激活！下波妖王攻城已推迟 +3 分钟，安心发育备战吧！');
+      openBossPrepModal(); updateHUD(); saveState();
+    }
+
+    // ==================== 一年一次「外宗上门挑战（部落冲突式90秒战前缓冲 + 赢赚资源 / 输扣40%资源）」 ====================
     const RIVAL_SECTS = [
       { name: '血煞魔宗', leader: '血河长老', desc: '嗜血狂暴，专掠他宗灵脉资源！' },
       { name: '太阴鬼门', leader: '幽冥鬼主', desc: '阴诡狠辣，最喜趁宗门虚弱时上门踢馆！' },
       { name: '紫霄剑派', leader: '紫霄剑尊', desc: '剑修大派，以论道为名行夺宝之实！' },
       { name: '幽冥丹阁', leader: '万毒丹王', desc: '眼红你宗灵田丹炉，扬言夺走四成库存！' },
-      { name: '玄冥古圣教', leader: '九幽圣使', desc: '强横上宗，战力极高，败则割地赔款！' }
+      { name: '玄冥古圣教', leader: '九幽圣使', desc: '强横上宗，战力雄厚，败则割地赔款！' }
     ];
 
     function triggerRivalSectChallenge() {
       const yr = Math.max(1, state.year || 2);
       const tpl = RIVAL_SECTS[Math.max(0, yr - 2) % RIVAL_SECTS.length];
       const ourPow = Math.max(40, getTotalPower());
-      // 外宗战力按年份和当前实力动态成长（认真经营/配高阶法宝有高胜率，摸鱼则极易翻车！）
-      const rivalPow = Math.floor(Math.max(130 * Math.pow(1.65, Math.max(0, yr - 2)), ourPow * (0.78 + Math.random() * 0.42)));
+      // 强度适中：认真运营配装拥有约 70%~85% 稳健胜率，摸鱼则有真实败北风险！
+      const rivalPow = Math.floor(Math.max(95 * Math.pow(1.48, Math.max(0, yr - 2)), ourPow * (0.70 + Math.random() * 0.28)));
       state.pendingRival = {
         year: yr,
         name: tpl.name,
         leader: tpl.leader,
         desc: tpl.desc,
         power: rivalPow,
+        prepCd: 90, // 部落冲突式 90 秒战前缓冲筹备期！先发战书不突袭！
+        autoOpened: false,
         resolved: false
       };
       sfxBossHorn();
-      showToast(`⚔️ 第 ${yr} 年外宗【${tpl.name}】上门踢馆！赢掠宝库，输扣 40% 本宗资源！`);
-      openRivalModal();
+      showToast(`📜 第 ${yr} 年外宗【${tpl.name}】发来战书！给你 90 秒筹备备战期，点击顶部横幅可侦察敌情！`);
+      updateHUD();
     }
 
     function openRivalModal() {
       const rv = state.pendingRival;
       if (!rv) return;
-      const furnaceB = 1 + (state.manuals?.m_heaven_furnace || 0) * 0.25;
+      const furnaceB = 1 + (state.manuals?.m_heaven_furnace || 0) * 0.20;
       const ourPow = Math.floor(getTotalPower() * furnaceB);
       const ratio = ourPow / Math.max(1, rv.power);
-      const winPct = Math.max(8, Math.min(95, Math.round(ratio * 58)));
-      const estEssWin = Math.max(1200, Math.floor(getTotalRate() * 85 * (1 + (rv.year - 1) * 0.2)));
-      document.getElementById('rv-title').textContent = `⚔️ 第 ${rv.year} 年外宗挑战 · 【${rv.name}】上门踢馆！`;
+      const winPct = Math.max(12, Math.min(96, Math.round(ratio * 66)));
+      const estEssWin = Math.max(1200, Math.floor(getTotalRate() * 85 * (1 + (rv.year - 1) * 0.18)));
+      const inPrep = (rv.prepCd || 0) > 0;
+      const truceCost = Math.floor(state.essence * 0.15);
+
+      document.getElementById('rv-title').textContent = inPrep
+        ? `📜 第 ${rv.year} 年外宗战书 · 筹备倒计时 ${Math.ceil(rv.prepCd)}s`
+        : `⚔️ 第 ${rv.year} 年外宗决战 · 【${rv.name}】兵临山门！`;
       document.getElementById('rival-modal-body').innerHTML = `
         <div class="card" style="display:flex;gap:12px;align-items:center;background:rgba(242,100,87,0.12);border-color:#f26457;">
           <img class="ps-art-ico" style="width:58px;height:58px;" src="${PS_ART.bagua}" alt="宗门大比" />
           <div style="font-size:12.5px;line-height:1.6;">
-            <b style="color:#ff9c94;font-size:14px;">${rv.name} · ${rv.leader}</b> 率众堵住山门！<br>
+            <b style="color:#ff9c94;font-size:14px;">${rv.name} · ${rv.leader}</b> ${inPrep ? `已下达战书！距正式开战还有 <b style="color:#ffe07d;">${Math.ceil(rv.prepCd)} 秒</b> 筹备缓冲期！` : '大军压境，必须立刻做出决断！'}<br>
             ${rv.desc}
           </div>
         </div>
@@ -2979,50 +3183,63 @@
             <div class="mono" style="font-size:18px;font-weight:900;color:#ff6b6b;">${fmt(rv.power)}</div>
           </div>
         </div>
-        <div style="font-size:12px;text-align:center;font-weight:800;color:${winPct >= 60 ? 'var(--jade)' : '#ffbe76'};">
-          预估胜率：<b>${winPct}%</b>（强化法宝、招募高阶弟子与建造镇魔塔可立刻拉高战力！）
+        <div style="font-size:12px;text-align:center;font-weight:800;color:${winPct >= 65 ? 'var(--jade)' : '#ffbe76'};">
+          预估胜率：<b>${winPct}%</b>（筹备期内可关窗去配法宝、招弟子、建镇魔塔拉高战力！）
         </div>
         <div class="card" style="font-size:11.5px;line-height:1.7;">
           <div style="color:var(--jade);">🏆 <b>胜则掠夺</b>：💎+${fmt(estEssWin)} 灵髓 · 🌿灵草 · ⚗️灵丹 · 🎖️+${60 * rv.year}贡献 · ⭐+45声望 · 必掉中/高阶法宝！</div>
           <div style="color:#ff6b6b;">💀 <b>败则惨赔</b>：直接扣除本宗当前 <b>40% 灵髓、40% 灵草、40% 灵丹</b>，声望 -25！</div>
         </div>
-        <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;">
-          <button class="btn btn-crimson" style="justify-content:center;padding:11px;font-size:13.5px;" onclick="resolveRivalChallenge(true)">⚔️ 全宗迎战！</button>
-          <button class="btn" style="justify-content:center;padding:11px;font-size:12px;" onclick="resolveRivalChallenge(false)">🏳️ 交40%资源求和</button>
-        </div>`;
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn btn-crimson" style="justify-content:center;padding:10px;font-size:13px;" onclick="resolveRivalChallenge('fight')">⚔️ ${inPrep ? '提前全宗迎战！' : '全宗迎战！'}</button>
+          ${inPrep
+            ? `<button class="btn btn-jade" style="justify-content:center;padding:10px;font-size:12px;" onclick="closeModal('rival-modal')">⏳ 继续备战 (${Math.ceil(rv.prepCd)}s)</button>`
+            : `<button class="btn" style="justify-content:center;padding:10px;font-size:12px;" onclick="resolveRivalChallenge('surrender')">🏳️ 交40%资源求和</button>`}
+        </div>
+        ${inPrep ? `<button class="btn" style="width:100%;justify-content:center;padding:8px;font-size:11.5px;" onclick="resolveRivalChallenge('truce')">🕊️ 战前外交停战：支付 15% 灵髓 (${fmt(truceCost)}) 和平化解</button>` : ''}`;
       document.getElementById('rival-modal').classList.add('open');
     }
 
-    function resolveRivalChallenge(fight) {
+    function resolveRivalChallenge(mode) {
       const rv = state.pendingRival;
       if (!rv) return;
-      const furnaceB = 1 + (state.manuals?.m_heaven_furnace || 0) * 0.25;
+      if (mode === 'truce') {
+        const pay = Math.floor(state.essence * 0.15);
+        state.essence = Math.max(0, state.essence - pay);
+        state.pendingRival = null;
+        closeModal('rival-modal');
+        sfxCoin(false);
+        showToast(`🕊️ 已赠送 ${fmt(pay)} 灵髓外交停战，【${rv.name}】退去！`);
+        updateHUD(); renderSide(true); saveState();
+        return;
+      }
+      const fight = (mode === true || mode === 'fight');
+      const furnaceB = 1 + (state.manuals?.m_heaven_furnace || 0) * 0.20;
       const ourPow = Math.floor(getTotalPower() * furnaceB);
       let won = false;
       if (fight) {
-        const ourRoll = ourPow * (0.88 + Math.random() * 0.28);
-        const rvRoll = rv.power * (0.88 + Math.random() * 0.26);
+        const ourRoll = ourPow * (0.90 + Math.random() * 0.24);
+        const rvRoll = rv.power * (0.86 + Math.random() * 0.24);
         won = ourRoll >= rvRoll;
       }
       state.pendingRival = null;
       closeModal('rival-modal');
 
       if (won) {
-        const essGain = Math.max(1200, Math.floor(getTotalRate() * 85 * (1 + (rv.year - 1) * 0.2)));
+        const essGain = Math.max(1200, Math.floor(getTotalRate() * 85 * (1 + (rv.year - 1) * 0.18)));
         const herbGain = 35 * rv.year, pillGain = 10 * rv.year, conGain = 60 * rv.year;
         state.essence += essGain;
         state.herb += herbGain;
         state.pill += pillGain;
         state.contrib = (state.contrib || 0) + conGain;
         state.rep = (state.rep || 0) + 45;
-        const minRar = Math.min(5, 2 + Math.floor(rv.year / 2));
+        const minRar = Math.min(4, 2 + Math.floor(rv.year / 3));
         const art = generateArtifact(minRar);
         state.artifacts.unshift(art);
         sfxMerge();
         screenShake = 0.35;
         showToast(`🏆 大破【${rv.name}】！掠夺 +${fmt(essGain)}灵髓、+${conGain}贡献，缴获 [${RARITIES[art.rarity].name}] ${art.name}！`);
       } else {
-        // 输了直接扣除当前本宗资源上限的 40%！
         const loseEss = Math.floor(state.essence * 0.40);
         const loseHerb = Math.floor(state.herb * 0.40);
         const losePill = Math.floor(state.pill * 0.40);
@@ -3040,10 +3257,11 @@
     function triggerBossSiege(autoRaid = false) {
       if (activeBoss) { showToast('当前已有妖王正在攻城！全宗弟子正在围攻！'); return; }
       const tpl = BOSSES[(state.bossTier - 1) % BOSSES.length];
-      const scale = Math.pow(1.55, Math.floor((state.bossTier - 1) / BOSSES.length));
-      const hp = Math.floor(Math.max(tpl.baseHp * scale, getTotalPower() * 5.2));
+      const scale = Math.pow(1.42, Math.floor((state.bossTier - 1) / BOSSES.length));
+      // 强度适中：准备充分可稳健斩杀爆宝，毫无防备则会死弟子、毁建筑！
+      const hp = Math.floor(Math.max(tpl.baseHp * 0.72 * scale, getTotalPower() * 3.5));
       const b = getVisibleBounds(getCurTiles());
-      const bossAtk = Math.floor((26 + state.bossTier * 18) * scale);
+      const bossAtk = Math.floor((14 + state.bossTier * 11) * scale);
       activeBoss = {
         name: `Lv.${state.bossTier} ${tpl.name}`,
         title: tpl.title,
@@ -3054,17 +3272,17 @@
         y: b.minR + 0.2,
         hp, maxHp: hp,
         atk: bossAtk,
-        timeLeft: 48,
-        skillCd: 4.5,
-        meleeCd: 1.8,
+        timeLeft: 56,
+        skillCd: 5.5,
+        meleeCd: 2.2,
         hitFlash: 0,
-        speed: 0.28
+        speed: 0.24
       };
-      state.nextBossCd = 240; // 本次妖潮后重置 4 分钟倒计时
+      state.nextBossCd = 300; // 本次妖潮后重置 5 分钟护山休整结界
       spawnMinions(2, activeBoss.x, activeBoss.y);
       sfxBossHorn();
-      screenShake = 0.55;
-      showToast(`⚠️ ${autoRaid ? '妖潮定时来袭！' : ''}【${activeBoss.name}】攻打山门！妖王会击杀弟子（不复活）并砸毁建筑，速战速决！`);
+      screenShake = 0.45;
+      showToast(`⚠️ ${autoRaid ? '护山结界消散，妖王来袭！' : ''}【${activeBoss.name}】攻打山门！全宗弟子迎战！`);
     }
 
     function spawnMinions(cnt, bx, by) {
@@ -5295,6 +5513,14 @@
         state.merchantCd = 75;
         state.merchant = makeMerchantStock(getTotalRate(), state.rep || 0);
       }
+      if (state.pendingRival && (state.pendingRival.prepCd || 0) > 0) {
+        state.pendingRival.prepCd = Math.max(0, state.pendingRival.prepCd - dt);
+        if (state.pendingRival.prepCd <= 0 && !state.pendingRival.autoOpened) {
+          state.pendingRival.autoOpened = true;
+          sfxBossHorn();
+          openRivalModal();
+        }
+      }
       if (!pendingEvent) {
         eventTimer -= dt;
         if (eventTimer <= 0) {
@@ -5526,19 +5752,19 @@
           if (built.length > 0) {
             const nearB = built.sort((a, b) => Math.hypot(a.c + 0.5 - activeBoss.x, a.r + 0.5 - activeBoss.y) - Math.hypot(b.c + 0.5 - activeBoss.x, b.r + 0.5 - activeBoss.y))[0];
             if (nearB && Math.hypot(nearB.c + 0.5 - activeBoss.x, nearB.r + 0.5 - activeBoss.y) < 2.4) {
-              damageBuildingAt(nearB, bAtk * 1.15);
+              damageBuildingAt(nearB, bAtk * 0.72);
             }
           }
         }
         // Boss 周期释放暗红震荡波：范围伤害弟子 + 震损周边建筑 + 召唤小妖
         activeBoss.skillCd -= dt;
         if (activeBoss.skillCd <= 0) {
-          activeBoss.skillCd = 6.2;
+          activeBoss.skillCd = 6.8;
           shockwaves.push({ x: activeBoss.x, y: activeBoss.y, r: 0.2, life: 0.7 });
-          screenShake = 0.35;
-          const aoeDmg = (activeBoss.atk || 35) * 0.85;
+          screenShake = 0.30;
+          const aoeDmg = (activeBoss.atk || 25) * 0.68;
           for (const d of [...state.disciples]) {
-            if (Math.hypot(d.x - activeBoss.x, d.y - activeBoss.y) < 2.8) {
+            if (Math.hypot(d.x - activeBoss.x, d.y - activeBoss.y) < 2.6) {
               const dMax = getDiscipleMaxHp(d);
               if (d.hp === undefined) d.hp = dMax;
               d.hp -= aoeDmg;
@@ -5546,16 +5772,17 @@
               if (d.hp <= 0) killDisciplePermanently(d, `被妖王【${activeBoss.name}】震荡波震碎心脉`);
             }
           }
-          curTiles.filter(t => t.buildingId && Math.hypot(t.c + 0.5 - activeBoss.x, t.r + 0.5 - activeBoss.y) < 2.6)
-            .slice(0, 2).forEach(t => damageBuildingAt(t, aoeDmg * 1.1));
-          if (monsters.length < 4) spawnMinions(2, activeBoss.x, activeBoss.y);
+          curTiles.filter(t => t.buildingId && Math.hypot(t.c + 0.5 - activeBoss.x, t.r + 0.5 - activeBoss.y) < 2.4)
+            .slice(0, 2).forEach(t => damageBuildingAt(t, aoeDmg * 0.75));
+          if (monsters.length < 3) spawnMinions(2, activeBoss.x, activeBoss.y);
           addFloat(activeBoss.x, activeBoss.y - 0.8, '💥妖王灭城震波!', '#ff4d4d', true);
         }
-        // 超时未能斩杀妖王 → 宗门被攻破！毁建筑、杀弟子、掠夺 40% 灵髓！
+        // 超时未能斩杀妖王 → 宗门被攻破！毁建筑、杀弟子、掠夺 40% 灵髓，随后自动获得 6 分钟护山恢复结界！
         if (activeBoss.timeLeft <= 0) {
           const bName = activeBoss.name;
           activeBoss = null;
           monsters = [];
+          state.nextBossCd = 360; // 被破城后触发 6 分钟部落冲突式护盾保护，避免连续暴毙！
           const built = curTiles.filter(t => t.buildingId);
           for (let k = 0; k < Math.min(2, built.length); k++) {
             const victim = built[Math.floor(Math.random() * built.length)];
@@ -5567,7 +5794,7 @@
           const lostEss = Math.floor(state.essence * 0.40);
           state.essence = Math.max(0, state.essence - lostEss);
           screenShake = 0.65;
-          showToast(`🔥 宗门被【${bName}】攻破！建筑倒塌、守城弟子陨落，并被掠走 40% 灵髓（-${fmt(lostEss)}）！`);
+          showToast(`🔥 宗门被【${bName}】攻破！已启动 6 分钟护山恢复结界休养生息！（损失 -${fmt(lostEss)} 灵髓）`);
           updateHUD(); renderSide(true); saveState();
         }
       } else {
@@ -5904,20 +6131,33 @@
 
       document.getElementById('ui-event-pill').style.display = pendingEvent ? 'inline-flex' : 'none';
       const rvPill = document.getElementById('ui-rival-pill');
-      if (rvPill) rvPill.style.display = state.pendingRival ? 'inline-flex' : 'none';
+      if (rvPill) {
+        const rv = state.pendingRival;
+        rvPill.style.display = rv ? 'inline-flex' : 'none';
+        if (rv) {
+          const rvTxt = document.getElementById('ui-rival-txt');
+          const pcd = Math.ceil(rv.prepCd || 0);
+          if (rvTxt) rvTxt.textContent = pcd > 0
+            ? `📜 【${rv.name}】战书筹备 ${String(Math.floor(pcd/60)).padStart(2,'0')}:${String(pcd%60).padStart(2,'0')}（点此侦察）`
+            : `⚔️ 【${rv.name}】兵临山门！立刻迎战`;
+        }
+      }
 
-      // 前期/战前妖王攻城倒计时预警条
+      // 部落冲突式：护山结界 / 战前筹备侦察条（点击可侦察敌情、修城、配装或延缓进攻！）
       const wpBar = document.getElementById('warn-prep-bar');
       if (wpBar) {
-        const cd = Math.max(0, Math.ceil(state.nextBossCd !== undefined ? state.nextBossCd : 195));
-        const showWarn = !activeBoss && (cd <= 120 || state.bossesKilled === 0);
+        const cd = Math.max(0, Math.ceil(state.nextBossCd !== undefined ? state.nextBossCd : 300));
+        const showWarn = !activeBoss;
         wpBar.classList.toggle('show', showWarn);
         if (showWarn) {
           const mm = String(Math.floor(cd / 60)).padStart(2, '0'), ss = String(cd % 60).padStart(2, '0');
-          document.getElementById('warn-prep-txt').textContent =
-            state.bossesKilled === 0
-              ? `⚠️ 妖王预警：${mm}:${ss} 后首波妖王攻城！请速建【镇魔塔】、招弟子配法宝（妖王会杀弟子且砸毁建筑！）`
-              : `⚠️ 妖潮倒计时 ${mm}:${ss}！及时修复受损建筑并武装弟子，防止城破！`;
+          const inAlert = cd <= 60;
+          wpBar.style.borderColor = inAlert ? '#ff6b6b' : '#3dd598';
+          wpBar.style.background = inAlert ? 'rgba(98, 22, 28, 0.94)' : 'rgba(20, 44, 38, 0.90)';
+          wpBar.style.color = inAlert ? '#ffe2dc' : '#c6f7e2';
+          document.getElementById('warn-prep-txt').textContent = inAlert
+            ? `⚠️ 战前筹备期：妖王将于 ${mm}:${ss} 后叩关！点击侦察备战/修城/延缓`
+            : `🛡️ 护山结界保护中 (${mm}:${ss}) · 点击侦察下波妖王与布防备战`;
         }
       }
 
@@ -7283,6 +7523,15 @@
       document.getElementById('offline-modal').classList.add('open');
       saveState();
     }
+
+    // 按 ESC 快捷键开关游戏主菜单（非秘境战斗时）
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !dgActive) {
+        const mm = document.getElementById('menu-modal');
+        if (mm.classList.contains('open')) closeModal('menu-modal');
+        else openGameMenu();
+      }
+    });
 
     buildPixelAtlas();
     resizeCanvas();
