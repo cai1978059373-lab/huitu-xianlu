@@ -3694,13 +3694,14 @@
       return src[Math.floor(Math.random() * src.length)];
     }
 
-    // 专业 5 大怪物兵种原型数值表（参考死亡细胞 × 空洞骑士 × DNF × 部落冲突 TTK 平衡）
+    // 专业 6 大怪物兵种原型数值表（参考 DNF × 死亡细胞 × 空洞骑士：高密度怪海 + 强威胁机制！）
     const MONSTER_ARCHETYPES = {
-      grunt: { id: 'grunt', name: '红雾尸卒', role: '近战前锋', emoji: '🧟', hpM: 1.0, atkM: 0.90, armM: 0.60, spd: 118, col: '#f26457', desc: '中血低甲近战步兵（TTK 2~3秒），适合三连斩与上挑浮空连招！' },
-      archer: { id: 'archer', name: '邪修箭妖', role: '远程狙击', emoji: '🏹', hpM: 0.68, atkM: 1.15, armM: 0.45, spd: 78, col: '#ff944d', ranged: true, desc: '脆皮高伤后排弓手，拉开距离射箭，最怕瞬步切脸或 F 弹反反弹秒杀！' },
-      bat: { id: 'bat', name: '噬灵血蝠', role: '空中骚扰', emoji: '🦇', hpM: 0.58, atkM: 0.85, armM: 0.40, spd: 138, col: '#b78bfa', flying: true, desc: '空中高速俯冲脆皮单位，考验二段跳与空中 360° 回旋斩！' },
-      shielder: { id: 'shielder', name: '玄铁盾傀', role: '重甲精英', emoji: '🛡️', hpM: 2.25, atkM: 1.25, armM: 1.40, spd: 80, col: '#5cc8ff', shieldFront: true, isElite: true, desc: '高血高甲重装兵！正面持盾减伤 55%，必须瞬步穿背背刺、上挑浮空或 F 弹反破盾！' },
-      bomber: { id: 'bomber', name: '炼火自爆丹灵', role: '高危爆破', emoji: '💣', hpM: 0.50, atkM: 2.15, armM: 0.35, spd: 152, col: '#ffe066', bomber: true, desc: '极脆高移速！贴近后红圈倒数 0.85s 自爆造成巨额范围伤，须远程点杀或瞬步闪开！' }
+      grunt: { id: 'grunt', name: '红雾尸卒', role: '近战前锋', emoji: '🧟', hpM: 1.0, atkM: 1.05, armM: 0.65, spd: 132, col: '#f26457', desc: '中血近战步兵，成群压境，适合三连斩与上挑浮空连招！' },
+      archer: { id: 'archer', name: '邪修箭妖', role: '远程狙击', emoji: '🏹', hpM: 0.72, atkM: 1.25, armM: 0.45, spd: 86, col: '#ff944d', ranged: true, desc: '脆皮高伤后排弓手，高速连射红箭，最怕瞬步切脸或 F 弹反反弹秒杀！' },
+      bat: { id: 'bat', name: '噬灵血蝠', role: '空中骚扰', emoji: '🦇', hpM: 0.64, atkM: 0.95, armM: 0.40, spd: 152, col: '#b78bfa', flying: true, desc: '空中高速俯冲妖群，考验二段跳与空中 360° 回旋斩！' },
+      shielder: { id: 'shielder', name: '玄铁盾傀', role: '重甲精英', emoji: '🛡️', hpM: 2.55, atkM: 1.40, armM: 1.45, spd: 88, col: '#5cc8ff', shieldFront: true, isElite: true, desc: '高血高甲重装精英！正面持盾减伤 55% 且会霸体冲撞，必须绕背背刺、上挑浮空或 F 弹反破盾！' },
+      bomber: { id: 'bomber', name: '炼火自爆丹灵', role: '高危爆破', emoji: '💣', hpM: 0.56, atkM: 2.35, armM: 0.35, spd: 168, col: '#ffe066', bomber: true, desc: '极脆极快！贴近后红圈倒数 0.8s 自爆造成毁灭性伤害，须远程点杀或瞬步躲开！' },
+      mage: { id: 'mage', name: '幽冥邪修', role: '闪现术士', emoji: '🧙', hpM: 1.15, atkM: 1.45, armM: 0.70, spd: 82, col: '#e879f9', mage: true, desc: '高威胁法系精英！会定时闪烁位移并在你脚下召唤天雷柱，必须优先集火斩杀！' }
     };
 
     function getFloorRecPower(floor, diffId) {
@@ -3721,10 +3722,10 @@
     }
 
     const BOUNTY_MISSIONS = [
-      { id: 'boss_hunt', type: 'boss', name: '👹 斩首悬赏 · 血煞妖王殿', bossName: '血煞巨狼王', desc: '迎战多阶段机制妖王！随秘境层数升高解锁双激光、追踪三落雷与螺旋弹幕墙。', baseContrib: 45, baseScore: 1000 },
-      { id: 'survive', type: 'survive', name: '⏳ 生存试炼 · 红雾绝境', bossName: '红雾妖潮', desc: '在 35 秒内抵御密集小妖与红圈轰炸，坚持到底且杀敌越多评分越高！', baseContrib: 40, baseScore: 900, duration: 35 },
-      { id: 'treasure', type: 'treasure', name: '💎 秘境夺宝 · 四象封印窟', bossName: '守宝丹魔', desc: '走位踩点开启 4 座古箱（开箱当场随机爆资源/功法残卷！）再斩杀守宝妖将。', baseContrib: 55, baseScore: 1150, chests: 4 },
-      { id: 'abyss_boss', type: 'boss2', name: '👑 极难悬赏 · 九瞳双魔殿', bossName: '九瞳堕仙魔', desc: '高压 Boss 试炼！弹幕更密、技能更狠，通关必掉功法秘籍并极高概率出地/仙品法宝！', baseContrib: 85, baseScore: 1600 }
+      { id: 'boss_hunt', type: 'boss', name: '👹 史诗六区长图 · 血煞妖王殿', bossName: '血煞巨狼王', desc: '5400px 史诗 6 战区多波次大怪群（45+怪 + 伸缩地刺/飞锯/毒池机关 + 3区中途小Boss + 6区三阶段妖王！）', baseContrib: 65, baseScore: 1400 },
+      { id: 'survive', type: 'survive', name: '⏳ 高压生存 · 红雾万妖潮', bossName: '红雾妖潮', desc: '在 75 秒内顶住源源不断的密集妖群、重甲盾傀、自爆丹灵与天雷轰炸，极度刺激！', baseContrib: 60, baseScore: 1300, duration: 75 },
+      { id: 'treasure', type: 'treasure', name: '💎 秘境深探 · 六象封印长廊', bossName: '守宝丹魔', desc: '横跨 5400px 突破机关与重兵把守，劈开 6 座封印古箱（爆功法与补给）再斩杀三阶段守宝妖王！', baseContrib: 78, baseScore: 1600, chests: 6 },
+      { id: 'abyss_boss', type: 'boss2', name: '👑 终极噩梦 · 九瞳双魔炼狱', bossName: '九瞳堕仙魔', desc: '6 战区超高密度怪海 + 3区领主 + 6区同时迎战双 Boss（九瞳堕仙 + 血煞妖王）！通关爆率拉满！', baseContrib: 120, baseScore: 2200 }
     ];
 
     const BOUNTY_DIFFS = [
@@ -3977,7 +3978,7 @@
       renderBountyModal(); updateHUD(); renderSide(true); saveState();
     }
 
-    // ==================== 全屏 2D 横版 ACT 像素动作秘境引擎（死亡细胞 × 空洞骑士 × DNF 手感！） ====================
+    // ==================== 全屏 2D 横版 ACT 史诗长图秘境引擎（5400px 6战区 × 多波大怪群 × 死亡细胞机关 × 中途小Boss × 三阶段终极Boss！） ====================
     let dgActive = false;
     let dgAutoFire = true;
     let dg = null;
@@ -3988,9 +3989,34 @@
 
     const DG_VIEW_W = 920;
     const DG_VIEW_H = 540;
-    const DG_LEVEL_W = 2400;
+    const DG_LEVEL_W = 5400; // 6 个完整横版大房间（每区 900px，总长 5400px！）
+    const DG_ROOM_W = 900;
     const DG_GROUND_Y = 468;
     const DG_GRAVITY = 1580;
+
+    // 6 个风格递进的横版战区配置（DNF 房间清怪波次 + 死亡细胞机关陷阱 + 3区中途小Boss + 6区三阶段Boss！）
+    const DG_ROOMS = [
+      { id: 0, name: '一区·山门血阶', minX: 0, maxX: 900, waves: [
+        { cnt: 5, pool: ['grunt', 'grunt', 'archer', 'bat'] },
+        { cnt: 6, pool: ['grunt', 'archer', 'bat', 'bomber'], elite: false }
+      ]},
+      { id: 1, name: '二区·毒瘴长廊', minX: 900, maxX: 1800, waves: [
+        { cnt: 6, pool: ['grunt', 'archer', 'bat', 'bomber'] },
+        { cnt: 7, pool: ['grunt', 'archer', 'mage', 'bomber'], elite: true }
+      ]},
+      { id: 2, name: '三区·血甲领主殿(中途小Boss)', minX: 1800, maxX: 2700, midBoss: true, waves: [
+        { cnt: 5, pool: ['grunt', 'archer', 'bat', 'mage'] }
+      ]},
+      { id: 3, name: '四区·断魂悬桥', minX: 2700, maxX: 3600, waves: [
+        { cnt: 7, pool: ['grunt', 'archer', 'bat', 'bomber', 'mage'], elite: true },
+        { cnt: 8, pool: ['grunt', 'archer', 'bomber', 'mage', 'bat'], elite: true }
+      ]},
+      { id: 4, name: '五区·万妖炼狱道', minX: 3600, maxX: 4500, waves: [
+        { cnt: 8, pool: ['grunt', 'archer', 'bat', 'bomber', 'mage'], elite: true },
+        { cnt: 9, pool: ['grunt', 'archer', 'bomber', 'mage', 'bat'], elite: true }
+      ]},
+      { id: 5, name: '六区·镇魔祭坛(三阶段终极妖王)', minX: 4500, maxX: 5400, finalBoss: true, waves: [] }
+    ];
 
     function toggleDgAutoFire() {
       dgAutoFire = !dgAutoFire;
@@ -4000,12 +4026,12 @@
     function dgPressJump() {
       if (!dgActive || !dg || !dg.p) return;
       if (dgKeys.down && dg.p.onPlat) { dgDropPlatform(); return; }
-      dg.p.jumpBuf = 0.13; // 跳跃预输入缓冲（空洞骑士同款手感！）
+      dg.p.jumpBuf = 0.13;
     }
 
     function dgReleaseJump() {
       if (!dgActive || !dg || !dg.p) return;
-      if (dg.p.vy < -240) dg.p.vy *= 0.56; // 可变跳跃高度（松手小跳、长按高跳）
+      if (dg.p.vy < -240) dg.p.vy *= 0.56;
     }
 
     function dgDropPlatform() {
@@ -4013,83 +4039,15 @@
       if (dg.p.onPlat) { dg.p.dropT = 0.24; dg.p.y += 6; dg.p.onGround = false; dg.p.onPlat = false; }
     }
 
-    function dgTriggerAttack() {
-      if (!dgActive || !dg || !dg.p) return;
-      const p = dg.p;
-      if (p.fireCd > 0 || p.dashT > 0) return;
-
-      // 自动朝向附近最近敌人（方便玩家顺滑连招）
-      const nearE = getDgNearestEnemy(260);
-      if (nearE) p.facing = nearE.x >= p.x ? 1 : -1;
-
-      const inAir = !p.onGround;
-      p.fireCd = p.fireInterval || 0.25;
-      p.atkAnim = 0.18;
-
-      if (inAir) {
-        // 空中回旋剑斩（360° 护身斩 + 轻微滞空！）
-        p.vy = Math.min(p.vy, -120);
-        dg.slashes.push({ x: p.x, y: p.y, r: 64, dir: p.facing, step: 3, life: 0.16, maxLife: 0.16, col: '#5cc8ff' });
-        dgMeleeHitbox(p.x, p.y, 70, 56, p.atk * 1.15, 160, -140, false);
-        beep(760, 0.05, 'triangle', 0.05);
-        return;
-      }
-
-      // 地面三段连斩（DNF/死亡细胞手感：一段快劈 -> 二段斜撩 -> 三段重斩带剑气+顿帧！）
-      const step = p.comboResetT > 0 ? ((p.atkStep + 1) % 3) : 0;
-      p.atkStep = step;
-      p.comboResetT = 0.72;
-      const mult = step === 2 ? 1.72 : (step === 1 ? 1.22 : 1.0);
-      const reach = step === 2 ? 96 : 74;
-      const kbX = step === 2 ? 260 : 95;
-      const kbY = step === 2 ? -210 : -55;
-
-      // 出刀微前冲步
-      p.vx = p.facing * (step === 2 ? 180 : 90);
-      dg.slashes.push({ x: p.x + p.facing * 26, y: p.y - 4, r: reach, dir: p.facing, step, life: 0.17, maxLife: 0.17, col: step === 2 ? '#ffe07d' : p.projCol });
-
-      const hitAny = dgMeleeHitbox(p.x + p.facing * (reach * 0.45), p.y - 4, reach * 0.62, 52, p.atk * mult, p.facing * kbX, kbY, step === 2);
-      if (step === 2) {
-        // 三段终结斩顺带挥出一道横版剑气！
-        dg.pBullets.push({ x: p.x + p.facing * 24, y: p.y - 4, vx: p.facing * 560, vy: 0, dmg: p.atk * 0.95, pierce: 1, r: 8, col: '#ffe07d', life: 0.55 });
-        if (hitAny) { dg.hitstop = Math.max(dg.hitstop, 0.048); dg.shake = Math.max(dg.shake, 0.18); }
-        beep(520, 0.09, 'sawtooth', 0.07);
-      } else {
-        // 顺手发一道轻灵飞剑远程蹭血
-        dg.pBullets.push({ x: p.x + p.facing * 18, y: p.y - 6, vx: p.facing * 620, vy: 0, dmg: p.atk * 0.42, pierce: 0, r: 5, col: p.projCol, life: 0.42 });
-        beep(step === 1 ? 820 : 680, 0.04, 'triangle', 0.045);
-      }
-    }
-
-    function dgMeleeHitbox(cx, cy, rx, ry, dmg, kbX, kbY, heavy) {
-      if (!dgActive || !dg) return false;
-      let hit = false;
-      if (dg.boss && Math.abs(dg.boss.x - cx) < rx + 36 && Math.abs(dg.boss.y - cy) < ry + 42) {
-        hitDgEnemy(dg.boss, dmg, true, kbX * 0.25, 0, heavy);
-        hit = true;
-        if (!dgActive || !dg) return true;
-      }
-      for (let i = dg.mobs.length - 1; i >= 0; i--) {
-        const mob = dg.mobs[i];
-        if (Math.abs(mob.x - cx) < rx + 20 && Math.abs(mob.y - cy) < ry + 24) {
-          hitDgEnemy(mob, dmg, false, kbX, kbY, heavy);
-          hit = true;
-          if (!dgActive || !dg) return true;
-        }
-      }
-      // 近战也可直接砍开宝箱！
-      for (const ch of dg.chests) {
-        if (!ch.opened && Math.abs(ch.x - cx) < rx + 22 && Math.abs(ch.y - cy) < ry + 24) {
-          openDgChest(ch);
-        }
-      }
-      return hit;
+    function getDgAllBosses() {
+      if (!dg) return [];
+      return dg.bosses || [];
     }
 
     function getDgNearestEnemy(maxDist = 9999) {
       if (!dg) return null;
       const p = dg.p;
-      const list = dg.boss ? [dg.boss, ...dg.mobs] : dg.mobs;
+      const list = [...getDgAllBosses(), ...dg.mobs];
       let best = null, bd = maxDist;
       for (const e of list) {
         const d = Math.hypot(e.x - p.x, e.y - p.y);
@@ -4098,14 +4056,85 @@
       return best;
     }
 
+    function dgTriggerAttack() {
+      if (!dgActive || !dg || !dg.p) return;
+      const p = dg.p;
+      if (p.fireCd > 0 || p.dashT > 0) return;
+
+      const nearE = getDgNearestEnemy(260);
+      if (nearE) p.facing = nearE.x >= p.x ? 1 : -1;
+
+      const inAir = !p.onGround;
+      p.fireCd = p.fireInterval || 0.25;
+      p.atkAnim = 0.18;
+
+      if (inAir) {
+        p.vy = Math.min(p.vy, -120);
+        dg.slashes.push({ x: p.x, y: p.y, r: 66, dir: p.facing, step: 3, life: 0.16, maxLife: 0.16, col: '#5cc8ff' });
+        dgMeleeHitbox(p.x, p.y, 72, 58, p.atk * 1.15, 160, -140, false);
+        beep(760, 0.05, 'triangle', 0.05);
+        return;
+      }
+
+      const step = p.comboResetT > 0 ? ((p.atkStep + 1) % 3) : 0;
+      p.atkStep = step;
+      p.comboResetT = 0.72;
+      const mult = step === 2 ? 1.72 : (step === 1 ? 1.22 : 1.0);
+      const reach = step === 2 ? 98 : 76;
+      const kbX = step === 2 ? 270 : 95;
+      const kbY = step === 2 ? -220 : -55;
+
+      p.vx = p.facing * (step === 2 ? 180 : 90);
+      dg.slashes.push({ x: p.x + p.facing * 26, y: p.y - 4, r: reach, dir: p.facing, step, life: 0.17, maxLife: 0.17, col: step === 2 ? '#ffe07d' : p.projCol });
+
+      const hitAny = dgMeleeHitbox(p.x + p.facing * (reach * 0.45), p.y - 4, reach * 0.64, 54, p.atk * mult, p.facing * kbX, kbY, step === 2);
+      if (!dgActive || !dg) return;
+      if (step === 2) {
+        dg.pBullets.push({ x: p.x + p.facing * 24, y: p.y - 4, vx: p.facing * 560, vy: 0, dmg: p.atk * 0.95, pierce: 2, r: 8, col: '#ffe07d', life: 0.58 });
+        if (hitAny) { dg.hitstop = Math.max(dg.hitstop, 0.045); dg.shake = Math.max(dg.shake, 0.16); }
+        beep(520, 0.09, 'sawtooth', 0.07);
+      } else {
+        dg.pBullets.push({ x: p.x + p.facing * 18, y: p.y - 6, vx: p.facing * 620, vy: 0, dmg: p.atk * 0.40, pierce: 0, r: 5, col: p.projCol, life: 0.42 });
+        beep(step === 1 ? 820 : 680, 0.04, 'triangle', 0.045);
+      }
+    }
+
+    function dgMeleeHitbox(cx, cy, rx, ry, dmg, kbX, kbY, heavy) {
+      if (!dgActive || !dg) return false;
+      let hit = false;
+      for (let bi = dg.bosses.length - 1; bi >= 0; bi--) {
+        const b = dg.bosses[bi];
+        if (Math.abs(b.x - cx) < rx + 38 && Math.abs(b.y - cy) < ry + 44) {
+          hitDgEnemy(b, dmg, true, kbX * 0.2, 0, heavy);
+          hit = true;
+          if (!dgActive || !dg) return true;
+        }
+      }
+      for (let i = dg.mobs.length - 1; i >= 0; i--) {
+        const mob = dg.mobs[i];
+        if (Math.abs(mob.x - cx) < rx + 22 && Math.abs(mob.y - cy) < ry + 26) {
+          hitDgEnemy(mob, dmg, false, kbX, kbY, heavy);
+          hit = true;
+          if (!dgActive || !dg) return true;
+        }
+      }
+      for (const ch of dg.chests) {
+        if (!ch.opened && Math.abs(ch.x - cx) < rx + 24 && Math.abs(ch.y - cy) < ry + 24) {
+          openDgChest(ch);
+        }
+      }
+      return hit;
+    }
+
     function openDgChest(ch) {
       if (!dg || ch.opened) return;
       ch.opened = true; ch.prog = 1;
-      dg.score += 240; sfxMerge();
-      dg.lootHerb += 8 * dg.floor; dg.lootPill += 2 * dg.floor;
-      dg.pickups.push({ x: ch.x, y: ch.y - 16, vx: (Math.random() - 0.5) * 90, vy: -220, kind: Math.random() < 0.42 ? 'manual' : 'res' });
-      dg.pickups.push({ x: ch.x + 12, y: ch.y - 14, vx: 60, vy: -190, kind: 'hp' });
-      dg.floats.push({ x: ch.x, y: ch.y - 28, text: '💎劈开古箱爆宝 +240!', col: '#f4b942', life: 1.1, big: true });
+      dg.score += 260; sfxMerge();
+      dg.lootHerb += 10 * dg.floor; dg.lootPill += 3 * dg.floor;
+      dg.pickups.push({ x: ch.x, y: ch.y - 16, vx: (Math.random() - 0.5) * 90, vy: -220, kind: Math.random() < 0.45 ? 'manual' : 'res' });
+      dg.pickups.push({ x: ch.x + 14, y: ch.y - 14, vx: 65, vy: -195, kind: 'hp' });
+      dg.pickups.push({ x: ch.x - 14, y: ch.y - 14, vx: -65, vy: -195, kind: 'mp' });
+      dg.floats.push({ x: ch.x, y: ch.y - 30, text: '💎劈开古箱爆宝 +260!', col: '#f4b942', life: 1.2, big: true });
     }
 
     function launchDungeon(missionId) {
@@ -4121,7 +4150,6 @@
       const man = state.manuals || {};
       const form = getActiveFormationInfo();
 
-      // 同桶加算防膨胀属性公式
       const hpAdd = 1 + swLv * 0.10 + (man.m_vital || 0) * 0.14 + (man.m_xuanwu_fort || 0) * 0.24 + (man.m_chaos || 0) * 0.16 + (man.m_hongmeng_dao || 0) * 0.30 + getDiscipleAffix(hero, 'discHp') / 100 + form.totalHpB;
       const atkAdd = 1 + swLv * 0.14 + (man.m_sword || 0) * 0.11 + (man.m_qingyun_sup || 0) * 0.20 + (man.m_chaos || 0) * 0.16 + (man.m_hongmeng_dao || 0) * 0.30 + getDiscipleAffix(hero, 'dgDmg') / 100 + form.totalAtkB;
       const sealPow = 1 + getTowerSeal().dgPow;
@@ -4140,37 +4168,48 @@
       const floor = selectedFloor;
       const flArmor = getFloorArmor(floor, df.id);
       const formUnits = form.supports.map((sd, idx) => ({
-        disc: sd,
-        ox: -48 - idx * 34,
-        oy: -58 - (idx % 2) * 24,
-        x: 90, y: DG_GROUND_Y - 70,
-        fireCd: 1.1 + idx * 0.4,
-        projCol: getDiscipleStats(sd).projCol
+        disc: sd, ox: -48 - idx * 34, oy: -58 - (idx % 2) * 24,
+        x: 90, y: DG_GROUND_Y - 70, fireCd: 1.1 + idx * 0.4, projCol: getDiscipleStats(sd).projCol
       }));
 
-      // 横版悬浮古石平台（6座错落分布，支持二段跳上台与下穿！）
+      // 5400px 6战区错落浮空平台（14座飞檐古石台，高低跳杀与躲避机关核心！）
       const platforms = [
-        { x: 240, y: 368, w: 165 },
-        { x: 520, y: 315, w: 155 },
-        { x: 960, y: 362, w: 175 },
-        { x: 1260, y: 298, w: 165 },
-        { x: 1780, y: 360, w: 150 },
-        { x: 2070, y: 356, w: 150 }
+        { x: 220, y: 368, w: 165 }, { x: 540, y: 308, w: 160 },
+        { x: 1080, y: 360, w: 170 }, { x: 1420, y: 295, w: 170 },
+        { x: 1960, y: 356, w: 165 }, { x: 2340, y: 312, w: 165 },
+        { x: 2880, y: 358, w: 175 }, { x: 3220, y: 290, w: 175 },
+        { x: 3780, y: 362, w: 170 }, { x: 4120, y: 300, w: 170 },
+        { x: 4680, y: 360, w: 155 }, { x: 5020, y: 354, w: 155 },
+        { x: 4860, y: 268, w: 145 }
+      ];
+
+      // 死亡细胞风地形机关陷阱（伸缩地刺 / 暗红毒雾池 / 往返旋转飞锯！）
+      const traps = [
+        { kind: 'spike', x: 460, w: 92, period: 3.4, phase: 0 },
+        { kind: 'poison', x: 1220, w: 150 },
+        { kind: 'saw', x: 1520, minX: 1360, maxX: 1720, y: DG_GROUND_Y - 22, vx: 155, r: 22 },
+        { kind: 'spike', x: 2180, w: 96, period: 3.2, phase: 1.2 },
+        { kind: 'poison', x: 3020, w: 160 },
+        { kind: 'saw', x: 3320, minX: 3120, maxX: 3520, y: DG_GROUND_Y - 24, vx: -185, r: 24 },
+        { kind: 'spike', x: 3920, w: 110, period: 2.8, phase: 0.6 },
+        { kind: 'saw', x: 4180, minX: 3980, maxX: 4420, y: DG_GROUND_Y - 22, vx: 200, r: 24 },
+        { kind: 'spike', x: 4880, w: 100, period: 3.6, phase: 1.5 }
       ];
 
       dg = {
         W: DG_VIEW_W, H: DG_VIEW_H, levelW: DG_LEVEL_W, groundY: DG_GROUND_Y,
-        camX: 0, zone: 0, lockMinX: 0, lockMaxX: m.type === 'survive' ? 1420 : 840,
+        camX: 0, zone: 0, waveIdx: 0, totalZones: 6,
+        lockMinX: 0, lockMaxX: m.type === 'survive' ? 1800 : 900,
         zoneCleared: false, bossSpawned: false, bossEnraged: false,
-        floor, floorArmor: flArmor, form, formUnits, platforms,
+        floor, floorArmor: flArmor, form, formUnits, platforms, traps,
         mission: m, diff: df, hero, elem: hero.elem,
         p: {
-          x: m.type === 'survive' ? 1050 : 120, y: DG_GROUND_Y - 22,
+          x: m.type === 'survive' ? 1280 : 120, y: DG_GROUND_Y - 20,
           vx: 0, vy: 0, facing: 1,
           onGround: true, onPlat: false, coyoteT: 0.11, jumpBuf: 0, jumpsLeft: 2, dropT: 0,
           hp: maxHp, maxHp, def, shield, maxShield: shield,
           mp: maxMp, maxMp, atk, penAtk, ultBoost,
-          spd: Math.min(390, (255 + ds.moveSpd * 20) * (1 + (man.m_dash || 0) * 0.07)),
+          spd: Math.min(395, (260 + ds.moveSpd * 20) * (1 + (man.m_dash || 0) * 0.07)),
           fireInterval: Math.max(0.14, 0.27 / (1 + (man.m_sword || 0) * 0.06 + (man.m_qingyun_sup || 0) * 0.10)),
           dashCdBase: Math.max(0.75, 1.45 * Math.pow(0.92, man.m_dash || 0)),
           mpRegen: 7.5 * (1 + (man.m_mana || 0) * 0.18 + form.mpRegenB),
@@ -4180,12 +4219,12 @@
           rainCount: 10 + (man.m_thunder || 0) * 2,
           projCol: ds.projCol,
           invuln: 0, dashT: 0, dashVx: 0,
-          parryT: 0, sk4Cd: 0,
+          parryT: 0, sk4Cd: 0, poisonTickCd: 0,
           atkStep: 0, comboResetT: 0, atkAnim: 0,
           fireCd: 0, sk1Cd: 0, sk2Cd: 0, sk3Cd: 0, potCd: 0,
           hurtFlash: 0, afterimages: []
         },
-        boss: null, mobs: [], pBullets: [], eBullets: [], waves: [],
+        boss: null, bosses: [], mobs: [], pBullets: [], eBullets: [], waves: [],
         telegraphs: [], slashes: [], pickups: [], chests: [], floats: [],
         lootManuals: [], lootArts: [], lootHerb: 0, lootPill: 0,
         elapsed: 0, hitstop: 0, shake: 0, hurtVignette: 0,
@@ -4194,26 +4233,34 @@
         spawnCd: 0.8, lowPenWarned: false
       };
 
-      // 按模式布置横版三战区
+      // 按模式初始化长图战区与怪群
       if (m.type === 'survive') {
-        dg.lockMinX = 760; dg.lockMaxX = 1520; dg.camX = 680;
-        spawnDgSideWave(920, 1460, 4, false);
+        dg.lockMinX = 900; dg.lockMaxX = 1800; dg.camX = 860; dg.zone = 1;
+        spawnDgSideWave(980, 1740, 7, true, ['grunt', 'archer', 'bat', 'bomber', 'mage']);
       } else if (m.type === 'treasure') {
         dg.lockMaxX = DG_LEVEL_W; dg.zoneCleared = true;
         dg.chests = [
-          { id: 0, x: 320, y: 354, prog: 0, opened: false },
-          { id: 1, x: 1040, y: 348, prog: 0, opened: false },
-          { id: 2, x: 1340, y: 284, prog: 0, opened: false },
-          { id: 3, x: 1850, y: 346, prog: 0, opened: false }
+          { id: 0, x: 600, y: 294, prog: 0, opened: false },
+          { id: 1, x: 1490, y: 281, prog: 0, opened: false },
+          { id: 2, x: 2410, y: 298, prog: 0, opened: false },
+          { id: 3, x: 3290, y: 276, prog: 0, opened: false },
+          { id: 4, x: 4190, y: 286, prog: 0, opened: false },
+          { id: 5, x: 4930, y: 254, prog: 0, opened: false }
         ];
-        spawnDgSideWave(380, 1900, 6, false);
+        // 长廊沿途部署 26 只守宝重兵！
+        for (let r = 0; r < 5; r++) {
+          spawnDgSideWave(r * 900 + 260, r * 900 + 820, 5, r >= 1, ['grunt', 'archer', 'bat', 'bomber', 'mage']);
+        }
       } else {
-        // 经典横版三区推进：1区山门 -> 2区古桥精英+宝箱 -> 3区Boss镇魔祭坛！
-        dg.chests = [{ id: 0, x: 1340, y: 284, prog: 0, opened: false }];
-        spawnDgSideWave(430, 780, 3, false);
+        // 标准史诗 6 战区长图推进（含 2区与 4区高台隐藏宝箱！）
+        dg.chests = [
+          { id: 0, x: 1495, y: 281, prog: 0, opened: false },
+          { id: 1, x: 3295, y: 276, prog: 0, opened: false }
+        ];
+        startDgRoom(0);
       }
 
-      document.getElementById('dg-hero-name').textContent = `🧙 ${hero.name} (☠️真死 · 护甲${fmt(flArmor)})`;
+      document.getElementById('dg-hero-name').textContent = `🧙 ${hero.name} (☠️真死 · 甲${fmt(flArmor)})`;
       document.getElementById('dg-hero-weapon').textContent = form.supports.length ? `☯️${form.name}` : (wp ? `${wp.emoji}${wp.name}` : '单人独闯');
       document.getElementById('dg-shield-wrap').style.display = shield > 0 ? 'block' : 'none';
       document.getElementById('dungeon-overlay').classList.add('open');
@@ -4223,52 +4270,101 @@
       saveState();
     }
 
-    function spawnDgSideWave(minX, maxX, cnt, includeElite) {
+    function startDgRoom(roomIdx) {
+      if (!dg) return;
+      const rm = DG_ROOMS[roomIdx];
+      if (!rm) return;
+      dg.zone = roomIdx;
+      dg.waveIdx = 0;
+      dg.zoneCleared = false;
+      dg.lockMinX = rm.minX;
+      dg.lockMaxX = rm.maxX;
+      dg.floats.push({ x: dg.p.x + 60, y: dg.p.y - 56, text: `⚔️ ${rm.name}`, col: '#ffe07d', life: 1.7, big: true });
+
+      const extraDensity = dg.mission.type === 'boss2' ? 2 : 0;
+      if (rm.finalBoss) {
+        spawnDgFinalBoss();
+        spawnDgSideWave(rm.minX + 180, rm.maxX - 100, 4 + extraDensity, false, ['grunt', 'archer', 'bat', 'mage']);
+      } else if (rm.midBoss) {
+        spawnDgMidBoss(rm);
+        const w0 = rm.waves[0];
+        spawnDgSideWave(rm.minX + 200, rm.maxX - 90, w0.cnt + extraDensity, false, w0.pool);
+      } else if (rm.waves.length > 0) {
+        const w0 = rm.waves[0];
+        spawnDgSideWave(rm.minX + 240, rm.maxX - 80, w0.cnt + extraDensity, !!w0.elite, w0.pool);
+      }
+    }
+
+    function spawnDgSideWave(minX, maxX, cnt, includeElite, pool = null) {
       if (!dg) return;
       const df = dg.diff, fl = dg.floor;
-      const floorHpScale = Math.pow(1.62, fl - 1);
-      const keys = ['grunt', 'archer', 'bat', 'bomber'];
+      // 怪物血量大幅强化（145 起步 × 层数 × 难度，不再三刀秒完！）
+      const floorHpScale = Math.pow(1.68, fl - 1);
+      const keys = pool && pool.length ? pool : ['grunt', 'archer', 'bat', 'bomber', 'mage'];
       for (let i = 0; i < cnt; i++) {
         const archKey = (includeElite && i === 0) ? 'shielder' : keys[Math.floor(Math.random() * keys.length)];
         const ar = MONSTER_ARCHETYPES[archKey] || MONSTER_ARCHETYPES.grunt;
-        let x = minX + Math.random() * Math.max(40, maxX - minX);
-        if (dg.p && Math.abs(x - dg.p.x) < 140) x = (x < dg.p.x ? Math.max(minX, dg.p.x - 160) : Math.min(maxX, dg.p.x + 160));
-        const y = ar.flying ? (245 + Math.random() * 90) : (DG_GROUND_Y - 20);
-        const hp = Math.floor(88 * ar.hpM * floorHpScale * df.hpScale);
+        let x = minX + Math.random() * Math.max(60, maxX - minX);
+        if (dg.p && Math.abs(x - dg.p.x) < 150) x = (x < dg.p.x ? Math.max(minX + 30, dg.p.x - 170) : Math.min(maxX - 30, dg.p.x + 170));
+        const y = ar.flying ? (230 + Math.random() * 110) : (DG_GROUND_Y - 20);
+        const hp = Math.floor(145 * ar.hpM * floorHpScale * df.hpScale);
         dg.mobs.push({
           arch: ar.id, name: ar.name, col: ar.col,
           x, y, vx: 0, vy: 0, facing: -1,
           hp, maxHp: hp, atkM: ar.atkM, armor: Math.floor(dg.floorArmor * ar.armM),
           flying: !!ar.flying, ranged: !!ar.ranged, isElite: !!ar.isElite,
-          shieldFront: !!ar.shieldFront, bomber: !!ar.bomber, fuseT: 0,
+          shieldFront: !!ar.shieldFront, bomber: !!ar.bomber, mage: !!ar.mage, fuseT: 0,
           spd: ar.spd * df.spdScale * (1 + (fl - 1) * 0.05),
-          atkCd: 1.2 + Math.random() * 0.9,
+          atkCd: 0.9 + Math.random() * 1.1, tpCd: 3.4 + Math.random() * 1.5,
           stunT: 0, vulnT: 0, hitFlash: 0
         });
       }
     }
 
-    function spawnDgBoss() {
+    function spawnDgMidBoss(rm) {
+      if (!dg) return;
+      const df = dg.diff, fl = dg.floor;
+      const hp = Math.floor(980 * Math.pow(1.68, fl - 1) * df.hpScale);
+      const mb = {
+        name: `👑 镇关领主·血甲尸王`,
+        isMidBoss: true,
+        x: rm.maxX - 180, y: DG_GROUND_Y - 38,
+        vx: 0, vy: 0, facing: -1,
+        hp, maxHp: hp, armor: Math.floor(dg.floorArmor * 1.15),
+        phase: 1, spd: 124 * df.spdScale, atkCd: 1.5, skillIdx: 0,
+        hitFlash: 0, stunT: 0, vulnT: 0, state: 'idle', stateT: 0, chargeVx: 0
+      };
+      dg.bosses.push(mb);
+      dg.boss = dg.bosses[0];
+      dg.shake = 0.38; sfxBossHorn();
+      dg.floats.push({ x: mb.x, y: mb.y - 60, text: `👑 中途小Boss【血甲尸王】拦路！`, col: '#3dd598', life: 1.8, big: true });
+    }
+
+    function spawnDgFinalBoss() {
       if (!dg) return;
       const df = dg.diff, m = dg.mission, fl = dg.floor;
-      const floorHpScale = Math.pow(1.68, fl - 1);
-      const baseHp = (m.type === 'boss2' ? 1450 : 860) * floorHpScale * df.hpScale;
+      const floorHpScale = Math.pow(1.72, fl - 1);
+      const baseHp = (m.type === 'boss2' ? 2450 : 2150) * floorHpScale * df.hpScale;
       dg.bossSpawned = true;
-      dg.boss = {
-        name: `第${fl}层·${m.bossName}`,
-        x: Math.min(DG_LEVEL_W - 140, Math.max(dg.p.x + 340, 2140)),
-        y: DG_GROUND_Y - 40,
+      const mkBoss = (name, xPos, hpVal, spdB = 1) => ({
+        name, isMidBoss: false,
+        x: xPos, y: DG_GROUND_Y - 40,
         vx: 0, vy: 0, facing: -1,
-        hp: Math.floor(baseHp), maxHp: Math.floor(baseHp),
-        armor: dg.floorArmor,
-        phase: 1,
-        spd: 112 * df.spdScale * (1 + (fl - 1) * 0.06),
-        atkCd: 1.6, skillIdx: 0, hitFlash: 0,
-        stunT: 0, vulnT: 0,
+        hp: Math.floor(hpVal), maxHp: Math.floor(hpVal),
+        armor: Math.floor(dg.floorArmor * 1.15),
+        phase: 1, spd: 122 * spdB * df.spdScale * (1 + (fl - 1) * 0.06),
+        atkCd: 1.4, skillIdx: 0, hitFlash: 0, stunT: 0, vulnT: 0,
         state: 'idle', stateT: 0, chargeVx: 0
-      };
-      dg.shake = 0.45; sfxBossHorn();
-      dg.floats.push({ x: dg.boss.x, y: dg.boss.y - 60, text: `👑 ${dg.boss.name} 降临！`, col: '#ff6b6b', life: 1.7, big: true });
+      });
+      const mainX = Math.min(DG_LEVEL_W - 140, Math.max(dg.p.x + 360, 5140));
+      dg.bosses.push(mkBoss(`第${fl}层·${m.bossName}`, mainX, baseHp, 1.0));
+      // 极难「九瞳双魔炼狱」终极房间直接刷出双 Boss 联手绞杀！
+      if (m.type === 'boss2') {
+        dg.bosses.push(mkBoss(`第${fl}层·血煞魔狼王`, mainX - 170, baseHp * 0.72, 1.15));
+      }
+      dg.boss = dg.bosses[0];
+      dg.shake = 0.5; sfxBossHorn();
+      dg.floats.push({ x: mainX, y: DG_GROUND_Y - 105, text: m.type === 'boss2' ? '👑 双妖王降临！死战开始！' : `👑 三阶段妖王【${m.bossName}】降临！`, col: '#ff4d4d', life: 1.9, big: true });
     }
 
     function resizeDgCanvas() {
@@ -4281,17 +4377,13 @@
     }
     window.addEventListener('resize', resizeDgCanvas);
 
-    // 横版 ACT 键盘操控（A/D跑、W/Space跳、S下穿、J三连斩、1/K上挑剑波、Shift/2/L瞬步、F精准弹反、3/U万剑大招、Q/E嗑药）
     window.addEventListener('keydown', e => {
       if (!dgActive || !dg) return;
       const k = e.key.toLowerCase();
       if (k === 'a' || k === 'arrowleft') dgKeys.left = true;
       if (k === 'd' || k === 'arrowright') dgKeys.right = true;
       if (k === 's' || k === 'arrowdown') dgKeys.down = true;
-      if (k === 'w' || k === 'arrowup' || k === ' ') {
-        e.preventDefault();
-        if (!e.repeat) dgPressJump();
-      }
+      if (k === 'w' || k === 'arrowup' || k === ' ') { e.preventDefault(); if (!e.repeat) dgPressJump(); }
       if (k === 'j') { dgMouse.down = true; dgTriggerAttack(); }
       if (k === '1' || k === 'k') dgCastSkill(1);
       if (k === 'shift' || k === '2' || k === 'l') { e.preventDefault(); dgCastSkill(2); }
@@ -4318,7 +4410,7 @@
     dgCanvas.addEventListener('contextmenu', e => { if (dgActive) e.preventDefault(); });
     dgCanvas.addEventListener('pointerdown', e => {
       if (!dgActive || !dg) return;
-      if (e.button === 2) { dgCastSkill(4); return; } // 右键直接精准弹反！
+      if (e.button === 2) { dgCastSkill(4); return; }
       dgMouse.down = true;
       dgTriggerAttack();
     });
@@ -4328,27 +4420,25 @@
       if (!dgActive || !dg || !dg.p) return;
       const p = dg.p;
       if (num === 1) {
-        // 技能1：DNF式「上挑浮空斩 + 穿透月牙剑波」
         if (p.sk1Cd > 0 || p.mp < 16) return;
         p.mp -= 16; p.sk1Cd = 2.5;
         const nearE = getDgNearestEnemy(280);
         if (nearE) p.facing = nearE.x >= p.x ? 1 : -1;
         p.atkAnim = 0.22;
-        dg.slashes.push({ x: p.x + p.facing * 32, y: p.y - 14, r: 92, dir: p.facing, step: 2, life: 0.22, maxLife: 0.22, col: '#5cc8ff' });
-        dgMeleeHitbox(p.x + p.facing * 42, p.y - 16, 72, 68, p.atk * 1.45 * p.ultBoost, p.facing * 120, -520, true);
+        dg.slashes.push({ x: p.x + p.facing * 32, y: p.y - 14, r: 94, dir: p.facing, step: 2, life: 0.22, maxLife: 0.22, col: '#5cc8ff' });
+        dgMeleeHitbox(p.x + p.facing * 42, p.y - 16, 74, 70, p.atk * 1.45 * p.ultBoost, p.facing * 120, -520, true);
         if (!dgActive || !dg) return;
-        dg.pBullets.push({ x: p.x + p.facing * 26, y: p.y - 8, vx: p.facing * 640, vy: 0, dmg: p.atk * 1.65 * p.ultBoost, pierce: 3, r: 12, col: '#5cc8ff', life: 0.85, launch: true });
+        dg.pBullets.push({ x: p.x + p.facing * 26, y: p.y - 8, vx: p.facing * 640, vy: 0, dmg: p.atk * 1.65 * p.ultBoost, pierce: 4, r: 12, col: '#5cc8ff', life: 0.85, launch: true });
         beep(780, 0.1, 'triangle', 0.08);
       } else if (num === 2) {
-        // 技能2：死亡细胞式「御风瞬步闪避（0.38s无敌穿身 + 极限闪避判定）」
         if (p.sk2Cd > 0 || p.mp < 8) return;
         p.mp -= 8; p.sk2Cd = p.dashCdBase || 1.45;
         if (dgKeys.left) p.facing = -1; else if (dgKeys.right) p.facing = 1;
         p.dashVx = p.facing * 780; p.vy = 0;
         p.dashT = 0.17; p.invuln = Math.max(p.invuln, 0.38);
-        const nearDanger = dg.eBullets.some(b => Math.hypot(b.x - p.x, b.y - p.y) < 90)
-          || dg.waves.some(w => Math.abs(w.x - p.x) < 95 && Math.abs(p.y - DG_GROUND_Y) < 60)
-          || (dg.boss && dg.boss.state === 'charge' && Math.abs(dg.boss.x - p.x) < 150);
+        const nearDanger = dg.eBullets.some(b => Math.hypot(b.x - p.x, b.y - p.y) < 95)
+          || dg.waves.some(w => Math.abs(w.x - p.x) < 100 && Math.abs(p.y - DG_GROUND_Y) < 60)
+          || dg.bosses.some(b => b.state === 'charge' && Math.abs(b.x - p.x) < 160);
         if (nearDanger) {
           dg.dodges++; dg.score += 150;
           p.mp = Math.min(p.maxMp, p.mp + 15);
@@ -4356,20 +4446,18 @@
         }
         beep(980, 0.07, 'sine', 0.07);
       } else if (num === 3) {
-        // 技能3：法宝奥义「九霄万剑阵」
         if (p.sk3Cd > 0 || p.mp < 42) return;
         p.mp -= 42; p.sk3Cd = 7.4;
-        p.vy = -180; // 施法微滞空
+        p.vy = -180;
         dg.shake = 0.35; sfxThunder();
-        const targets = dg.boss ? [dg.boss, ...dg.mobs] : dg.mobs;
+        const targets = [...dg.bosses, ...dg.mobs];
         for (let k = 0; k < (p.rainCount || 10); k++) {
           const t = targets.length ? targets[k % targets.length] : { x: p.x + p.facing * (120 + k * 28), y: DG_GROUND_Y - 24 };
           const sx = Math.max(dg.lockMinX + 40, Math.min(dg.lockMaxX - 40, t.x + (Math.random() - 0.5) * 90));
-          dg.telegraphs.push({ kind: 'player_rain', x: sx, y: DG_GROUND_Y - 20, w: 54, t: 0.20 + k * 0.055, maxT: 0.32, dmg: p.atk * 2.15 * p.ultBoost });
+          dg.telegraphs.push({ kind: 'player_rain', x: sx, y: DG_GROUND_Y - 20, w: 56, t: 0.20 + k * 0.055, maxT: 0.32, dmg: p.atk * 2.15 * p.ultBoost });
         }
         dg.floats.push({ x: p.x, y: p.y - 42, text: '⚡法宝奥义·九霄万剑阵!', col: '#f4b942', life: 1.1, big: true });
       } else if (num === 4) {
-        // 技能4：只狼/死亡细胞式「精准弹反 Parry (0.34s 金光招架)」
         if (p.sk4Cd > 0 || p.mp < 5) return;
         p.mp -= 5; p.sk4Cd = 1.65;
         p.parryT = 0.34;
@@ -4402,7 +4490,7 @@
     function dgTriggerParrySuccess(attacker) {
       if (!dg || !dg.p) return;
       const p = dg.p;
-      p.parryT = 0; p.sk4Cd = 0.35; // 弹反成功瞬间大幅缩减冷却，爽连弹！
+      p.parryT = 0; p.sk4Cd = 0.35;
       p.invuln = Math.max(p.invuln, 0.45);
       p.mp = Math.min(p.maxMp, p.mp + 25);
       dg.parries++; dg.score += 200;
@@ -4412,20 +4500,19 @@
       if (attacker) {
         attacker.stunT = 1.8;
         attacker.vulnT = 3.8;
-        if (attacker === dg.boss) { attacker.state = 'idle'; attacker.vx = 0; }
+        if (dg.bosses.includes(attacker)) { attacker.state = 'idle'; attacker.vx = 0; }
       }
     }
 
-    function dgDamagePlayer(dmg, attacker = null) {
+    function dgDamagePlayer(dmg, attacker = null, ignoreParry = false) {
       if (!dgActive || !dg || !dg.p) return;
       const p = dg.p;
-      if (p.parryT > 0) { dgTriggerParrySuccess(attacker); return; }
+      if (!ignoreParry && p.parryT > 0) { dgTriggerParrySuccess(attacker); return; }
       if (p.invuln > 0) return;
-      p.invuln = 0.58; p.hurtFlash = 0.25; dg.hurtVignette = 0.48; dg.shake = 0.24; dg.hitsTaken++;
+      p.invuln = 0.56; p.hurtFlash = 0.25; dg.hurtVignette = 0.48; dg.shake = 0.24; dg.hitsTaken++;
       dg.comboCount = 0;
-      // 玩家六维防御护甲真实减伤（双曲线减伤，最高减伤 70%，拒绝无脑站撸！）
       const defMit = Math.max(0.30, 120 / (120 + (p.def || 0)));
-      let rem = Math.max(3, Math.floor(dmg * defMit));
+      let rem = Math.max(4, Math.floor(dmg * defMit));
       if (p.shield > 0) {
         const absorb = Math.min(p.shield, rem);
         p.shield -= absorb; rem -= absorb;
@@ -4445,16 +4532,12 @@
       dg.elapsed += dt;
       if (dg.shake > 0) dg.shake = Math.max(0, dg.shake - dt);
       if (dg.hurtVignette > 0) dg.hurtVignette = Math.max(0, dg.hurtVignette - dt * 1.4);
-      // 打击顿帧 Hitstop（短暂冻结物理，强化重击与弹反的“拳拳到肉”爽感！）
       if (dg.hitstop > 0) { dg.hitstop = Math.max(0, dg.hitstop - dt); updateDgHUD(); return; }
-
       if (dg.comboTimer > 0) { dg.comboTimer -= dt; if (dg.comboTimer <= 0) dg.comboCount = 0; }
 
-      // 冷却与回蓝 + 结阵助战弟子悬浮跟随与齐射飞剑
+      // 蓝量回复 + 结阵助战弟子
       p.mp = Math.min(p.maxMp, p.mp + (p.mpRegen || 7.5) * dt);
-      if (dg.form && dg.form.hpRegen > 0 && p.hp > 0 && p.hp < p.maxHp) {
-        p.hp = Math.min(p.maxHp, p.hp + p.maxHp * dg.form.hpRegen * dt);
-      }
+      if (dg.form && dg.form.hpRegen > 0 && p.hp > 0 && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * dg.form.hpRegen * dt);
       if (dg.formUnits && dg.formUnits.length > 0) {
         const nearE = getDgNearestEnemy(640);
         for (const fu of dg.formUnits) {
@@ -4466,7 +4549,7 @@
             if (fu.fireCd <= 0 && nearE) {
               fu.fireCd = dg.form.fireIv;
               const a = Math.atan2(nearE.y - fu.y, nearE.x - fu.x);
-              dg.pBullets.push({ x: fu.x, y: fu.y, vx: Math.cos(a) * 540, vy: Math.sin(a) * 540, dmg: Math.floor(p.atk * 0.48), pierce: 0, r: 5, col: fu.projCol, life: 1.2 });
+              dg.pBullets.push({ x: fu.x, y: fu.y, vx: Math.cos(a) * 540, vy: Math.sin(a) * 540, dmg: Math.floor(p.atk * 0.45), pierce: 0, r: 5, col: fu.projCol, life: 1.2 });
             }
           }
         }
@@ -4481,12 +4564,13 @@
       if (p.sk3Cd > 0) p.sk3Cd -= dt;
       if (p.sk4Cd > 0) p.sk4Cd -= dt;
       if (p.potCd > 0) p.potCd -= dt;
+      if (p.poisonTickCd > 0) p.poisonTickCd -= dt;
       if (p.comboResetT > 0) p.comboResetT -= dt;
       if (p.atkAnim > 0) p.atkAnim -= dt;
       if (p.dropT > 0) p.dropT -= dt;
       if (p.jumpBuf > 0) p.jumpBuf -= dt;
 
-      // 1) 横版重力、奔跑、土狼时间、跳跃缓冲与二段跳物理
+      // 1) 玩家横版重力平台物理
       const prevBottom = p.y + 20;
       if (p.dashT > 0) {
         p.dashT -= dt;
@@ -4494,19 +4578,13 @@
         p.x += p.dashVx * dt;
       } else {
         const moveDir = (dgKeys.right ? 1 : 0) - (dgKeys.left ? 1 : 0);
-        if (moveDir !== 0) {
-          p.facing = moveDir;
-          p.vx = moveDir * p.spd;
-        } else {
-          p.vx *= Math.pow(0.0008, dt);
-          if (Math.abs(p.vx) < 8) p.vx = 0;
-        }
+        if (moveDir !== 0) { p.facing = moveDir; p.vx = moveDir * p.spd; }
+        else { p.vx *= Math.pow(0.0008, dt); if (Math.abs(p.vx) < 8) p.vx = 0; }
         p.x += p.vx * dt;
         p.vy = Math.min(820, p.vy + DG_GRAVITY * dt);
         p.y += p.vy * dt;
       }
 
-      // 落地与单向浮空平台碰撞
       p.onGround = false; p.onPlat = false;
       if (p.y + 20 >= DG_GROUND_Y) {
         p.y = DG_GROUND_Y - 20; p.vy = 0; p.onGround = true; p.jumpsLeft = 2; p.coyoteT = 0.11;
@@ -4520,7 +4598,6 @@
       }
       if (!p.onGround && p.coyoteT > 0) p.coyoteT -= dt;
 
-      // 执行缓冲跳跃 / 二段跳
       if (p.jumpBuf > 0) {
         if (p.coyoteT > 0 || p.onGround) {
           p.vy = -595; p.onGround = false; p.onPlat = false; p.coyoteT = 0; p.jumpBuf = 0; p.jumpsLeft = 1;
@@ -4535,73 +4612,120 @@
       p.x = Math.max(dg.lockMinX + 26, Math.min(dg.lockMaxX - 26, p.x));
       for (let i = p.afterimages.length - 1; i >= 0; i--) { p.afterimages[i].life -= dt; if (p.afterimages[i].life <= 0) p.afterimages.splice(i, 1); }
 
-      // 平滑横版摄像机跟随
-      const targetCam = Math.max(0, Math.min(DG_LEVEL_W - DG_VIEW_W, p.x - DG_VIEW_W * 0.42));
+      const targetCam = Math.max(0, Math.min(DG_LEVEL_W - DG_VIEW_W, p.x - DG_VIEW_W * 0.40));
       dg.camX += (targetCam - dg.camX) * Math.min(1, dt * 8);
 
-      // 自动三连斩（可选，默认开方便鼠标/轻度玩家，关掉可纯 J 键手操！）
+      // 自动三连斩（可选）
       const nearAtkE = getDgNearestEnemy(210);
       if ((dgMouse.down || (dgAutoFire && nearAtkE)) && p.fireCd <= 0 && p.dashT <= 0) {
         dgTriggerAttack();
         if (!dgActive || !dg) return;
       }
 
-      // 2) 横版三战区推进 & 特殊模式机制
+      // 2) 死亡细胞式地形机关判定（地刺/毒池/飞锯 — 玩家与小怪踩上都会受伤！）
+      const floorDmg = Math.pow(1.36, dg.floor - 1) * df.dmgScale * (dg.bossEnraged ? 1.65 : 1);
+      const floorSpd = (1 + (dg.floor - 1) * 0.07) * df.spdScale * (dg.bossEnraged ? 1.4 : 1);
+      for (const tr of dg.traps) {
+        if (tr.kind === 'spike') {
+          const cyc = (dg.elapsed + tr.phase) % tr.period;
+          tr.active = cyc > tr.period * 0.62; // 后 38% 周期尖刺猛弹出！
+          if (tr.active) {
+            if (p.x > tr.x && p.x < tr.x + tr.w && p.y + 20 >= DG_GROUND_Y - 12) {
+              dgDamagePlayer(18 * floorDmg, null, true);
+              if (!dgActive || !dg) return;
+            }
+            // 妙用地形：把小怪击退/上挑砸进地刺也会造成真实陷阱伤！
+            for (let mi = dg.mobs.length - 1; mi >= 0; mi--) {
+              const mb = dg.mobs[mi];
+              if (!mb.flying && mb.x > tr.x && mb.x < tr.x + tr.w && mb.y + 20 >= DG_GROUND_Y - 10 && mb.hitFlash <= 0) {
+                hitDgEnemy(mb, 28 * floorDmg, false, 0, -140, false);
+                if (!dgActive || !dg) return;
+              }
+            }
+          }
+        } else if (tr.kind === 'poison') {
+          if (p.x > tr.x && p.x < tr.x + tr.w && p.y + 20 >= DG_GROUND_Y - 6 && p.poisonTickCd <= 0) {
+            p.poisonTickCd = 0.65;
+            dgDamagePlayer(13 * floorDmg, null, true);
+            if (!dgActive || !dg) return;
+          }
+        } else if (tr.kind === 'saw') {
+          tr.x += tr.vx * dt;
+          if (tr.x <= tr.minX) { tr.x = tr.minX; tr.vx = Math.abs(tr.vx); }
+          if (tr.x >= tr.maxX) { tr.x = tr.maxX; tr.vx = -Math.abs(tr.vx); }
+          if (Math.hypot(p.x - tr.x, p.y - tr.y) < tr.r + 15) {
+            dgDamagePlayer(24 * floorDmg, null, false);
+            if (!dgActive || !dg) return;
+          }
+        }
+      }
+
+      // 3) 6战区多波次怪海推进 & 特殊模式控制
+      for (const ch of dg.chests) {
+        if (!ch.opened && Math.hypot(ch.x - p.x, ch.y - p.y) < 42) openDgChest(ch);
+      }
       if (m.type === 'survive') {
         dg.spawnCd -= dt;
-        if (dg.spawnCd <= 0 && dg.mobs.length < 8) {
-          dg.spawnCd = Math.max(1.8, 3.4 - dg.elapsed * 0.04);
-          spawnDgSideWave(dg.lockMinX + 60, dg.lockMaxX - 60, 2, false);
-          dg.telegraphs.push({ kind: 'pillar', x: p.x, w: 62, t: 1.05, maxT: 1.05, dmg: 22 * df.dmgScale });
+        if (dg.spawnCd <= 0 && dg.mobs.length < 13) {
+          dg.spawnCd = Math.max(1.8, 3.6 - dg.elapsed * 0.025);
+          spawnDgSideWave(dg.lockMinX + 60, dg.lockMaxX - 60, 3, dg.elapsed > 22 && Math.random() < 0.45, ['grunt', 'archer', 'bat', 'bomber', 'mage']);
+          dg.telegraphs.push({ kind: 'pillar', x: p.x, w: 66, t: 0.95, maxT: 0.95, dmg: 26 * floorDmg });
         }
         if (dg.elapsed >= m.duration) { exitDungeon(true); return; }
       } else if (m.type === 'treasure') {
         dg.spawnCd -= dt;
-        if (dg.spawnCd <= 0 && dg.mobs.length < 7) { dg.spawnCd = 4.2; spawnDgSideWave(Math.max(100, p.x - 280), Math.min(DG_LEVEL_W - 100, p.x + 280), 1, false); }
-        let openedCnt = 0;
-        for (const ch of dg.chests) {
-          if (ch.opened) { openedCnt++; continue; }
-          if (Math.hypot(ch.x - p.x, ch.y - p.y) < 42) openDgChest(ch);
+        if (dg.spawnCd <= 0 && dg.mobs.length < 11) {
+          dg.spawnCd = 4.2;
+          spawnDgSideWave(Math.max(120, p.x - 320), Math.min(DG_LEVEL_W - 120, p.x + 320), 2, Math.random() < 0.3, ['grunt', 'archer', 'bat', 'bomber', 'mage']);
         }
-        if (openedCnt >= dg.chests.length && !dg.bossSpawned) spawnDgBoss();
+        const openedCnt = dg.chests.filter(c => c.opened).length;
+        if (openedCnt >= dg.chests.length && !dg.bossSpawned) spawnDgFinalBoss();
       } else {
-        // 标准三战区横版推进（1区 -> 2区 -> 3区 Boss 房！）
-        for (const ch of dg.chests) {
-          if (!ch.opened && Math.hypot(ch.x - p.x, ch.y - p.y) < 42) openDgChest(ch);
-        }
-        if (dg.zone === 0 && dg.mobs.length === 0 && !dg.zoneCleared) {
-          dg.zoneCleared = true; dg.lockMaxX = 1660;
-          dg.floats.push({ x: p.x + 80, y: p.y - 45, text: '➡️ 前方结界已开！向右推进！', col: '#3dd598', life: 1.8, big: true });
-          sfxCoin(true);
-        } else if (dg.zone === 0 && dg.zoneCleared && p.x > 870) {
-          dg.zone = 1; dg.zoneCleared = false; dg.lockMinX = 800; dg.lockMaxX = 1660;
-          spawnDgSideWave(1120, 1580, 4, true);
-          dg.floats.push({ x: p.x, y: p.y - 50, text: '⚔️ 二区·悬空古桥精英伏击！', col: '#f4b942', life: 1.5, big: true });
-        } else if (dg.zone === 1 && dg.mobs.length === 0 && !dg.zoneCleared) {
-          dg.zoneCleared = true; dg.lockMaxX = DG_LEVEL_W;
-          dg.floats.push({ x: p.x + 80, y: p.y - 45, text: '👑 前方镇魔祭坛！迎接妖王 Boss！', col: '#ff9c94', life: 1.8, big: true });
-          sfxCoin(true);
-        } else if (dg.zone === 1 && dg.zoneCleared && p.x > 1680) {
-          dg.zone = 2; dg.zoneCleared = false; dg.lockMinX = 1540; dg.lockMaxX = DG_LEVEL_W;
-          spawnDgBoss();
-          spawnDgSideWave(1960, 2260, 2, false);
+        const curRm = DG_ROOMS[dg.zone];
+        if (curRm && !curRm.finalBoss && !dg.zoneCleared && dg.mobs.length === 0 && dg.bosses.length === 0) {
+          // 若当前战区还有下一波增援怪，立即刷出下一波！
+          if (dg.waveIdx + 1 < curRm.waves.length) {
+            dg.waveIdx++;
+            const nw = curRm.waves[dg.waveIdx];
+            const extraD = dg.mission.type === 'boss2' ? 2 : 0;
+            spawnDgSideWave(curRm.minX + 120, curRm.maxX - 90, nw.cnt + extraD, !!nw.elite, nw.pool);
+            dg.floats.push({ x: p.x, y: p.y - 54, text: `⚠️ 第 ${dg.waveIdx + 1}/${curRm.waves.length} 波妖潮增援！`, col: '#ffbe76', life: 1.4, big: true });
+            sfxBossHorn();
+          } else {
+            // 当前战区全清，解开右侧结界进入下一战区！
+            dg.zoneCleared = true;
+            const nextRm = DG_ROOMS[dg.zone + 1];
+            dg.lockMaxX = nextRm ? nextRm.maxX : DG_LEVEL_W;
+            dg.floats.push({ x: p.x + 80, y: p.y - 50, text: nextRm ? `➡️ 结界已开！前往【${nextRm.name}】！` : '➡️ 向前推进！', col: '#3dd598', life: 1.8, big: true });
+            sfxCoin(true);
+          }
+        } else if (dg.zoneCleared && dg.zone + 1 < DG_ROOMS.length) {
+          const nextRm = DG_ROOMS[dg.zone + 1];
+          if (p.x > nextRm.minX + 75) startDgRoom(dg.zone + 1);
         }
       }
 
-      // 3) 横版多阶段 Boss 动作机制（冲锋扑杀 / 跳砸冲击波 / 妖火弹幕 / 落雷柱 / 90秒狂暴！）
-      const floorDmg = Math.pow(1.34, dg.floor - 1) * df.dmgScale * (dg.bossEnraged ? 1.6 : 1);
-      const floorSpd = (1 + (dg.floor - 1) * 0.07) * df.spdScale * (dg.bossEnraged ? 1.45 : 1);
-      if (dg.boss) {
-        const b = dg.boss;
+      // 4) 中途小Boss & 终极三阶段妖王 Boss AI（含双 Boss 支持！）
+      if (dg.bosses.length > 0 && dg.bossSpawned && dg.elapsed >= 150 && !dg.bossEnraged) {
+        dg.bossEnraged = true; sfxBossHorn(); dg.shake = 0.45;
+        dg.floats.push({ x: dg.bosses[0].x, y: dg.bosses[0].y - 64, text: '🔥激战超时150s！妖王彻底狂暴！', col: '#ff2e2e', life: 1.8, big: true });
+      }
+      for (const b of [...dg.bosses]) {
+        if (!dg.bosses.includes(b)) continue;
         if (b.hitFlash > 0) b.hitFlash -= dt;
         if (b.vulnT > 0) b.vulnT -= dt;
-        if (dg.elapsed >= 90 && !dg.bossEnraged) {
-          dg.bossEnraged = true; sfxBossHorn(); dg.shake = 0.45;
-          dg.floats.push({ x: b.x, y: b.y - 60, text: '🔥超时90s！妖王彻底狂暴！', col: '#ff2e2e', life: 1.8, big: true });
-        }
-        if (b.phase === 1 && b.hp <= b.maxHp * 0.5) {
-          b.phase = 2; dg.shake = 0.42; sfxBossHorn();
-          dg.floats.push({ x: b.x, y: b.y - 54, text: '🔥妖王二阶段·血月狂潮!', col: '#ff4d4d', life: 1.5, big: true });
+
+        // 三阶段机制转换（65% 进二阶段招护卫，30% 进三阶段血月暴走！）
+        if (!b.isMidBoss) {
+          if (b.phase === 1 && b.hp <= b.maxHp * 0.65) {
+            b.phase = 2; dg.shake = 0.42; sfxBossHorn();
+            spawnDgSideWave(dg.lockMinX + 120, dg.lockMaxX - 100, 3, false, ['grunt', 'archer', 'bat']);
+            dg.floats.push({ x: b.x, y: b.y - 58, text: '🔥妖王二阶段·召唤妖众!', col: '#ff944d', life: 1.6, big: true });
+          } else if (b.phase === 2 && b.hp <= b.maxHp * 0.30) {
+            b.phase = 3; dg.shake = 0.55; sfxBossHorn();
+            spawnDgSideWave(dg.lockMinX + 120, dg.lockMaxX - 100, 3, false, ['bomber', 'mage', 'bat']);
+            dg.floats.push({ x: b.x, y: b.y - 62, text: '💀妖王三阶段·血月灭世!', col: '#ff2e2e', life: 1.8, big: true });
+          }
         }
 
         if (b.stunT > 0) {
@@ -4612,7 +4736,7 @@
           b.x += b.chargeVx * dt;
           b.x = Math.max(dg.lockMinX + 45, Math.min(dg.lockMaxX - 45, b.x));
           if (Math.abs(b.x - p.x) < 46 && Math.abs(b.y - p.y) < 46) {
-            dgDamagePlayer(30 * floorDmg, b);
+            dgDamagePlayer(34 * floorDmg, b);
             if (!dgActive || !dg) return;
           }
           if (b.stateT <= 0) b.state = 'idle';
@@ -4622,54 +4746,48 @@
           b.x = Math.max(dg.lockMinX + 45, Math.min(dg.lockMaxX - 45, b.x));
           if (b.y >= DG_GROUND_Y - 40) {
             b.y = DG_GROUND_Y - 40; b.vy = 0; b.vx = 0; b.state = 'idle';
-            dg.shake = 0.35; sfxThunder();
-            // 砸地向左右扩散贴地红波（必须跳起来躲！）
-            dg.waves.push({ x: b.x - 24, vx: -360 * floorSpd, dmg: 26 * floorDmg, life: 2.2, owner: b });
-            dg.waves.push({ x: b.x + 24, vx: 360 * floorSpd, dmg: 26 * floorDmg, life: 2.2, owner: b });
-            if (Math.abs(b.x - p.x) < 62 && Math.abs(b.y - p.y) < 55) { dgDamagePlayer(34 * floorDmg, b); if (!dgActive || !dg) return; }
+            dg.shake = 0.36; sfxThunder();
+            dg.waves.push({ x: b.x - 24, vx: -390 * floorSpd, dmg: 30 * floorDmg, life: 2.3, owner: b });
+            dg.waves.push({ x: b.x + 24, vx: 390 * floorSpd, dmg: 30 * floorDmg, life: 2.3, owner: b });
+            if (Math.abs(b.x - p.x) < 66 && Math.abs(b.y - p.y) < 55) { dgDamagePlayer(38 * floorDmg, b); if (!dgActive || !dg) return; }
           }
         } else {
           b.facing = p.x >= b.x ? 1 : -1;
-          if (Math.abs(p.x - b.x) > 135) {
-            b.x += b.facing * b.spd * (b.phase === 2 ? 1.25 : 1) * dt;
-          }
+          if (Math.abs(p.x - b.x) > 130) b.x += b.facing * b.spd * (1 + (b.phase - 1) * 0.18) * dt;
           b.x = Math.max(dg.lockMinX + 45, Math.min(dg.lockMaxX - 45, b.x));
-          if (Math.abs(b.x - p.x) < 42 && Math.abs(b.y - p.y) < 44) { dgDamagePlayer(22 * floorDmg, b); if (!dgActive || !dg) return; }
+          if (Math.abs(b.x - p.x) < 42 && Math.abs(b.y - p.y) < 44) { dgDamagePlayer(26 * floorDmg, b); if (!dgActive || !dg) return; }
 
           b.atkCd -= dt;
           if (b.atkCd <= 0) {
-            b.atkCd = Math.max(0.85, (b.phase === 2 ? 1.65 : 2.2) / floorSpd);
+            b.atkCd = Math.max(0.75, (b.phase === 3 ? 1.35 : (b.phase === 2 ? 1.65 : 2.0)) / floorSpd);
             const sk = b.skillIdx++ % 4;
             if (sk === 0) {
-              // 技能A：红线蓄力横向冲锋（跳躲/闪避/精准弹反晕Boss！）
               const dir = p.x >= b.x ? 1 : -1;
-              dg.telegraphs.push({ kind: 'charge_line', x: b.x, y: b.y, dir, len: 520, t: 0.78, maxT: 0.78, owner: b });
+              dg.telegraphs.push({ kind: 'charge_line', x: b.x, y: b.y, dir, len: 560, t: b.phase >= 3 ? 0.64 : 0.76, maxT: 0.76, owner: b });
             } else if (sk === 1) {
-              // 技能B：跃起砸地双侧红波（必须跳跃/二段跳躲！）
-              b.state = 'jump_slam'; b.vy = -690; b.vx = Math.max(-240, Math.min(240, (p.x - b.x) * 0.9));
+              b.state = 'jump_slam'; b.vy = -700; b.vx = Math.max(-280, Math.min(280, (p.x - b.x) * 0.95));
               dg.floats.push({ x: b.x, y: b.y - 54, text: '💥凌空砸地! 快跳!', col: '#ffbe76', life: 0.9, big: true });
             } else if (sk === 2) {
-              // 技能C：高低错落横版妖火弹幕（可跳躲或 F 精准弹反反弹！）
               const dir = p.x >= b.x ? 1 : -1;
-              const cnt = b.phase === 2 ? 5 : 3;
+              const cnt = b.phase === 3 ? 7 : (b.phase === 2 ? 5 : 3);
               for (let i = 0; i < cnt; i++) {
-                const ang = (dir === 1 ? 0 : Math.PI) + (i - (cnt - 1) / 2) * 0.19;
-                dg.eBullets.push({ x: b.x + dir * 24, y: b.y - 10, vx: Math.cos(ang) * 320 * floorSpd, vy: Math.sin(ang) * 320 * floorSpd, dmg: 20 * floorDmg, r: 8, life: 3.4, owner: b });
+                const ang = (dir === 1 ? 0 : Math.PI) + (i - (cnt - 1) / 2) * 0.16;
+                dg.eBullets.push({ x: b.x + dir * 24, y: b.y - 10, vx: Math.cos(ang) * 340 * floorSpd, vy: Math.sin(ang) * 340 * floorSpd, dmg: 24 * floorDmg, r: 8, life: 3.4, owner: b });
               }
             } else {
-              // 技能D：竖直天雷柱预警（横向跑/闪避离开红柱！）
-              const cols = (b.phase === 2 ? 3 : 2) + Math.min(2, dg.floor - 1);
+              const cols = (b.phase === 3 ? 5 : (b.phase === 2 ? 4 : 3)) + Math.min(2, dg.floor - 1);
               for (let i = 0; i < cols; i++) {
-                const tx = i === 0 ? p.x : (dg.lockMinX + 80 + Math.random() * (dg.lockMaxX - dg.lockMinX - 160));
-                dg.telegraphs.push({ kind: 'pillar', x: tx, w: 66, t: 0.92 + i * 0.1, maxT: 0.92 + i * 0.1, dmg: 28 * floorDmg });
+                const tx = i === 0 ? p.x : (dg.lockMinX + 70 + Math.random() * (dg.lockMaxX - dg.lockMinX - 140));
+                dg.telegraphs.push({ kind: 'pillar', x: tx, w: 66, t: 0.85 + i * 0.09, maxT: 0.85 + i * 0.09, dmg: 32 * floorDmg });
               }
             }
           }
         }
       }
 
-      // 4) 横版小怪 AI（含浮空重力连击物理 + 空中妖蝠 + 远程弓妖！）
-      for (const mob of dg.mobs) {
+      // 5) 6大兵种小怪高威胁 AI（尸卒 / 箭妖 / 血蝠 / 重甲盾傀 / 自爆丹灵 / 闪现邪修！）
+      for (const mob of [...dg.mobs]) {
+        if (!dg.mobs.includes(mob)) continue;
         if (mob.hitFlash > 0) mob.hitFlash -= dt;
         if (mob.vulnT > 0) mob.vulnT -= dt;
         if (!mob.flying) {
@@ -4683,16 +4801,33 @@
 
         mob.facing = p.x >= mob.x ? 1 : -1;
         const distX = Math.abs(p.x - mob.x);
+
+        // 幽冥邪修：定时瞬移拉扯 + 召唤玩家脚下天雷柱！
+        if (mob.mage) {
+          mob.tpCd = (mob.tpCd || 3.8) - dt;
+          if (mob.tpCd <= 0 && distX < 180) {
+            mob.tpCd = 4.2;
+            const nx = p.x + (p.x > (dg.lockMinX + dg.lockMaxX) / 2 ? -240 : 240);
+            mob.x = Math.max(dg.lockMinX + 40, Math.min(dg.lockMaxX - 40, nx));
+            dg.floats.push({ x: mob.x, y: mob.y - 28, text: '✨邪修闪现', col: '#e879f9', life: 0.6, big: false });
+          }
+          mob.atkCd -= dt;
+          if (mob.atkCd <= 0 && distX < 520) {
+            mob.atkCd = Math.max(1.6, 2.7 / floorSpd);
+            dg.telegraphs.push({ kind: 'pillar', x: p.x, w: 62, t: 0.92, maxT: 0.92, dmg: 22 * (mob.atkM || 1.4) * floorDmg });
+          }
+          continue;
+        }
+
         if (mob.flying) {
-          const ang = Math.atan2(p.y - 24 - mob.y, p.x - mob.x);
+          const ang = Math.atan2(p.y - 22 - mob.y, p.x - mob.x);
           mob.x += Math.cos(ang) * mob.spd * dt;
-          mob.y += Math.sin(ang) * mob.spd * 0.75 * dt;
-        } else if (!mob.ranged || distX > 220) {
+          mob.y += Math.sin(ang) * mob.spd * 0.78 * dt;
+        } else if (!mob.ranged || distX > 240) {
           mob.x += mob.facing * mob.spd * dt;
         }
         mob.x = Math.max(dg.lockMinX + 24, Math.min(dg.lockMaxX - 24, mob.x));
 
-        // 炼火自爆丹灵专属机制：靠近后红光引信倒数 0.85s 爆炸！
         if (mob.bomber) {
           if (mob.fuseT > 0) {
             mob.fuseT -= dt;
@@ -4700,33 +4835,33 @@
               const bx = mob.x, by = mob.y;
               const mi = dg.mobs.indexOf(mob);
               if (mi !== -1) dg.mobs.splice(mi, 1);
-              dg.shake = 0.35; sfxThunder();
+              dg.shake = 0.36; sfxThunder();
               dg.floats.push({ x: bx, y: by - 26, text: '💥丹灵自爆!', col: '#ffe066', life: 0.9, big: true });
-              if (Math.hypot(p.x - bx, p.y - by) < 92) { dgDamagePlayer(16 * (mob.atkM || 2.1) * floorDmg, null); if (!dgActive || !dg) return; }
+              if (Math.hypot(p.x - bx, p.y - by) < 96) { dgDamagePlayer(22 * (mob.atkM || 2.3) * floorDmg, null); if (!dgActive || !dg) return; }
               continue;
             }
-          } else if (distX < 68 && Math.abs(mob.y - p.y) < 48) {
-            mob.fuseT = 0.85;
-            dg.floats.push({ x: mob.x, y: mob.y - 30, text: '💣引爆中!', col: '#ff4d4d', life: 0.85, big: true });
+          } else if (distX < 74 && Math.abs(mob.y - p.y) < 52) {
+            mob.fuseT = 0.80;
+            dg.floats.push({ x: mob.x, y: mob.y - 30, text: '💣引爆中!', col: '#ff4d4d', life: 0.80, big: true });
           }
           continue;
         }
 
         if (Math.abs(mob.x - p.x) < 28 && Math.abs(mob.y - p.y) < 30) {
-          dgDamagePlayer(15 * (mob.atkM || 1) * floorDmg, mob);
+          dgDamagePlayer(21 * (mob.atkM || 1) * floorDmg, mob);
           if (!dgActive || !dg) return;
         }
         if (mob.ranged) {
           mob.atkCd -= dt;
-          if (mob.atkCd <= 0 && distX < 460) {
-            mob.atkCd = Math.max(1.25, 2.3 / floorSpd);
+          if (mob.atkCd <= 0 && distX < 500) {
+            mob.atkCd = Math.max(1.1, 2.0 / floorSpd);
             const a = Math.atan2(p.y - mob.y, p.x - mob.x);
-            dg.eBullets.push({ x: mob.x, y: mob.y - 4, vx: Math.cos(a) * 280 * floorSpd, vy: Math.sin(a) * 280 * floorSpd, dmg: 15 * (mob.atkM || 1.1) * floorDmg, r: 6, life: 3.0, owner: mob });
+            dg.eBullets.push({ x: mob.x, y: mob.y - 4, vx: Math.cos(a) * 310 * floorSpd, vy: Math.sin(a) * 310 * floorSpd, dmg: 20 * (mob.atkM || 1.2) * floorDmg, r: 6, life: 3.0, owner: mob });
           }
         }
       }
 
-      // 5) 地面红色冲击波（可跳跃躲过 / 精准弹反！）
+      // 6) 地面红波 / 预警引爆 / 弹幕碰撞
       for (let i = dg.waves.length - 1; i >= 0; i--) {
         const w = dg.waves[i];
         w.x += w.vx * dt; w.life -= dt;
@@ -4738,7 +4873,6 @@
         }
       }
 
-      // 6) 预警引爆（玩家万剑阵 / Boss 冲锋线 / 竖直天雷柱）
       for (let i = dg.telegraphs.length - 1; i >= 0; i--) {
         const tg = dg.telegraphs[i];
         tg.t -= dt;
@@ -4746,30 +4880,35 @@
           dg.telegraphs.splice(i, 1);
           if (tg.kind === 'player_rain') {
             dg.floats.push({ x: tg.x, y: DG_GROUND_Y - 56, text: '⚔️⚡', col: '#f4b942', life: 0.45, big: true });
-            if (dg.boss && Math.abs(dg.boss.x - tg.x) < tg.w + 26) { hitDgEnemy(dg.boss, tg.dmg, true, 0, 0, true); if (!dgActive || !dg) return; }
+            for (let bi = dg.bosses.length - 1; bi >= 0; bi--) {
+              if (Math.abs(dg.bosses[bi].x - tg.x) < tg.w + 26) { hitDgEnemy(dg.bosses[bi], tg.dmg, true, 0, 0, true); if (!dgActive || !dg) return; }
+            }
             for (let mi = dg.mobs.length - 1; mi >= 0; mi--) {
               if (Math.abs(dg.mobs[mi].x - tg.x) < tg.w + 14) { hitDgEnemy(dg.mobs[mi], tg.dmg, false, 0, -260, true); if (!dgActive || !dg) return; }
             }
           } else if (tg.kind === 'pillar') {
             dg.shake = 0.22; sfxThunder();
             dg.floats.push({ x: tg.x, y: DG_GROUND_Y - 90, text: '⚡', col: '#ff4d4d', life: 0.4, big: true });
-            if (Math.abs(p.x - tg.x) < tg.w * 0.55) { dgDamagePlayer(tg.dmg, dg.boss); if (!dgActive || !dg) return; }
-          } else if (tg.kind === 'charge_line' && dg.boss && dg.boss.stunT <= 0) {
-            dg.boss.state = 'charge'; dg.boss.stateT = 0.52; dg.boss.chargeVx = tg.dir * 690 * floorSpd;
+            if (Math.abs(p.x - tg.x) < tg.w * 0.55) { dgDamagePlayer(tg.dmg, dg.bosses[0] || null); if (!dgActive || !dg) return; }
+          } else if (tg.kind === 'charge_line' && tg.owner && dg.bosses.includes(tg.owner) && tg.owner.stunT <= 0) {
+            tg.owner.state = 'charge'; tg.owner.stateT = 0.54; tg.owner.chargeVx = tg.dir * 710 * floorSpd;
             sfxBossHorn();
           }
         }
       }
 
-      // 7) 玩家飞剑/剑波碰撞
       for (let i = dg.pBullets.length - 1; i >= 0; i--) {
         const b = dg.pBullets[i];
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
         if (b.life <= 0 || b.x < dg.lockMinX - 60 || b.x > dg.lockMaxX + 60) { dg.pBullets.splice(i, 1); continue; }
         let hit = false;
-        if (dg.boss && Math.abs(dg.boss.x - b.x) < 38 + b.r && Math.abs(dg.boss.y - b.y) < 42 + b.r) {
-          hitDgEnemy(dg.boss, b.dmg, true, 0, 0, false); hit = true;
-          if (!dgActive || !dg) return;
+        for (let bi = dg.bosses.length - 1; bi >= 0; bi--) {
+          const boss = dg.bosses[bi];
+          if (Math.abs(boss.x - b.x) < 38 + b.r && Math.abs(boss.y - b.y) < 42 + b.r) {
+            hitDgEnemy(boss, b.dmg, true, 0, 0, false); hit = true;
+            if (!dgActive || !dg) return;
+            if (b.pierce <= 0) break;
+          }
         }
         if (!hit || b.pierce > 0) {
           for (let mi = dg.mobs.length - 1; mi >= 0; mi--) {
@@ -4787,7 +4926,6 @@
         }
       }
 
-      // 8) 敌方弹幕（支持精准弹反直接反弹回去暴打敌人！）
       for (let i = dg.eBullets.length - 1; i >= 0; i--) {
         const b = dg.eBullets[i];
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
@@ -4796,8 +4934,7 @@
           dg.eBullets.splice(i, 1);
           if (p.parryT > 0) {
             dgTriggerParrySuccess(null);
-            // 反弹回去变成超强金色剑弹！
-            dg.pBullets.push({ x: p.x, y: p.y - 4, vx: -b.vx * 2.0, vy: -b.vy * 1.6, dmg: Math.max(p.atk * 2.4, b.dmg * 2.5), pierce: 1, r: 10, col: '#ffe066', life: 1.4 });
+            dg.pBullets.push({ x: p.x, y: p.y - 4, vx: -b.vx * 2.0, vy: -b.vy * 1.6, dmg: Math.max(p.atk * 2.4, b.dmg * 2.5), pierce: 2, r: 10, col: '#ffe066', life: 1.4 });
           } else {
             dgDamagePlayer(b.dmg, b.owner);
             if (!dgActive || !dg) return;
@@ -4805,18 +4942,18 @@
         }
       }
 
-      // 9) 物理掉落磁吸拾取 & 刀光/飘字更新
+      // 7) 掉落磁吸与特效更新
       for (let i = dg.pickups.length - 1; i >= 0; i--) {
         const pk = dg.pickups[i];
         pk.vy = (pk.vy || 0) + DG_GRAVITY * 0.7 * dt;
         pk.x += (pk.vx || 0) * dt; pk.y += pk.vy * dt;
         if (pk.y >= DG_GROUND_Y - 10) { pk.y = DG_GROUND_Y - 10; pk.vy = 0; pk.vx = (pk.vx || 0) * 0.6; }
         const dist = Math.hypot(p.x - pk.x, p.y - pk.y);
-        if (dist < 130) { pk.x += ((p.x - pk.x) / (dist || 1)) * 360 * dt; pk.y += ((p.y - pk.y) / (dist || 1)) * 360 * dt; }
+        if (dist < 140) { pk.x += ((p.x - pk.x) / (dist || 1)) * 380 * dt; pk.y += ((p.y - pk.y) / (dist || 1)) * 380 * dt; }
         if (dist < 28) {
           dg.pickups.splice(i, 1);
-          if (pk.kind === 'hp') p.hp = Math.min(p.maxHp, p.hp + Math.floor(p.maxHp * 0.16));
-          else if (pk.kind === 'mp') p.mp = Math.min(p.maxMp, p.mp + Math.floor(p.maxMp * 0.24));
+          if (pk.kind === 'hp') p.hp = Math.min(p.maxHp, p.hp + Math.floor(p.maxHp * 0.18));
+          else if (pk.kind === 'mp') p.mp = Math.min(p.maxMp, p.mp + Math.floor(p.maxMp * 0.25));
           else if (pk.kind === 'manual') {
             const man = rollSecretManual(dg.floor, dg.diff.id);
             state.manuals[man.id] = (state.manuals[man.id] || 0) + 1;
@@ -4841,10 +4978,8 @@
     function hitDgEnemy(target, dmg, isBoss, kbX = 0, kbY = 0, heavy = false) {
       if (!dgActive || !dg || !target) return;
       const p = dg.p;
-      // 双曲线护甲减伤（装备破甲不够打高层会明显刮痧！弹反破防眩晕后护甲骤降60%！）
       const effArmor = target.vulnT > 0 ? Math.floor((target.armor || 0) * 0.40) : (target.armor || 0);
       const armMult = calcArmorMult(p.penAtk || p.atk, effArmor);
-      // 玄铁盾傀专属机制：正面持盾减伤 55%（绕背背刺 / 浮空 / 弹反破盾可无视前盾！）
       const hitFromFront = !isBoss && target.shieldFront && target.stunT <= 0 && target.vulnT <= 0 && target.y >= DG_GROUND_Y - 26 && ((p.x - target.x) * (target.facing || -1) > 0);
       const shieldMult = hitFromFront ? 0.45 : 1.0;
       const vulnMult = target.vulnT > 0 ? 1.45 : 1.0;
@@ -4864,8 +4999,8 @@
       const lowPen = armMult < 0.42;
       dg.floats.push({
         x: target.x + (Math.random() - 0.5) * 20, y: target.y - 26,
-        text: (crit ? '💥' : (lowPen ? '🛡️' : '')) + fmt(finalDmg),
-        col: crit ? '#f4b942' : (lowPen ? '#a8a29e' : '#ffffff'), life: 0.78, big: crit || heavy
+        text: (crit ? '💥' : (hitFromFront ? '🛡️正盾 ' : (lowPen ? '🛡️' : ''))) + fmt(finalDmg),
+        col: crit ? '#f4b942' : (hitFromFront ? '#5cc8ff' : (lowPen ? '#a8a29e' : '#ffffff')), life: 0.78, big: crit || heavy
       });
       if (lowPen && !dg.lowPenWarned) {
         dg.lowPenWarned = true;
@@ -4874,18 +5009,32 @@
 
       if (target.hp <= 0) {
         if (isBoss) {
-          dg.score += 750; dg.hitstop = 0.08;
-          dg.boss = null;
-          exitDungeon(true);
+          const bi = dg.bosses.indexOf(target);
+          if (bi !== -1) dg.bosses.splice(bi, 1);
+          dg.boss = dg.bosses[0] || null;
+          dg.kills++;
+          if (target.isMidBoss) {
+            // 斩杀中途镇关小Boss：回血 25% + 爆满地补给与功法残卷，继续冲刺后半程！
+            dg.score += 550; dg.hitstop = 0.07; sfxMerge();
+            p.hp = Math.min(p.maxHp, p.hp + Math.floor(p.maxHp * 0.25));
+            dg.pickups.push({ x: target.x - 24, y: target.y - 18, vx: -80, vy: -240, kind: 'hp' });
+            dg.pickups.push({ x: target.x + 24, y: target.y - 18, vx: 80, vy: -240, kind: 'mp' });
+            dg.pickups.push({ x: target.x, y: target.y - 24, vx: 0, vy: -270, kind: 'manual' });
+            dg.floats.push({ x: target.x, y: target.y - 55, text: '👑 斩杀中途领主！回血25%+掉绝学！', col: '#3dd598', life: 1.8, big: true });
+          } else {
+            dg.score += 850; dg.hitstop = 0.08;
+            if (dg.bosses.length === 0) exitDungeon(true);
+            else dg.floats.push({ x: target.x, y: target.y - 55, text: '🔥 斩灭一尊妖王！乘胜追击另一尊！', col: '#ffe066', life: 1.6, big: true });
+          }
         } else {
           const idx = dg.mobs.indexOf(target);
           if (idx !== -1) dg.mobs.splice(idx, 1);
-          dg.kills++; dg.score += target.isElite ? 160 : 70;
+          dg.kills++; dg.score += target.isElite || target.mage ? 150 : 65;
           if ((state.manuals?.m_vital || 0) > 0) p.hp = Math.min(p.maxHp, p.hp + 4 * state.manuals.m_vital);
           const dr = Math.random();
-          if (dr < (target.isElite ? 0.35 : 0.10)) dg.pickups.push({ x: target.x, y: target.y, vx: 0, vy: -180, kind: 'manual' });
-          else if (dr < 0.36) dg.pickups.push({ x: target.x, y: target.y, vx: 0, vy: -170, kind: 'res' });
-          else if (dr < 0.66) dg.pickups.push({ x: target.x, y: target.y, vx: 0, vy: -160, kind: Math.random() < 0.5 ? 'hp' : 'mp' });
+          if (dr < (target.isElite ? 0.32 : 0.07)) dg.pickups.push({ x: target.x, y: target.y, vx: 0, vy: -180, kind: 'manual' });
+          else if (dr < 0.28) dg.pickups.push({ x: target.x, y: target.y, vx: 0, vy: -170, kind: 'res' });
+          else if (dr < 0.56) dg.pickups.push({ x: target.x, y: target.y, vx: 0, vy: -160, kind: Math.random() < 0.5 ? 'hp' : 'mp' });
           beep(520, 0.05, 'square', 0.04);
         }
       }
@@ -4903,31 +5052,36 @@
         document.getElementById('dg-shield-fill').style.width = Math.max(0, (p.shield / p.maxShield) * 100) + '%';
       }
 
-      if (dg.boss) {
-        document.getElementById('dg-boss-label').textContent = `👹 ${dg.boss.name} (${dg.diff.name}) ${dg.boss.stunT > 0 ? '💫破甲眩晕!' : ''}`;
-        document.getElementById('dg-boss-sub').textContent = dg.bossEnraged ? '🔥狂暴!' : (dg.boss.phase === 2 ? '⚡二阶段' : `HP ${fmt(Math.max(0, dg.boss.hp))}/${fmt(dg.boss.maxHp)}`);
+      if (dg.bosses.length > 0) {
+        const b = dg.bosses[0];
+        const sumHp = dg.bosses.reduce((s, x) => s + Math.max(0, x.hp), 0);
+        const sumMax = dg.bosses.reduce((s, x) => s + x.maxHp, 0);
+        document.getElementById('dg-boss-label').textContent = `${b.isMidBoss ? '👑' : '👹'} ${b.name}${dg.bosses.length > 1 ? ` (+${dg.bosses.length - 1}尊)` : ''} ${b.stunT > 0 ? '💫破甲晕!' : ''}`;
+        document.getElementById('dg-boss-sub').textContent = dg.bossEnraged ? '🔥狂暴!' : (b.isMidBoss ? `小Boss · HP ${fmt(sumHp)}` : `第${b.phase}阶段 · HP ${fmt(sumHp)}/${fmt(sumMax)}`);
         document.getElementById('dg-boss-track').style.display = 'block';
-        document.getElementById('dg-boss-fill').style.width = Math.max(0, (dg.boss.hp / dg.boss.maxHp) * 100) + '%';
+        document.getElementById('dg-boss-fill').style.width = Math.max(0, (sumHp / Math.max(1, sumMax)) * 100) + '%';
       } else if (m.type === 'survive') {
         const rem = Math.max(0, Math.ceil(m.duration - dg.elapsed));
-        document.getElementById('dg-boss-label').textContent = `⏳ 横版古桥坚守 · 剩余 ${rem}s`;
-        document.getElementById('dg-boss-sub').textContent = `斩妖 ${dg.kills}`;
+        document.getElementById('dg-boss-label').textContent = `⏳ 红雾万妖潮坚守 · 剩余 ${rem}s`;
+        document.getElementById('dg-boss-sub').textContent = `已斩妖 ${dg.kills} 只`;
         document.getElementById('dg-boss-track').style.display = 'block';
         document.getElementById('dg-boss-fill').style.width = Math.min(100, (dg.elapsed / m.duration) * 100) + '%';
       } else if (m.type === 'treasure') {
         const op = dg.chests.filter(c => c.opened).length;
-        document.getElementById('dg-boss-label').textContent = `💎 横版夺宝古箱：${op} / ${dg.chests.length}`;
-        document.getElementById('dg-boss-sub').textContent = '跳上平台劈开宝箱召唤守宝Boss！';
+        document.getElementById('dg-boss-label').textContent = `💎 六象长廊古箱：${op} / ${dg.chests.length}`;
+        document.getElementById('dg-boss-sub').textContent = `斩妖 ${dg.kills} · 劈开全部古箱唤妖王！`;
         document.getElementById('dg-boss-track').style.display = 'block';
         document.getElementById('dg-boss-fill').style.width = (op / Math.max(1, dg.chests.length)) * 100 + '%';
       } else {
-        document.getElementById('dg-boss-label').textContent = `🏔️ 第${dg.floor}层横版秘境 · 战区 ${dg.zone + 1}/3`;
-        document.getElementById('dg-boss-sub').textContent = dg.zoneCleared ? '➡️ 向右推进!' : `余敌 ${dg.mobs.length}`;
+        const rm = DG_ROOMS[dg.zone];
+        const wTot = rm ? Math.max(1, rm.waves.length) : 1;
+        document.getElementById('dg-boss-label').textContent = `🗺️ ${rm ? rm.name : ''} (${dg.zone + 1}/6区)`;
+        document.getElementById('dg-boss-sub').textContent = dg.zoneCleared ? '➡️ 向右推进!' : `第${dg.waveIdx + 1}/${wTot}波 · 余敌${dg.mobs.length} · 斩${dg.kills}`;
         document.getElementById('dg-boss-track').style.display = 'block';
         document.getElementById('dg-boss-fill').style.width = Math.min(100, Math.floor((p.x / DG_LEVEL_W) * 100)) + '%';
       }
 
-      document.getElementById('dg-score-txt').textContent = dg.comboCount >= 2 ? `🔥${dg.comboCount}连击 · 分${fmt(dg.score)}` : `评分 ${fmt(dg.score)}`;
+      document.getElementById('dg-score-txt').textContent = dg.comboCount >= 2 ? `🔥${dg.comboCount}连击 · 斩${dg.kills}` : `斩妖${dg.kills} · 分${fmt(dg.score)}`;
       const sec = Math.floor(dg.elapsed);
       document.getElementById('dg-timer-txt').textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 
@@ -4956,22 +5110,21 @@
       dgCtx.scale(tf.sc, tf.sc);
       dgCtx.beginPath(); dgCtx.rect(0, 0, DG_VIEW_W, DG_VIEW_H); dgCtx.clip();
 
-      // 1) 2D横版仙侠视差背景（月夜天空 + 远山古塔 + 中景断碑红灯笼）
+      // 1) 视差仙侠夜景（越往后战区色调越血红肃杀！）
       const sky = dgCtx.createLinearGradient(0, 0, 0, DG_VIEW_H);
-      sky.addColorStop(0, '#120d24'); sky.addColorStop(0.62, '#241838'); sky.addColorStop(1, '#1a1226');
+      sky.addColorStop(0, dg.zone >= 4 ? '#1f0b18' : '#120d24');
+      sky.addColorStop(0.62, dg.zone >= 4 ? '#361326' : '#241838');
+      sky.addColorStop(1, '#1a1226');
       dgCtx.fillStyle = sky; dgCtx.fillRect(0, 0, DG_VIEW_W, DG_VIEW_H);
 
-      // 血金大月
-      dgCtx.fillStyle = dg.bossEnraged ? '#ff4d4d' : '#f7df96';
-      dgCtx.beginPath(); dgCtx.arc(740 - dg.camX * 0.06, 98, 42, 0, Math.PI * 2); dgCtx.fill();
+      dgCtx.fillStyle = (dg.zone >= 4 || dg.bossEnraged) ? '#ff5c5c' : '#f7df96';
+      dgCtx.beginPath(); dgCtx.arc(760 - dg.camX * 0.035, 96, 42, 0, Math.PI * 2); dgCtx.fill();
 
-      // 远景山峰与浮空古塔（0.2x 视差）
       dgCtx.fillStyle = '#18112b';
       for (let i = 0; i < 8; i++) {
         const mx = i * 240 - (dg.camX * 0.2) % 240;
         dgCtx.beginPath(); dgCtx.moveTo(mx - 60, DG_GROUND_Y); dgCtx.lineTo(mx + 95, 190 + (i % 3) * 32); dgCtx.lineTo(mx + 250, DG_GROUND_Y); dgCtx.fill();
       }
-      // 中景石柱与红灯笼（0.5x 视差）
       for (let i = 0; i < 10; i++) {
         const pxX = i * 220 - (dg.camX * 0.5) % 220;
         dgCtx.fillStyle = '#261e38'; dgCtx.fillRect(pxX, 240, 26, DG_GROUND_Y - 240);
@@ -4979,37 +5132,57 @@
         dgCtx.fillStyle = '#ffe07d'; dgCtx.fillRect(pxX + 10, 266, 6, 12);
       }
 
-      // 世界坐标平移（横版卷轴镜头！）
+      // 世界卷轴坐标平移
       dgCtx.save();
       dgCtx.translate(-dg.camX, 0);
 
-      // 2) 青石板地面与悬浮飞檐平台
+      // 2) 青石地面与 13 座浮空平台
       dgCtx.fillStyle = '#252136'; dgCtx.fillRect(0, DG_GROUND_Y, DG_LEVEL_W, DG_VIEW_H - DG_GROUND_Y);
       dgCtx.fillStyle = '#483e63'; dgCtx.fillRect(0, DG_GROUND_Y, DG_LEVEL_W, 7);
-      for (let gx = 0; gx < DG_LEVEL_W; gx += 48) {
+      for (let gx = Math.floor(dg.camX / 48) * 48; gx < dg.camX + DG_VIEW_W + 48; gx += 48) {
         dgCtx.strokeStyle = '#181424'; dgCtx.lineWidth = 2; dgCtx.strokeRect(gx, DG_GROUND_Y + 7, 48, 32);
       }
       for (const pl of dg.platforms) {
+        if (pl.x + pl.w < dg.camX - 40 || pl.x > dg.camX + DG_VIEW_W + 40) continue;
         dgCtx.fillStyle = '#3c3154'; dgCtx.fillRect(pl.x, pl.y, pl.w, 14);
         dgCtx.fillStyle = '#c79238'; dgCtx.fillRect(pl.x - 4, pl.y, pl.w + 8, 4);
       }
 
-      // 战区灵力结界墙
-      if (dg.lockMaxX < DG_LEVEL_W) {
-        dgCtx.fillStyle = 'rgba(242,100,87,0.22)'; dgCtx.fillRect(dg.lockMaxX - 10, 80, 12, DG_GROUND_Y - 80);
-      }
-      if (dg.lockMinX > 0) {
-        dgCtx.fillStyle = 'rgba(92,200,255,0.18)'; dgCtx.fillRect(dg.lockMinX, 80, 10, DG_GROUND_Y - 80);
+      // 3) 死亡细胞风地形机关（地刺 / 毒池 / 旋转飞锯！）
+      for (const tr of dg.traps) {
+        if (tr.x + (tr.w || 40) < dg.camX - 60 || tr.x - 60 > dg.camX + DG_VIEW_W + 60) continue;
+        if (tr.kind === 'spike') {
+          dgCtx.fillStyle = '#3b242c'; dgCtx.fillRect(tr.x, DG_GROUND_Y - 3, tr.w, 8);
+          const h = tr.active ? 22 : 5;
+          dgCtx.fillStyle = tr.active ? '#ff5e7e' : '#8a7a85';
+          for (let sx = tr.x + 6; sx < tr.x + tr.w - 6; sx += 14) {
+            dgCtx.beginPath(); dgCtx.moveTo(sx - 5, DG_GROUND_Y); dgCtx.lineTo(sx, DG_GROUND_Y - h); dgCtx.lineTo(sx + 5, DG_GROUND_Y); dgCtx.fill();
+          }
+        } else if (tr.kind === 'poison') {
+          dgCtx.fillStyle = 'rgba(46, 204, 113, 0.72)'; dgCtx.fillRect(tr.x, DG_GROUND_Y - 4, tr.w, 10);
+          dgCtx.fillStyle = '#a8ffb8';
+          const bx = tr.x + ((dg.elapsed * 45) % tr.w);
+          dgCtx.fillRect(bx, DG_GROUND_Y - 8, 5, 5);
+        } else if (tr.kind === 'saw') {
+          dgCtx.save(); dgCtx.translate(tr.x, tr.y); dgCtx.rotate(dg.elapsed * 10);
+          dgCtx.fillStyle = '#d1d5db'; dgCtx.beginPath(); dgCtx.arc(0, 0, tr.r, 0, Math.PI * 2); dgCtx.fill();
+          dgCtx.strokeStyle = '#ff4d4d'; dgCtx.lineWidth = 4; dgCtx.setLineDash([7, 5]);
+          dgCtx.beginPath(); dgCtx.arc(0, 0, tr.r, 0, Math.PI * 2); dgCtx.stroke();
+          dgCtx.setLineDash([]);
+          dgCtx.fillStyle = '#374151'; dgCtx.beginPath(); dgCtx.arc(0, 0, 7, 0, Math.PI * 2); dgCtx.fill();
+          dgCtx.restore();
+        }
       }
 
-      // 3) 横版宝箱
+      // 战区结界墙
+      if (dg.lockMaxX < DG_LEVEL_W) { dgCtx.fillStyle = 'rgba(242,100,87,0.26)'; dgCtx.fillRect(dg.lockMaxX - 10, 70, 12, DG_GROUND_Y - 70); }
+      if (dg.lockMinX > 0) { dgCtx.fillStyle = 'rgba(92,200,255,0.20)'; dgCtx.fillRect(dg.lockMinX, 70, 10, DG_GROUND_Y - 70); }
+
+      // 宝箱 / 预警 / 冲击波 / 掉落
       for (const ch of dg.chests) {
-        dgCtx.fillStyle = ch.opened ? '#4b5563' : '#f4b942';
-        dgCtx.fillRect(ch.x - 16, ch.y - 12, 32, 24);
+        dgCtx.fillStyle = ch.opened ? '#4b5563' : '#f4b942'; dgCtx.fillRect(ch.x - 16, ch.y - 12, 32, 24);
         dgCtx.strokeStyle = '#fff'; dgCtx.lineWidth = 2; dgCtx.strokeRect(ch.x - 16, ch.y - 12, 32, 24);
       }
-
-      // 4) 预警区（万剑阵 / 天雷红柱 / Boss 冲锋红线）
       for (const tg of dg.telegraphs) {
         const ratio = 1 - Math.max(0, tg.t / tg.maxT);
         if (tg.kind === 'player_rain') {
@@ -5024,30 +5197,23 @@
           dgCtx.strokeStyle = '#ff3b30'; dgCtx.lineWidth = 2; dgCtx.strokeRect(sx, tg.y - 24, tg.len, 48);
         }
       }
-
-      // 5) 地面红色冲击波
       for (const w of dg.waves) {
-        dgCtx.fillStyle = '#ff4d4d';
-        dgCtx.beginPath(); dgCtx.arc(w.x, DG_GROUND_Y - 14, 18, Math.PI, 0); dgCtx.fill();
+        dgCtx.fillStyle = '#ff4d4d'; dgCtx.beginPath(); dgCtx.arc(w.x, DG_GROUND_Y - 14, 18, Math.PI, 0); dgCtx.fill();
         dgCtx.fillStyle = '#ffe07d'; dgCtx.fillRect(w.x - 8, DG_GROUND_Y - 16, 16, 8);
       }
-
-      // 6) 掉落物
       for (const pk of dg.pickups) {
         dgCtx.fillStyle = pk.kind === 'manual' ? '#b78bfa' : (pk.kind === 'res' ? '#f4b942' : (pk.kind === 'hp' ? '#3dd598' : '#5cc8ff'));
         dgCtx.fillRect(pk.x - 7, pk.y - 7, 14, 14);
         dgCtx.strokeStyle = '#fff'; dgCtx.lineWidth = 1.5; dgCtx.strokeRect(pk.x - 7, pk.y - 7, 14, 14);
       }
 
-      // 7) 结阵悬浮弟子
+      // 结阵弟子 + 玩家 + 刀光
       const p = dg.p, fr = Math.floor(dg.elapsed * 8) % 2;
       for (const fu of (dg.formUnits || [])) {
         dgCtx.strokeStyle = 'rgba(183,139,250,0.45)'; dgCtx.lineWidth = 1.5;
         dgCtx.beginPath(); dgCtx.moveTo(fu.x, fu.y); dgCtx.lineTo(p.x, p.y); dgCtx.stroke();
         dgCtx.drawImage(SPRITES[`disc_${fu.disc.robe}_${fr}`], fu.x - 14, fu.y - 14, 28, 28);
       }
-
-      // 8) 玩家残影 + 本体 + 弹反金光护盾 + 剑气刀光弧！
       for (const ai of p.afterimages) {
         dgCtx.globalAlpha = ai.life * 2.2;
         dgCtx.drawImage(SPRITES[`disc_${dg.hero.robe}_0`], ai.x - 18, ai.y - 20, 36, 40);
@@ -5068,48 +5234,48 @@
       dgCtx.restore();
       dgCtx.globalAlpha = 1;
 
-      // 刀光剑弧特效（死亡细胞风格亮眼弧光！）
       for (const sl of dg.slashes) {
         const a = sl.life / sl.maxLife;
-        dgCtx.save();
-        dgCtx.globalAlpha = a * 0.9;
+        dgCtx.save(); dgCtx.globalAlpha = a * 0.9;
         dgCtx.strokeStyle = sl.col; dgCtx.lineWidth = sl.step === 2 ? 9 : 6;
         dgCtx.beginPath();
         if (sl.step === 3) dgCtx.arc(sl.x, sl.y, sl.r * 0.85, 0, Math.PI * 2);
         else dgCtx.arc(sl.x, sl.y, sl.r * 0.72, sl.dir > 0 ? -1.1 : Math.PI - 1.1, sl.dir > 0 ? 1.1 : Math.PI + 1.1);
-        dgCtx.stroke();
-        dgCtx.restore();
+        dgCtx.stroke(); dgCtx.restore();
       }
 
-      // 9) 横版小怪与 Boss
+      // 6大兵种小怪与 Boss 渲染
       for (const mob of dg.mobs) {
         const sz = mob.isElite ? 44 : 34;
         dgCtx.drawImage(SPRITES[`mob_${fr}`], mob.x - sz / 2, mob.y - sz / 2, sz, sz);
-        // 区分兵种视觉：玄铁盾傀正面蓝盾 / 炼火自爆丹灵膨胀红圈 / 噬灵血蝠紫翼
         if (mob.shieldFront && mob.stunT <= 0 && mob.vulnT <= 0) {
           dgCtx.fillStyle = '#5cc8ff';
           dgCtx.fillRect(mob.x + (mob.facing > 0 ? sz * 0.42 : -sz * 0.42 - 6), mob.y - 16, 6, 32);
         }
+        if (mob.mage) {
+          dgCtx.strokeStyle = '#e879f9'; dgCtx.lineWidth = 2;
+          dgCtx.beginPath(); dgCtx.arc(mob.x, mob.y - 4, 21, 0, Math.PI * 2); dgCtx.stroke();
+        }
         if (mob.bomber && mob.fuseT > 0) {
           dgCtx.strokeStyle = '#ff4d4d'; dgCtx.lineWidth = 2.5;
-          dgCtx.beginPath(); dgCtx.arc(mob.x, mob.y, 90 * (1 - mob.fuseT / 0.85), 0, Math.PI * 2); dgCtx.stroke();
+          dgCtx.beginPath(); dgCtx.arc(mob.x, mob.y, 94 * (1 - mob.fuseT / 0.80), 0, Math.PI * 2); dgCtx.stroke();
         }
         if (mob.hitFlash > 0) { dgCtx.fillStyle = 'rgba(255,255,255,0.65)'; dgCtx.fillRect(mob.x - sz / 2, mob.y - sz / 2, sz, sz); }
         dgCtx.fillStyle = '#111'; dgCtx.fillRect(mob.x - 18, mob.y - sz / 2 - 8, 36, 5);
-        dgCtx.fillStyle = mob.col || (mob.isElite ? '#f4b942' : '#f26457');
+        dgCtx.fillStyle = mob.col || '#f26457';
         dgCtx.fillRect(mob.x - 18, mob.y - sz / 2 - 8, 36 * Math.max(0, mob.hp / mob.maxHp), 5);
       }
-      if (dg.boss) {
-        const b = dg.boss;
-        dgCtx.drawImage(SPRITES[`boss_${fr}`], b.x - 42, b.y - 42, 84, 84);
-        if (b.hitFlash > 0) { dgCtx.fillStyle = 'rgba(255,255,255,0.65)'; dgCtx.fillRect(b.x - 42, b.y - 42, 84, 84); }
+      for (const b of dg.bosses) {
+        const bsz = b.isMidBoss ? 72 : 88;
+        dgCtx.drawImage(SPRITES[`boss_${fr}`], b.x - bsz / 2, b.y - bsz / 2, bsz, bsz);
+        if (b.isMidBoss) { dgCtx.strokeStyle = '#3dd598'; dgCtx.lineWidth = 2.5; dgCtx.strokeRect(b.x - bsz / 2, b.y - bsz / 2, bsz, bsz); }
+        if (b.hitFlash > 0) { dgCtx.fillStyle = 'rgba(255,255,255,0.65)'; dgCtx.fillRect(b.x - bsz / 2, b.y - bsz / 2, bsz, bsz); }
         if (b.stunT > 0) {
           dgCtx.fillStyle = '#ffe066'; dgCtx.font = 'bold 14px sans-serif'; dgCtx.textAlign = 'center';
-          dgCtx.fillText('💫破甲眩晕', b.x, b.y - 50);
+          dgCtx.fillText('💫破甲眩晕', b.x, b.y - bsz / 2 - 10);
         }
       }
 
-      // 10) 飞剑与敌弹 & 跳字
       for (const b of dg.pBullets) {
         dgCtx.fillStyle = b.col; dgCtx.fillRect(b.x - b.r, b.y - b.r * 0.6, b.r * 2.2, b.r * 1.2);
         dgCtx.fillStyle = '#fff'; dgCtx.fillRect(b.x - 2, b.y - 2, 5, 4);
@@ -5127,18 +5293,29 @@
       dgCtx.globalAlpha = 1;
       dgCtx.restore(); // end camX
 
-      // 推进箭头提示（屏幕右侧闪烁 GO!）
+      // DNF 风格顶部 6 战区小地图进度条（一眼看清 1~6 区、小Boss与终极Boss！）
+      if (dg.mission.type === 'boss' || dg.mission.type === 'boss2') {
+        const startX = DG_VIEW_W / 2 - 126, my = 66;
+        for (let r = 0; r < 6; r++) {
+          const rx = startX + r * 44;
+          if (r > 0) { dgCtx.strokeStyle = r <= dg.zone ? '#3dd598' : '#4a4260'; dgCtx.lineWidth = 2; dgCtx.beginPath(); dgCtx.moveTo(rx - 14, my); dgCtx.lineTo(rx, my); dgCtx.stroke(); }
+          dgCtx.fillStyle = r < dg.zone ? '#2b9348' : (r === dg.zone ? '#f4b942' : '#1f1c2e');
+          dgCtx.fillRect(rx, my - 10, 28, 20);
+          dgCtx.strokeStyle = r === dg.zone ? '#fff' : '#63587d'; dgCtx.lineWidth = 1.5; dgCtx.strokeRect(rx, my - 10, 28, 20);
+          dgCtx.fillStyle = r === dg.zone ? '#111' : '#e0d8f0'; dgCtx.font = 'bold 10px monospace'; dgCtx.textAlign = 'center';
+          dgCtx.fillText(r === 2 ? '👑3' : (r === 5 ? '👹6' : String(r + 1)), rx + 14, my + 4);
+        }
+      }
+
       if (dg.zoneCleared && !dg.bossSpawned && dg.mission.type !== 'survive') {
         dgCtx.globalAlpha = 0.55 + Math.sin(dg.elapsed * 8) * 0.4;
         dgCtx.fillStyle = '#ffe066'; dgCtx.font = '900 22px sans-serif'; dgCtx.textAlign = 'right';
-        dgCtx.fillText('GO ➡️ 向右推进!', DG_VIEW_W - 24, 155);
+        dgCtx.fillText('GO ➡️ 进入下一战区!', DG_VIEW_W - 24, 155);
         dgCtx.globalAlpha = 1;
       }
 
-      // 操作速查底提示
       dgCtx.fillStyle = 'rgba(240,235,224,0.68)'; dgCtx.font = 'bold 11px sans-serif'; dgCtx.textAlign = 'center';
-      dgCtx.fillText('A/D移动 · W/空格 二段跳 · J三连斩 · 1/K上挑浮空 · Shift瞬步闪 · F/右键 精准弹反 · 3/U万剑大招', DG_VIEW_W / 2, DG_VIEW_H - 8);
-
+      dgCtx.fillText('A/D移动 · W/空格 二段跳 · J三连斩 · 1/K上挑浮空 · Shift瞬步 · F/右键 精准弹反 · 3/U万剑大招（避开地刺/毒池/飞锯！）', DG_VIEW_W / 2, DG_VIEW_H - 8);
       dgCtx.restore();
 
       if (dg.hurtVignette > 0) {
@@ -5155,36 +5332,35 @@
       dgMouse.down = false;
 
       const m = dg.mission, df = dg.diff, p = dg.p, fl = dg.floor, form = dg.form || FORMATIONS[0];
-      const floorMult = +(1 + (fl - 1) * 0.50).toFixed(2);
+      const floorMult = +(1 + (fl - 1) * 0.52).toFixed(2);
       const rewShare = form.rewMult || 1.0;
       const hpRatio = p.hp / Math.max(1, p.maxHp);
       const basePts = victory ? m.baseScore : Math.floor(m.baseScore * 0.12);
       const hpBonus = victory ? Math.floor(hpRatio * 450) : 0;
-      const speedBonus = victory ? Math.max(0, Math.floor((80 - dg.elapsed) * 8)) : 0;
+      const speedBonus = victory ? Math.max(0, Math.floor((140 - dg.elapsed) * 6)) : 0;
       const rawTotal = basePts + dg.score + hpBonus + speedBonus + dg.maxCombo * 12;
       const finalScore = Math.floor(rawTotal * df.mult * floorMult * rewShare);
 
       let grade = 'C', gradeMult = 0.72, gradeCol = '#a6a095';
       if (!victory) { grade = '败'; gradeMult = 0.15; gradeCol = '#f26457'; }
-      else if (finalScore >= 2500 * df.mult * floorMult * rewShare) { grade = 'S'; gradeMult = 1.45; gradeCol = '#f4b942'; }
-      else if (finalScore >= 1750 * df.mult * floorMult * rewShare) { grade = 'A'; gradeMult = 1.22; gradeCol = '#b78bfa'; }
-      else if (finalScore >= 1150 * df.mult * floorMult * rewShare) { grade = 'B'; gradeMult = 1.0; gradeCol = '#5cc8ff'; }
+      else if (finalScore >= 3200 * df.mult * floorMult * rewShare) { grade = 'S'; gradeMult = 1.50; gradeCol = '#f4b942'; }
+      else if (finalScore >= 2200 * df.mult * floorMult * rewShare) { grade = 'A'; gradeMult = 1.25; gradeCol = '#b78bfa'; }
+      else if (finalScore >= 1400 * df.mult * floorMult * rewShare) { grade = 'B'; gradeMult = 1.0; gradeCol = '#5cc8ff'; }
 
-      const contribGain = Math.max(4, Math.floor(m.baseContrib * df.mult * floorMult * gradeMult * rewShare * (victory ? 1.35 : 0.35)));
-      const essenceGain = Math.max(80, Math.floor(getTotalRate() * (victory ? 44 : 2) * df.mult * floorMult * gradeMult * rewShare));
-      const herbGain = Math.floor((dg.lootHerb + (victory ? Math.floor(16 * fl * df.mult) : 0)) * rewShare);
-      const pillGain = Math.floor((dg.lootPill + (victory ? Math.floor(5 * fl * df.mult) : 0)) * rewShare);
-      const repGain = victory ? Math.max(1, Math.floor(18 * df.mult * floorMult * gradeMult * rewShare)) : 0;
+      const contribGain = Math.max(4, Math.floor(m.baseContrib * df.mult * floorMult * gradeMult * rewShare * (victory ? 1.45 : 0.35)));
+      const essenceGain = Math.max(120, Math.floor(getTotalRate() * (victory ? 55 : 2) * df.mult * floorMult * gradeMult * rewShare));
+      const herbGain = Math.floor((dg.lootHerb + (victory ? Math.floor(22 * fl * df.mult) : 0)) * rewShare);
+      const pillGain = Math.floor((dg.lootPill + (victory ? Math.floor(7 * fl * df.mult) : 0)) * rewShare);
+      const repGain = victory ? Math.max(1, Math.floor(24 * df.mult * floorMult * gradeMult * rewShare)) : 0;
       const tktGain = victory && (grade === 'S' || grade === 'A' || fl >= 2 || df.id >= 2) ? Math.max(1, Math.round((fl >= 3 || df.id >= 2 ? 2 : 1) * rewShare)) : 0;
 
-      // 高风高报铁律：横版秘境中一旦血条归零战死，弟子直接永久死亡（绝无复活机会！）
       const deathNotices = [];
       if (!victory) {
         if (p.hp <= 0) {
           const fallen = [dg.hero];
           if (dg.formUnits && dg.formUnits.length > 0) dg.formUnits.forEach(fu => fallen.push(fu.disc));
           for (const d of fallen) {
-            killDisciplePermanently(d, `在第 ${fl} 层横版秘境血战中力竭身亡`);
+            killDisciplePermanently(d, `在第 ${fl} 层六区史诗秘境中力竭战死`);
             deathNotices.push(`<div style="color:#ff5252;font-weight:900;margin-top:4px;">🪦 【${d.name}】在秘境中彻底战死（永久死亡，绝无复活机会！遗留法宝已回收至宗门法宝库）</div>`);
           }
         } else {
@@ -5192,16 +5368,15 @@
         }
       }
 
-      // 严格稀有掉率：只有高层高难横版秘境才允许极低概率爆出地/仙/鸿蒙圣品装备！
       const dropBoost = 1 + (state.manuals?.m_devour_sky || 0) * 0.25;
       let droppedArt = null;
       const artMinRar = Math.min(4, 1 + Math.floor((fl + df.id) / 2.2));
       const allowSaint = fl >= 3 && df.id >= 1;
-      if (victory && (grade === 'S' || df.id >= 2 || Math.random() < (0.62 * rewShare * dropBoost + (fl >= 2 ? 0.16 : 0)))) {
+      if (victory && (grade === 'S' || df.id >= 2 || Math.random() < (0.72 * rewShare * dropBoost + (fl >= 2 ? 0.16 : 0)))) {
         droppedArt = generateArtifact(artMinRar, null, null, allowSaint);
         state.artifacts.unshift(droppedArt);
       }
-      if (victory && (m.type === 'boss2' || df.id >= 2 || Math.random() < (0.68 * rewShare * dropBoost + (fl >= 2 ? 0.16 : 0)))) {
+      if (victory && (m.type === 'boss2' || df.id >= 2 || Math.random() < (0.75 * rewShare * dropBoost + (fl >= 2 ? 0.16 : 0)))) {
         const man = rollSecretManual(fl, df.id);
         state.manuals[man.id] = (state.manuals[man.id] || 0) + 1;
         dg.lootManuals.push(man);
@@ -5226,14 +5401,14 @@
         ? `<br/>📖 习得秘境功法：` + dg.lootManuals.map(x => `<span class="${x.cls}">[${x.tierName}]《${x.name}》(第${state.manuals[x.id]}重)</span>`).join('、')
         : '';
 
-      document.getElementById('dgr-title').textContent = victory ? `🏆 第${fl}层横版通关 · ${m.name}` : (p.hp <= 0 ? `💀 第${fl}层战死 · ${m.name}` : `⚓ 第${fl}层撤离 · ${m.name}`);
+      document.getElementById('dgr-title').textContent = victory ? `🏆 第${fl}层六区通关 · ${m.name}` : (p.hp <= 0 ? `💀 第${fl}层战死 · ${m.name}` : `⚓ 第${fl}层撤离 · ${m.name}`);
       const gEl = document.getElementById('dgr-grade');
       gEl.textContent = grade; gEl.style.color = gradeCol;
-      document.getElementById('dgr-score').textContent = `最终评分：${fmt(finalScore)}（最高 ${dg.maxCombo} 连击 · 弹反 ${dg.parries} 次 · 闪避 ${dg.dodges} 次）`;
+      document.getElementById('dgr-score').textContent = `最终评分：${fmt(finalScore)}（斩妖 ${dg.kills} 只 · 最高 ${dg.maxCombo} 连击 · 弹反 ${dg.parries} 次）`;
       document.getElementById('dgr-detail').innerHTML =
         `• 主操弟子：<b>${dg.hero.name}</b> ｜ 阵型：<b>${form.name}</b>（奖励 ×${Math.round(rewShare * 100)}%）<br/>` +
-        `• 耗时：${dg.elapsed.toFixed(1)}s ｜ 斩妖：${dg.kills} 只 ｜ 剩余血量：${Math.round(hpRatio * 100)}%` +
-        (unlockedNext ? `<br/><b style="color:var(--purple);">🔥 已解锁更高难度的【第 ${state.maxFloor} 层横版秘境】（妖魔护甲更强，快强化装备！）</b>` : '') +
+        `• 耗时：${dg.elapsed.toFixed(1)}s ｜ 进度：第 ${dg.zone + 1}/6 区 ｜ 极限闪避：${dg.dodges} 次 ｜ 剩余血量：${Math.round(hpRatio * 100)}%` +
+        (unlockedNext ? `<br/><b style="color:var(--purple);">🔥 已解锁更高难度的【第 ${state.maxFloor} 层史诗横版秘境】！</b>` : '') +
         deathNotices.join('');
       document.getElementById('dgr-rewards').innerHTML =
         `🎖️ 宗门贡献 <b>+${fmt(contribGain)}</b> ｜ 💎 灵髓 <b>+${fmt(essenceGain)}</b> ｜ ⭐ 声望 <b>+${repGain}</b><br/>` +
