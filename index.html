@@ -1919,15 +1919,15 @@
     const NAMES = ['清寒','无涯','子墨','长风','明月','青莲','疏影','扶摇','尘心','知秋','问剑','景行','归尘','玉衡'];
     const CHAT_BUBBLES = ['我去收菜啦!', '灵气好浓!', '刚炼出好丹!', '这法宝真顺手!', '宗门越来越旺!', '准备突破~', '妖王休想进门!'];
 
-    // 部落冲突式宗门大本营基础三资源库容（每级保底库容严格高于下一阶晋升与开图费用，绝不卡死！）
+    // 部落冲突式宗门大本营基础三资源库容（全面对齐后期高阶建筑5★、法宝+10淬炼与满级科技，绝不卡上限！）
     const SECT_BASE_CAPS = [
-      { ess: 60000, herb: 240, pill: 60 },
-      { ess: 3600000, herb: 720, pill: 180 },
-      { ess: 180000000, herb: 2200, pill: 550 },
-      { ess: 3000000000, herb: 7200, pill: 1800 },
-      { ess: 100000000000, herb: 26000, pill: 6500 },
-      { ess: 8000000000000, herb: 100000, pill: 25000 },
-      { ess: 200000000000000, herb: 400000, pill: 100000 }
+      { ess: 150000, herb: 320, pill: 80 },
+      { ess: 15000000, herb: 960, pill: 240 },
+      { ess: 600000000, herb: 3000, pill: 720 },
+      { ess: 30000000000, herb: 10000, pill: 2400 },
+      { ess: 1500000000000, herb: 35000, pill: 8500 },
+      { ess: 600000000000000, herb: 140000, pill: 35000 },
+      { ess: 100000000000000000, herb: 600000, pill: 150000 }
     ];
 
     const BUILDINGS = {
@@ -1936,23 +1936,23 @@
         { id: 'woodshed', name: '松木柴房', cost: 400, rate: 2.6, herbRate: 0.3, ripeSec: 14.0, role: 'wood', herbCap: 280, capByLv: [2, 3, 4, 5, 6, 7, 8], funcTag: '📦灵草仓+修城降价6%', desc: '灵草仓库：按星级大幅扩容【🌿灵草上限】，每座降修城费 6%（最高45%）！' },
         { id: 'well', name: '灵泉井台', cost: 5200, rate: 9.0, ripeSec: 16.0, role: 'aura', auraCross: 0.40, capByLv: [2, 3, 4, 5, 6, 7, 8], funcTag: '💧十字+40%+守城回血/渡劫', desc: '功能光环：十字4格产速+40%，攻城全员回血+1.8%/s，渡劫率+3%，弟子血+5%！' },
         { id: 'furnace', name: '废炉丹坪', cost: 65000, rate: 30, consumesHerb: 1.5, pillRate: 0.48, ripeSec: 17.5, role: 'pill', collector: true, pillCap: 70, capByLv: [2, 3, 4, 5, 6, 7, 9], funcTag: '⚗️炼丹坊+灵丹仓(满停产)', desc: '耗灵草炼灵丹并扩容【⚗️灵丹上限】，满炉后需弟子及时收取！' },
-        { id: 'market', name: '外门坊市', cost: 780000, rate: 105, sellsPill: 1.0, ripeSec: 19.0, role: 'sell', essCap: 2000000, capByLv: [2, 3, 4, 5, 6, 7, 8], funcTag: '🏦灵髓宝库+自动售丹', desc: '宗门金库：按星级巨幅扩容【💎灵髓上限】，并自动高价售卖库存灵丹！' },
+        { id: 'market', name: '外门坊市', cost: 780000, rate: 105, sellsPill: 1.0, ripeSec: 19.0, role: 'sell', essCap: 8000000, capByLv: [0, 3, 4, 5, 6, 7, 8], funcTag: '🏦灵髓宝库+自动售丹', desc: '宗门金库：按星级巨幅扩容【💎灵髓上限】，并自动高价售卖库存灵丹！' },
         { id: 'library', name: '聚宝藏经阁', cost: 9200000, rate: 360, ripeSec: 21.0, role: 'aura8', auraAll: 0.30, capByLv: [0, 2, 3, 4, 5, 6, 7], funcTag: '📚功法降价5%+修为加速', desc: '周围8格+30%！每座降【📜功法】升级灵髓费5%(最高35%)，弟子修为涨速+12%！' },
-        { id: 'tower', name: '青云镇魔塔', cost: 95000000, rate: 1250, ripeSec: 19.0, role: 'defense', atk: 70, capByLv: [2, 3, 4, 5, 6, 7, 9], funcTag: '🏹城防雷塔+全建筑耐久+8%', desc: '高频符雷炮塔猛轰攻城妖王，每座永久提升全宗建筑耐久上限 +8%！' }
+        { id: 'tower', name: '青云镇魔塔', cost: 95000000, rate: 1250, ripeSec: 19.0, role: 'defense', atk: 70, capByLv: [0, 0, 3, 5, 6, 7, 9], funcTag: '🏹城防雷塔+全建筑耐久+8%', desc: '高频符雷炮塔猛轰攻城妖王，每座永久提升全宗建筑耐久上限 +8%！' }
       ],
       1: [
         { id: 'elixir_lab', name: '玄晶丹房', cost: 260000000, rate: 6500, pillRate: 1.5, ripeSec: 14.5, role: 'pill', collector: true, pillCap: 400, capByLv: [0, 0, 0, 3, 5, 7, 9], funcTag: '⚗️高阶丹炉+大型灵丹仓', desc: '内门仙房：高产灵丹并按星级巨幅扩容【⚗️灵丹上限】！' },
         { id: 'mirror_eye', name: '悬镜阵眼', cost: 1800000000, rate: 24000, ripeSec: 16.5, role: 'aura', auraCross: 0.50, atk: 210, capByLv: [0, 0, 0, 2, 4, 5, 7], funcTag: '🔮激光塔+十字50%+破甲5%', desc: '十字仙阵+50%、折射剑气守城，每座永久增加弟子破甲 +5%！' },
         { id: 'soul_kiln', name: '太虚炼魂炉', cost: 12000000000, rate: 88000, pillRate: 3.6, ripeSec: 18.0, role: 'pill', collector: true, pillCap: 800, capByLv: [0, 0, 0, 2, 4, 6, 8], funcTag: '🔥极速生髓+渡劫+5%', desc: '高产灵髓灵丹，每座提升全宗弟子劈雷渡劫成功率 +5%！' },
-        { id: 'stele', name: '九霄灵脉碑', cost: 80000000000, rate: 320000, ripeSec: 19.5, role: 'aura8', auraAll: 0.40, essCap: 5000000000, capByLv: [0, 0, 0, 2, 3, 5, 6], funcTag: '🏦巨型灵髓宝库+8格40%', desc: '内门至高金库！周围8格+40%，按星级提供数十亿【💎灵髓上限】！' },
-        { id: 'immortal_hall', name: '通天飞升殿', cost: 550000000000, rate: 1200000, ripeSec: 19.0, role: 'defense', atk: 1100, essCap: 40000000000, capByLv: [0, 0, 0, 2, 3, 5, 6], funcTag: '🏛️重炮+全宗战力+6%', desc: '内门重型城防奇迹：镇压高阶妖王，每座为全宗提供 +6% 总战力光环！' }
+        { id: 'stele', name: '九霄灵脉碑', cost: 80000000000, rate: 320000, ripeSec: 19.5, role: 'aura8', auraAll: 0.40, essCap: 120000000000, capByLv: [0, 0, 0, 0, 3, 5, 6], funcTag: '🏦巨型灵髓宝库+8格40%', desc: '内门至高金库！周围8格+40%，按星级提供千亿级【💎灵髓上限】！' },
+        { id: 'immortal_hall', name: '通天飞升殿', cost: 550000000000, rate: 1200000, ripeSec: 19.0, role: 'defense', atk: 1100, essCap: 800000000000, capByLv: [0, 0, 0, 0, 3, 5, 6], funcTag: '🏛️重炮+全宗战力+6%', desc: '内门重型城防奇迹：镇压高阶妖王，每座为全宗提供 +6% 总战力光环！' }
       ],
       2: [
         { id: 'star_well', name: '星辰聚灵井', cost: 120000000000, rate: 1100000, ripeSec: 15.5, role: 'aura', auraCross: 0.60, capByLv: [0, 0, 0, 0, 0, 3, 6], funcTag: '🌟十字60%+结界时长+15s', desc: '引星河灌注，十字+60%，每座使护山结界休整时间永久 +15 秒！' },
         { id: 'void_cauldron', name: '九幽炼神鼎', cost: 820000000000, rate: 4200000, pillRate: 9.5, ripeSec: 17.5, role: 'pill', collector: true, pillCap: 4500, capByLv: [0, 0, 0, 0, 0, 3, 6], funcTag: '🏺终极丹炉+巨量丹仓', desc: '狂产灵髓与极品灵丹，按星级提供万级【⚗️灵丹上限】！' },
         { id: 'tai_array', name: '太虚星阵盘', cost: 5600000000000, rate: 16000000, ripeSec: 19.0, role: 'aura8', auraAll: 0.55, capByLv: [0, 0, 0, 0, 0, 3, 5], funcTag: '☯️8格55%+全员暴击+3%', desc: '三图摆阵核心！周围8格+55%，每座永久提升全员暴击率 +3%！' },
-        { id: 'abyss_stele', name: '万古镇渊碑', cost: 38000000000000, rate: 60000000, ripeSec: 20.0, role: 'defense', atk: 4200, essCap: 4000000000000, capByLv: [0, 0, 0, 0, 0, 3, 5], funcTag: '🏦星渊金库+超强雷塔', desc: '提供兆级【💎灵髓上限】与毁灭级星渊守城天雷！' },
-        { id: 'hongmeng_palace', name: '鸿蒙飞升天宫', cost: 260000000000000, rate: 230000000, ripeSec: 20.0, role: 'defense', atk: 9800, essCap: 30000000000000, herbCap: 20000, pillCap: 16000, capByLv: [0, 0, 0, 0, 0, 2, 5], funcTag: '👑终极奇观+战力+12%+全库容', desc: '三图至高奇观！巨幅提升三资源库容，每座赋予全宗 +12% 终极战力光环！' }
+        { id: 'abyss_stele', name: '万古镇渊碑', cost: 38000000000000, rate: 60000000, ripeSec: 20.0, role: 'defense', atk: 4200, essCap: 500000000000000, capByLv: [0, 0, 0, 0, 0, 3, 5], funcTag: '🏦星渊金库+超强雷塔', desc: '提供百兆级【💎灵髓上限】与毁灭级星渊守城天雷！' },
+        { id: 'hongmeng_palace', name: '鸿蒙飞升天宫', cost: 260000000000000, rate: 230000000, ripeSec: 20.0, role: 'defense', atk: 9800, essCap: 5000000000000000, herbCap: 40000, pillCap: 30000, capByLv: [0, 0, 0, 0, 0, 2, 5], funcTag: '👑终极奇观+战力+12%+全库容', desc: '三图至高奇观！巨幅提升京级三资源库容，每座赋予全宗 +12% 终极战力光环！' }
       ]
     };
     const ALL_BLDS = [...BUILDINGS[0], ...BUILDINGS[1], ...BUILDINGS[2]];
@@ -1968,11 +1968,11 @@
     ];
 
     const TECHS = [
-      { id: 'rate', name: '全宗聚灵大法', baseCost: 240, scale: 3.45, maxLv: 30, desc: '三洞天所有建筑每秒灵髓产速永久 +12%' },
-      { id: 'step', name: '弟子神行步法', baseCost: 300, scale: 3.35, maxLv: 22, desc: '全体像素弟子移动与跑图收菜速度 +16%！' },
-      { id: 'pill_val', name: '丹药提纯秘方', baseCost: 380, scale: 3.45, maxLv: 22, desc: '坊市与手动售丹单价永久 +30%' },
-      { id: 'ripe', name: '缩地催熟阵法', baseCost: 460, scale: 3.55, maxLv: 18, desc: '建筑成熟速度 +16%，弟子收菜红利 +24%' },
-      { id: 'sword', name: '宗门护山剑意', baseCost: 600, scale: 3.25, maxLv: 28, desc: '弟子攻击与镇魔塔战力永久 +16%/+25%' },
+      { id: 'rate', name: '全宗聚灵大法', baseCost: 240, scale: 2.65, maxLv: 30, desc: '三洞天所有建筑每秒灵髓产速永久 +12%' },
+      { id: 'step', name: '弟子神行步法', baseCost: 300, scale: 2.75, maxLv: 22, desc: '全体像素弟子移动与跑图收菜速度 +16%！' },
+      { id: 'pill_val', name: '丹药提纯秘方', baseCost: 380, scale: 2.80, maxLv: 22, desc: '坊市与手动售丹单价永久 +30%' },
+      { id: 'ripe', name: '缩地催熟阵法', baseCost: 460, scale: 3.10, maxLv: 18, desc: '建筑成熟速度 +16%，弟子收菜红利 +24%' },
+      { id: 'sword', name: '宗门护山剑意', baseCost: 600, scale: 2.65, maxLv: 28, desc: '弟子攻击与镇魔塔战力永久 +16%/+25%' },
       { id: 'offline', name: '闭关聚灵秘术', baseCost: 680, scale: 3.35, maxLv: 10, desc: '离线闭关收益效率永久 +5%（初始65%，满级115%）！' }
     ];
 
@@ -2652,7 +2652,7 @@
     function fmt(n) {
       if (!isFinite(n) || n < 0) return '0';
       if (n < 1e4) return Math.floor(n).toLocaleString('zh-CN');
-      const u = [[1e16, '京'], [1e12, '兆'], [1e8, '亿'], [1e4, '万']];
+      const u = [[1e20, '垓'], [1e16, '京'], [1e12, '兆'], [1e8, '亿'], [1e4, '万']];
       for (const [v, k] of u) if (n >= v) return (n / v >= 100 ? (n / v).toFixed(1) : (n / v).toFixed(2)) + k;
       return Math.floor(n).toString();
     }
@@ -2758,7 +2758,10 @@
     }
     function getResourceCaps() {
       const lvIdx = Math.min(SECT_BASE_CAPS.length - 1, Math.max(0, (state.sectLv || 1) - 1));
-      let ess = SECT_BASE_CAPS[lvIdx].ess;
+      const baseEss = SECT_BASE_CAPS[lvIdx].ess;
+      // 动态产速保底库容（至少容纳 30 分钟当前总产速），再叠加所有宝库建筑扩容，彻底杜绝后期爆仓买不起升级！
+      const dynEss = Math.floor(getTotalRate() * 1800);
+      let vaultEss = 0;
       let herb = SECT_BASE_CAPS[lvIdx].herb;
       let pill = SECT_BASE_CAPS[lvIdx].pill;
       for (let m = 0; m < 3; m++) {
@@ -2769,12 +2772,12 @@
           if (!t.buildingId) continue;
           const def = getDef(t.buildingId);
           const st = Math.max(1, t.star || 1);
-          if (def.essCap) ess += Math.floor(def.essCap * Math.pow(3.1, st - 1));
+          if (def.essCap) vaultEss += Math.floor(def.essCap * Math.pow(3.1, st - 1));
           if (def.herbCap) herb += Math.floor(def.herbCap * Math.pow(2.2, st - 1));
           if (def.pillCap) pill += Math.floor(def.pillCap * Math.pow(2.3, st - 1));
         }
       }
-      return { ess, herb, pill };
+      return { ess: Math.max(baseEss, dynEss) + vaultEss, herb, pill };
     }
     // 统一资源入库助手：收菜严格遵守库容；任务/秘境/爬塔/离线等主动奖励允许 1.35 倍软溢出避免玩家亏奖！
     function addRes(ess = 0, herb = 0, pill = 0, overflowMult = 1.0) {
@@ -3227,7 +3230,8 @@
     }
 
     function getForgeCost() {
-      return Math.max(320, Math.floor(getTotalRate() * 22));
+      const raw = Math.max(320, Math.floor(getTotalRate() * 22));
+      return Math.min(raw, Math.floor(getResourceCaps().ess * 0.50));
     }
 
     function isBuyable(tiles, t) {
@@ -3436,7 +3440,10 @@
 
     function getRefineCost(a, cachedRate = null) {
       const r = cachedRate !== null ? cachedRate : getTotalRate();
-      return Math.floor(Math.max(120, r * 6) * a.rarity * Math.pow(1.65, a.refine || 0));
+      // 平滑淬炼曲线（1.38^refine）并严格封顶于当前宗门总库容 70%，彻底杜绝「淬炼费超上限无法升级」死锁！
+      const raw = Math.floor(Math.max(120, r * 4.5) * a.rarity * Math.pow(1.38, a.refine || 0));
+      const capLimit = Math.floor(getResourceCaps().ess * 0.70);
+      return Math.min(raw, capLimit);
     }
 
     function refineArtifact(artId) {
@@ -3572,7 +3579,8 @@
 
     function getSynthEssCost(rec, cachedRate = null) {
       const r = cachedRate !== null ? cachedRate : getTotalRate();
-      return Math.max(120 * Math.pow(4, rec.from - 1), Math.floor(r * rec.essMult));
+      const raw = Math.max(120 * Math.pow(4, rec.from - 1), Math.floor(r * rec.essMult));
+      return Math.min(raw, Math.floor(getResourceCaps().ess * 0.72));
     }
 
     function synthesizeArtifacts(fromRar) {
