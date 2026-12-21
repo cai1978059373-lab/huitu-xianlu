@@ -1293,6 +1293,7 @@
       </button>
       <button class="btn" onclick="sellAllPills()" title="把库存灵丹立即变现">💰 售丹</button>
       <button class="btn btn-purple" onclick="openWheelModal()">🎡 天机盘</button>
+      <button class="btn btn-jade" onclick="openCivModal('policy')" title="文明6式宗门政令卡槽、时代盛世着力点、尤里卡顿悟与史诗大奇观！">📜 政令/纪元 <span class="badge mono" id="ui-civ-badge" style="display:none;background:#f4b942;color:#1b160a;">!</span></button>
       <button class="btn btn-gold" onclick="openAlchemyModal()" title="节奏控火微操炼丹小游戏！亲手掌握八卦真火，炼出极品破境金丹、圣丹甚至仙品法宝！">🔥 丹道炉</button>
       <button class="btn btn-jade" onclick="openChessModal()" title="3×3 修仙自走棋演武场！亲派本宗弟子排兵布阵凑五行羁绊，观战蓄怒放大招冲仙盟天梯！">♟️ 演武棋</button>
       <button class="btn btn-gold" id="btn-tower-entry" onclick="openTowerModal()" title="杀戮尖塔式三幕30层肉鸽爬塔！构筑流派卡组赢取永久宗门印记、仙品法宝与绝学！">🗼 通天塔 <span class="badge mono" id="ui-tower-badge" style="display:none;background:#7c4dff">进行中</span></button>
@@ -1390,6 +1391,17 @@
         <div class="card" id="ev-desc" style="font-size:13px;line-height:1.6;"></div>
         <div id="ev-choices" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- 文明6式：宗门政令槽位 / 时代盛世 / 尤里卡顿悟 / 史诗奇观策略弹窗 -->
+  <div class="modal-bg" id="civ-modal" onclick="if(event.target===this) closeModal('civ-modal')">
+    <div class="modal" style="max-width:620px;">
+      <div class="modal-hd" style="background:linear-gradient(90deg,#1d2b24,#2b2338,#2e2318);">
+        <h3>📜 宗门道统政令 · 时代盛世 · 奇观营造</h3>
+        <button class="modal-x" onclick="closeModal('civ-modal')">×</button>
+      </div>
+      <div class="modal-bd" id="civ-modal-body"></div>
     </div>
   </div>
 
@@ -1932,30 +1944,115 @@
 
     const BUILDINGS = {
       0: [
-        { id: 'field', name: '青云灵田', cost: 35, rate: 0.8, herbRate: 0.9, ripeSec: 12.0, role: 'herb', collector: true, capByLv: [3, 5, 7, 9, 11, 13, 16], funcTag: '🌿主产灵草(满熟停产待收)', desc: '采集器：主产灵草与灵髓，成熟满仓后暂停产出，需像素弟子跑来收割！' },
-        { id: 'woodshed', name: '松木柴房', cost: 400, rate: 2.6, herbRate: 0.3, ripeSec: 14.0, role: 'wood', herbCap: 280, capByLv: [2, 3, 4, 5, 6, 7, 8], funcTag: '📦灵草仓+修城降价6%', desc: '灵草仓库：按星级大幅扩容【🌿灵草上限】，每座降修城费 6%（最高45%）！' },
-        { id: 'well', name: '灵泉井台', cost: 5200, rate: 9.0, ripeSec: 16.0, role: 'aura', auraCross: 0.40, capByLv: [2, 3, 4, 5, 6, 7, 8], funcTag: '💧十字+40%+守城回血/渡劫', desc: '功能光环：十字4格产速+40%，攻城全员回血+1.8%/s，渡劫率+3%，弟子血+5%！' },
-        { id: 'furnace', name: '废炉丹坪', cost: 65000, rate: 30, consumesHerb: 1.5, pillRate: 0.48, ripeSec: 17.5, role: 'pill', collector: true, pillCap: 70, capByLv: [2, 3, 4, 5, 6, 7, 9], funcTag: '⚗️炼丹坊+灵丹仓(满停产)', desc: '耗灵草炼灵丹并扩容【⚗️灵丹上限】，满炉后需弟子及时收取！' },
-        { id: 'market', name: '外门坊市', cost: 780000, rate: 105, sellsPill: 1.0, ripeSec: 19.0, role: 'sell', essCap: 8000000, capByLv: [0, 3, 4, 5, 6, 7, 8], funcTag: '🏦灵髓宝库+自动售丹', desc: '宗门金库：按星级巨幅扩容【💎灵髓上限】，并自动高价售卖库存灵丹！' },
-        { id: 'library', name: '聚宝藏经阁', cost: 9200000, rate: 360, ripeSec: 21.0, role: 'aura8', auraAll: 0.30, capByLv: [0, 2, 3, 4, 5, 6, 7], funcTag: '📚功法降价5%+修为加速', desc: '周围8格+30%！每座降【📜功法】升级灵髓费5%(最高35%)，弟子修为涨速+12%！' },
-        { id: 'tower', name: '青云镇魔塔', cost: 95000000, rate: 1250, ripeSec: 19.0, role: 'defense', atk: 70, capByLv: [0, 0, 3, 5, 6, 7, 9], funcTag: '🏹城防雷塔+全建筑耐久+8%', desc: '高频符雷炮塔猛轰攻城妖王，每座永久提升全宗建筑耐久上限 +8%！' }
+        { id: 'field', name: '青云灵田', cost: 35, rate: 0.8, herbRate: 0.9, ripeSec: 12.0, buildSec: 0, role: 'herb', collector: true, capByLv: [3, 5, 7, 9, 11, 13, 16], funcTag: '🌿主产灵草(满熟停产待收) · 喜灵溪', desc: '采集器：瞬建！建在【💧灵溪水脉】产速+60%，成熟满仓后待像素弟子收割！' },
+        { id: 'woodshed', name: '松木柴房', cost: 400, rate: 2.6, herbRate: 0.3, ripeSec: 14.0, buildSec: 15, role: 'wood', herbCap: 280, capByLv: [2, 3, 4, 5, 6, 7, 8], funcTag: '📦灵草仓+营造加速10% · 喜古林', desc: '工坊仓库：扩容灵草上限、降修城费6%、全宗施工提速+10%！建【🌲古松灵林】+60%！' },
+        { id: 'well', name: '灵泉井台', cost: 5200, rate: 9.0, ripeSec: 16.0, buildSec: 45, role: 'aura', auraCross: 0.40, capByLv: [2, 3, 4, 5, 6, 7, 8], funcTag: '💧十字+40%+守城回血 · 喜灵溪', desc: '功能光环：十字4格产速+40%，攻城回血+1.8%/s，渡劫+3%！建【💧灵溪水脉】+60%！' },
+        { id: 'furnace', name: '废炉丹坪', cost: 65000, rate: 30, consumesHerb: 1.5, pillRate: 0.48, ripeSec: 17.5, buildSec: 95, role: 'pill', collector: true, pillCap: 70, capByLv: [2, 3, 4, 5, 6, 7, 9], funcTag: '⚗️炼丹坊+灵丹仓 · 喜地火/古林', desc: '耗灵草炼灵丹并扩容上限！建【🌋地火灵窟】+85%、紧邻柴房额外+30%！' },
+        { id: 'market', name: '外门坊市', cost: 780000, rate: 105, sellsPill: 1.0, ripeSec: 19.0, buildSec: 180, role: 'sell', essCap: 8000000, capByLv: [0, 3, 4, 5, 6, 7, 8], funcTag: '🏦灵髓宝库+自动售丹 · 喜遗阵/灵溪', desc: '宗门金库：巨幅扩容灵髓上限并自动售丹！建【🏛️太古遗阵】+75%、临灵溪+25%！' },
+        { id: 'library', name: '聚宝藏经阁', cost: 9200000, rate: 360, ripeSec: 21.0, buildSec: 320, role: 'aura8', auraAll: 0.30, capByLv: [0, 2, 3, 4, 5, 6, 7], funcTag: '📚功法降价5%+修为加速 · 喜仙峰', desc: '周围8格+30%！降功法费5%、修为涨速+12%！建【⛰️仙山灵峰】+70%！' },
+        { id: 'tower', name: '青云镇魔塔', cost: 95000000, rate: 1250, ripeSec: 19.0, buildSec: 480, role: 'defense', atk: 70, capByLv: [0, 0, 3, 5, 6, 7, 9], funcTag: '🏹城防雷塔+耐久+8% · 喜仙峰', desc: '高频符雷炮塔猛轰妖王！建【⛰️仙山灵峰】产速+70%且炮塔火力+25%！' }
       ],
       1: [
-        { id: 'elixir_lab', name: '玄晶丹房', cost: 260000000, rate: 6500, pillRate: 1.5, ripeSec: 14.5, role: 'pill', collector: true, pillCap: 400, capByLv: [0, 0, 0, 3, 5, 7, 9], funcTag: '⚗️高阶丹炉+大型灵丹仓', desc: '内门仙房：高产灵丹并按星级巨幅扩容【⚗️灵丹上限】！' },
-        { id: 'mirror_eye', name: '悬镜阵眼', cost: 1800000000, rate: 24000, ripeSec: 16.5, role: 'aura', auraCross: 0.50, atk: 210, capByLv: [0, 0, 0, 2, 4, 5, 7], funcTag: '🔮激光塔+十字50%+破甲5%', desc: '十字仙阵+50%、折射剑气守城，每座永久增加弟子破甲 +5%！' },
-        { id: 'soul_kiln', name: '太虚炼魂炉', cost: 12000000000, rate: 88000, pillRate: 3.6, ripeSec: 18.0, role: 'pill', collector: true, pillCap: 800, capByLv: [0, 0, 0, 2, 4, 6, 8], funcTag: '🔥极速生髓+渡劫+5%', desc: '高产灵髓灵丹，每座提升全宗弟子劈雷渡劫成功率 +5%！' },
-        { id: 'stele', name: '九霄灵脉碑', cost: 80000000000, rate: 320000, ripeSec: 19.5, role: 'aura8', auraAll: 0.40, essCap: 120000000000, capByLv: [0, 0, 0, 0, 3, 5, 6], funcTag: '🏦巨型灵髓宝库+8格40%', desc: '内门至高金库！周围8格+40%，按星级提供千亿级【💎灵髓上限】！' },
-        { id: 'immortal_hall', name: '通天飞升殿', cost: 550000000000, rate: 1200000, ripeSec: 19.0, role: 'defense', atk: 1100, essCap: 800000000000, capByLv: [0, 0, 0, 0, 3, 5, 6], funcTag: '🏛️重炮+全宗战力+6%', desc: '内门重型城防奇迹：镇压高阶妖王，每座为全宗提供 +6% 总战力光环！' }
+        { id: 'elixir_lab', name: '玄晶丹房', cost: 260000000, rate: 6500, pillRate: 1.5, ripeSec: 14.5, buildSec: 600, role: 'pill', collector: true, pillCap: 400, capByLv: [0, 0, 0, 3, 5, 7, 9], funcTag: '⚗️高阶丹炉+大丹仓 · 喜古林/地火', desc: '内门仙房：高产灵丹并大幅扩容！建【🌲古松灵林/🌋地火】享超高地形加成！' },
+        { id: 'mirror_eye', name: '悬镜阵眼', cost: 1800000000, rate: 24000, ripeSec: 16.5, buildSec: 900, role: 'aura', auraCross: 0.50, atk: 210, capByLv: [0, 0, 0, 2, 4, 5, 7], funcTag: '🔮激光塔+十字50%+破甲5% · 喜仙峰', desc: '十字仙阵+50%、折射剑气守城！建【⛰️仙山灵峰】产速+70%！' },
+        { id: 'soul_kiln', name: '太虚炼魂炉', cost: 12000000000, rate: 88000, pillRate: 3.6, ripeSec: 18.0, buildSec: 1350, role: 'pill', collector: true, pillCap: 800, capByLv: [0, 0, 0, 2, 4, 6, 8], funcTag: '🔥极速生髓+渡劫+5% · 喜地火', desc: '高产灵髓灵丹，渡劫率+5%！建【🌋地火灵窟】产速+85%！' },
+        { id: 'stele', name: '九霄灵脉碑', cost: 80000000000, rate: 320000, ripeSec: 19.5, buildSec: 1800, role: 'aura8', auraAll: 0.40, essCap: 120000000000, capByLv: [0, 0, 0, 0, 3, 5, 6], funcTag: '🏦巨型宝库+8格40% · 喜遗阵', desc: '内门至高金库！周围8格+40%，建【🏛️太古遗阵】产速+75%！' },
+        { id: 'immortal_hall', name: '通天飞升殿', cost: 550000000000, rate: 1200000, ripeSec: 19.0, buildSec: 2400, role: 'defense', atk: 1100, essCap: 800000000000, capByLv: [0, 0, 0, 0, 3, 5, 6], funcTag: '🏛️重炮+全宗战力+6% · 喜遗阵/仙峰', desc: '内门重型城防奇迹：镇压高阶妖王，每座赋予全宗 +6% 总战力光环！' }
       ],
       2: [
-        { id: 'star_well', name: '星辰聚灵井', cost: 120000000000, rate: 1100000, ripeSec: 15.5, role: 'aura', auraCross: 0.60, capByLv: [0, 0, 0, 0, 0, 3, 6], funcTag: '🌟十字60%+结界时长+15s', desc: '引星河灌注，十字+60%，每座使护山结界休整时间永久 +15 秒！' },
-        { id: 'void_cauldron', name: '九幽炼神鼎', cost: 820000000000, rate: 4200000, pillRate: 9.5, ripeSec: 17.5, role: 'pill', collector: true, pillCap: 4500, capByLv: [0, 0, 0, 0, 0, 3, 6], funcTag: '🏺终极丹炉+巨量丹仓', desc: '狂产灵髓与极品灵丹，按星级提供万级【⚗️灵丹上限】！' },
-        { id: 'tai_array', name: '太虚星阵盘', cost: 5600000000000, rate: 16000000, ripeSec: 19.0, role: 'aura8', auraAll: 0.55, capByLv: [0, 0, 0, 0, 0, 3, 5], funcTag: '☯️8格55%+全员暴击+3%', desc: '三图摆阵核心！周围8格+55%，每座永久提升全员暴击率 +3%！' },
-        { id: 'abyss_stele', name: '万古镇渊碑', cost: 38000000000000, rate: 60000000, ripeSec: 20.0, role: 'defense', atk: 4200, essCap: 500000000000000, capByLv: [0, 0, 0, 0, 0, 3, 5], funcTag: '🏦星渊金库+超强雷塔', desc: '提供百兆级【💎灵髓上限】与毁灭级星渊守城天雷！' },
-        { id: 'hongmeng_palace', name: '鸿蒙飞升天宫', cost: 260000000000000, rate: 230000000, ripeSec: 20.0, role: 'defense', atk: 9800, essCap: 5000000000000000, herbCap: 40000, pillCap: 30000, capByLv: [0, 0, 0, 0, 0, 2, 5], funcTag: '👑终极奇观+战力+12%+全库容', desc: '三图至高奇观！巨幅提升京级三资源库容，每座赋予全宗 +12% 终极战力光环！' }
+        { id: 'star_well', name: '星辰聚灵井', cost: 120000000000, rate: 1100000, ripeSec: 15.5, buildSec: 1800, role: 'aura', auraCross: 0.60, capByLv: [0, 0, 0, 0, 0, 3, 6], funcTag: '🌟十字60%+结界+15s · 喜灵溪', desc: '引星河灌注，十字+60%，每座延长护山结界休整 15 秒！建【💧灵溪水脉】+60%！' },
+        { id: 'void_cauldron', name: '九幽炼神鼎', cost: 820000000000, rate: 4200000, pillRate: 9.5, ripeSec: 17.5, buildSec: 2700, role: 'pill', collector: true, pillCap: 4500, capByLv: [0, 0, 0, 0, 0, 3, 6], funcTag: '🏺终极丹炉+万级丹仓 · 喜地火', desc: '狂产灵髓与极品灵丹！建【🌋地火灵窟】产速+85%！' },
+        { id: 'tai_array', name: '太虚星阵盘', cost: 5600000000000, rate: 16000000, ripeSec: 19.0, buildSec: 3600, role: 'aura8', auraAll: 0.55, capByLv: [0, 0, 0, 0, 0, 3, 5], funcTag: '☯️8格55%+全员暴击+3% · 喜仙峰', desc: '三图摆阵核心！周围8格+55%，全员暴击+3%！建【⛰️仙山灵峰】+70%！' },
+        { id: 'abyss_stele', name: '万古镇渊碑', cost: 38000000000000, rate: 60000000, ripeSec: 20.0, buildSec: 4800, role: 'defense', atk: 4200, essCap: 500000000000000, capByLv: [0, 0, 0, 0, 0, 3, 5], funcTag: '🏦星渊金库+超强雷塔 · 喜遗阵', desc: '提供百兆级灵髓上限与星渊守城天雷！建【🏛️太古遗阵】+75%！' },
+        { id: 'hongmeng_palace', name: '鸿蒙飞升天宫', cost: 260000000000000, rate: 230000000, ripeSec: 20.0, buildSec: 6400, role: 'defense', atk: 9800, essCap: 5000000000000000, herbCap: 40000, pillCap: 30000, capByLv: [0, 0, 0, 0, 0, 2, 5], funcTag: '👑终极奇观+战力+12% · 喜遗阵/仙峰', desc: '三图至高奇观！巨幅提升京级三资源库容，每座赋予全宗 +12% 终极战力光环！' }
       ]
     };
     const ALL_BLDS = [...BUILDINGS[0], ...BUILDINGS[1], ...BUILDINGS[2]];
+
+    /* =====================================================================
+       《文明6》式经营策略核心：6大洞天地貌 + 16张道统政令 + 6项尤里卡顿悟 + 5大纪元盛世 + 3座宗门奇观
+       ===================================================================== */
+    const CIV_TERRAINS = {
+      plain:   { id: 'plain',   name: '青石灵地', ico: '·',  tint: 'rgba(0,0,0,0)',        border: null,      fav: [], bonus: 0, desc: '平阔良地，适合排布任意仙阵组合' },
+      river:   { id: 'river',   name: '灵溪水脉', ico: '💧', tint: 'rgba(56,189,248,0.24)', border: '#38bdf8', fav: ['field', 'well', 'star_well'], bonus: 0.60, desc: '灵田/灵泉/星辰井建此 +60%，邻格灵田/坊市 +20%' },
+      forest:  { id: 'forest',  name: '古松灵林', ico: '🌲', tint: 'rgba(34,197,94,0.22)',  border: '#22c55e', fav: ['woodshed', 'furnace', 'elixir_lab'], bonus: 0.60, desc: '柴房/丹坪/玄晶丹房建此 +60%，灵草/丹产额外提升' },
+      peak:    { id: 'peak',    name: '仙山灵峰', ico: '⛰️', tint: 'rgba(148,163,184,0.25)', border: '#cbd5e1', fav: ['library', 'tower', 'mirror_eye', 'tai_array', 'immortal_hall', 'hongmeng_palace'], bonus: 0.70, desc: '藏经阁/阵眼/雷塔/星阵建此 +70%，城防火力 +25%' },
+      volcano: { id: 'volcano', name: '地火灵窟', ico: '🌋', tint: 'rgba(249,115,22,0.24)', border: '#fb923c', fav: ['furnace', 'elixir_lab', 'soul_kiln', 'void_cauldron'], bonus: 0.85, desc: '丹坪/炼魂炉/炼神鼎建此 +85%，引地火炼丹事半功倍！' },
+      ruin:    { id: 'ruin',    name: '太古遗阵', ico: '🏛️', tint: 'rgba(244,185,66,0.23)', border: '#f4b942', fav: ['market', 'stele', 'immortal_hall', 'abyss_stele', 'hongmeng_palace'], bonus: 0.75, desc: '坊市/灵脉碑/天宫建此 +75%；四周任意建筑获得 +18% 市政广场光环！' }
+    };
+
+    function getDefaultTerrain(mapIdx, r, c) {
+      if (mapIdx === 0) {
+        if (r === 4 && c === 4) return 'river';
+        if (r === 3 && c === 4) return 'forest';
+        if (r === 3 && c === 5) return 'peak';
+        if (r === 5 && c === 3) return 'volcano';
+        if (r === 5 && c === 5) return 'ruin';
+        if (r >= 3 && r <= 5 && c >= 3 && c <= 5) return 'plain';
+      }
+      if ((r + c + mapIdx * 2) % 6 === 2) return 'river';
+      const h = (r * 31 + c * 17 + mapIdx * 53) % 100;
+      if (h < 18) return 'forest';
+      if (h < 35) return 'peak';
+      if (h < 48) return 'volcano';
+      if (h < 58) return 'ruin';
+      return 'plain';
+    }
+
+    const CIV_SLOTS = [
+      { id: 'econ',  name: '🟡 经济道槽', unlockLv: 1, allow: ['econ'], col: '#f4b942' },
+      { id: 'build', name: '🟢 营造道槽', unlockLv: 2, allow: ['build'], col: '#3dd598' },
+      { id: 'mil',   name: '🔴 军武道槽', unlockLv: 4, allow: ['mil'], col: '#ff6b6b' },
+      { id: 'wild',  name: '🟣 鸿蒙通槽', unlockLv: 6, allow: ['econ', 'build', 'mil', 'wild'], col: '#c084fc' }
+    ];
+
+    const CIV_POLICIES = [
+      { id: 'pol_agri',     cat: 'econ',  unlockLv: 1, name: '《重农兴丹策》', desc: '全宗灵田与炼丹类建筑产速 +45%' },
+      { id: 'pol_frugal',   cat: 'econ',  unlockLv: 1, name: '《节衣缩食令》', desc: '全体弟子灵髓与丹粮月俸消耗 -30%' },
+      { id: 'pol_ley',      cat: 'econ',  unlockLv: 2, name: '《聚灵地脉典》', desc: '全宗地貌地形契合加成放大 +50%' },
+      { id: 'pol_commerce', cat: 'econ',  unlockLv: 3, name: '《四海通宝律》', desc: '坊市/灵脉碑/镇渊碑相邻加成翻倍！' },
+      { id: 'pol_luban',    cat: 'build', unlockLv: 2, name: '《鲁班天工术》', desc: '全宗建筑与奇观施工速度 +65%！' },
+      { id: 'pol_expand',   cat: 'build', unlockLv: 2, name: '《广开山门诏》', desc: '扩地破禁与弟子招募灵髓费 -20%' },
+      { id: 'pol_meditate', cat: 'build', unlockLv: 3, name: '《闭关蕴道诀》', desc: '离线闭关收益与弟子修为涨速 +35%' },
+      { id: 'pol_wonder',   cat: 'build', unlockLv: 4, name: '《奇观大兴令》', desc: '史诗奇观施工速度翻倍，原地5★升星省费 20%！' },
+      { id: 'pol_fortress', cat: 'mil',   unlockLv: 4, name: '《坚壁清野阵》', desc: '城防炮塔火力 +35%，全宗建筑耐久上限 +35%' },
+      { id: 'pol_blade',    cat: 'mil',   unlockLv: 4, name: '《剑心通明诀》', desc: '全宗综合战力与横版秘境攻击 +22%' },
+      { id: 'pol_spoils',   cat: 'mil',   unlockLv: 5, name: '《以战养战律》', desc: '秘境、通天塔与演武场奖励额外 +30%' },
+      { id: 'pol_shield',   cat: 'mil',   unlockLv: 5, name: '《护山铁律令》', desc: '护山结界休整时长 +25%，延缓妖王费 -30%' },
+      { id: 'pol_wuxing',   cat: 'wild',  unlockLv: 6, name: '《五行相生大法》', desc: '所有已点亮的开罗仙阵 COMBO 加成翻倍！' },
+      { id: 'pol_all_dao',  cat: 'wild',  unlockLv: 6, name: '《万法归宗圣谕》', desc: '全宗产速 +20%，所有科技功法升级费 -15%' },
+      { id: 'pol_harmony',  cat: 'wild',  unlockLv: 6, name: '《天人合一玄章》', desc: '四季节气正面增益翻倍，灵库赤字惩罚减半！' },
+      { id: 'pol_golden',   cat: 'wild',  unlockLv: 6, name: '《盛世凌霄鸿典》', desc: '黄金盛世着力点效果强化 +30%，产速与战力 +15%！' }
+    ];
+
+    const CIV_EUREKAS = [
+      { techId: 'rate',     name: '💧 水脉丰收', desc: '在「灵溪水脉」或相邻位建造 2 座青云灵田', check: s => s.maps[0].filter(t => t.buildingId === 'field' && (t.terrain === 'river' || getNeighbors(s.maps[0], t.r, t.c, false).some(n => n.terrain === 'river'))).length >= 2 },
+      { techId: 'step',     name: '👟 百步穿云', desc: '宗门拥有 ≥ 4 名弟子且至少 2 人装备法宝', check: s => s.disciples.length >= 4 && s.disciples.filter(d => d.weaponId || d.relicId).length >= 2 },
+      { techId: 'pill_val', name: '🔥 丹火纯青', desc: '在「太虚丹道炉」完成 ≥ 3 次控火炼丹，或建有废炉丹坪', check: s => (s.alchemyCount || 0) >= 3 || s.maps[0].some(t => t.buildingId === 'furnace') },
+      { techId: 'ripe',     name: '🧭 堪舆名师', desc: '单座建筑的文明6地形+相邻总加成达到 ≥ +90%', check: s => s.maps.some(mt => mt.some(t => t.buildingId && getTileAdjacencyInfo(mt, t).totalBonus >= 0.90)) },
+      { techId: 'sword',    name: '🗼 问剑通天', desc: '通关通天塔第 1 幕 或 击杀 ≥ 2 只攻城妖王', check: s => (s.towerBestAct || 0) >= 1 || (s.bossesKilled || 0) >= 2 },
+      { techId: 'offline',  name: '☯️ 洞天阵成', desc: '点亮 ≥ 2 个建筑相性仙阵 COMBO 或开启二图', check: s => Object.keys(s.unlockedCombos || {}).length >= 2 || !!s.map2Unlocked }
+    ];
+
+    const CIV_ERAS = [
+      { id: 0, name: '荒古开宗纪', reqScore: 0,   desc: '初辟洞天，勘探灵溪古林奠定宗门根基' },
+      { id: 1, name: '灵气复苏纪', reqScore: 18,  desc: '解锁第 1 重黄金盛世着力点，开启百业竞兴！' },
+      { id: 2, name: '宗门争霸纪', reqScore: 45,  desc: '盛世加持升阶，大兴奇观与高阶区域布局！' },
+      { id: 3, name: '仙道大兴纪', reqScore: 90,  desc: '三洞天灵脉贯通，剑道与丹道齐飞！' },
+      { id: 4, name: '鸿蒙飞升纪', reqScore: 150, desc: '万古盛世！全宗迈向太虚真仙至高境界！' }
+    ];
+
+    const CIV_DEDICATIONS = [
+      { id: 'ded_builder',  name: '🏗️ 大兴土木（基建盛世）', desc: '全宗施工速度 +80%（含奇观），新建建筑耐久 +15%' },
+      { id: 'ded_merchant', name: '💎 万商来朝（经济盛世）', desc: '全宗地形与相邻加成额外 +35%，订单与售丹收益 +30%' },
+      { id: 'ded_sword',    name: '⚔️ 剑道昌隆（武道盛世）', desc: '全宗实战战力 +25%，秘境掉落与弟子修为涨速 +30%' }
+    ];
+
+    const CIV_WONDERS = [
+      { id: 'w_altar',  name: '⛩️ 青云问道坛', mapIdx: 0, unlockLv: 3, costEss: 6500000,         costHerb: 160,  costPill: 15,   buildSec: 480,  eraScore: 20, desc: '【一图史诗奇观】建成永久赋予全宗所有建筑相邻加成 +30%，时代分 +20！' },
+      { id: 'w_mirror', name: '🏯 太虚悬镜台', mapIdx: 1, unlockLv: 5, costEss: 4500000000,      costHerb: 1200, costPill: 220,  buildSec: 1200, eraScore: 30, desc: '【二图史诗奇观】建成永久使全宗施工速度 +80%、全体弟子月俸 -20%，时代分 +30！' },
+      { id: 'w_pagoda', name: '🌌 鸿蒙造化玄塔', mapIdx: 2, unlockLv: 6, costEss: 120000000000000, costHerb: 9000, costPill: 1500, buildSec: 2400, eraScore: 50, desc: '【三图终极奇观】建成永久使全宗产速 +45%、全宗战力 +30%、离线上限扩至 18 小时，时代分 +50！' }
+    ];
 
     const COMBOS = [
       { id: 'c_garden', name: '活水药园', req: ['field', 'well'], bonus: '+50% 灵田产出', desc: '把【青云灵田】拖到【灵泉井台】相邻位置', targetIds: ['field'], mult: 0.50 },
@@ -2354,17 +2451,17 @@
     /* =====================================================================
        3. 游戏状态、法宝生成与存档
        ===================================================================== */
-    function makeMap(isMain) {
+    function makeMap(isMain, mapIdx = isMain ? 0 : 1) {
       const tiles = [];
       for (let r = 0; r < GRID; r++) {
         for (let c = 0; c < GRID; c++) {
           const unlocked = (r >= 3 && r <= 5 && c >= 3 && c <= 5);
-          tiles.push({ r, c, unlocked, variant: (r * 7 + c * 3) % 4, vein: false, buildingId: null, star: 0, prog: 0 });
+          tiles.push({ r, c, unlocked, variant: (r * 7 + c * 3) % 4, terrain: getDefaultTerrain(mapIdx, r, c), vein: false, buildingId: null, star: 0, prog: 0, buildProg: 1 });
         }
       }
       if (isMain) {
-        tiles[4 * GRID + 4] = { r: 4, c: 4, unlocked: true, variant: 0, vein: true, buildingId: 'field', star: 1, prog: 0.92 };
-        tiles[4 * GRID + 3] = { r: 4, c: 3, unlocked: true, variant: 1, vein: false, buildingId: 'field', star: 1, prog: 0.65 };
+        tiles[4 * GRID + 4] = { r: 4, c: 4, unlocked: true, variant: 0, terrain: 'river', vein: true, buildingId: 'field', star: 1, prog: 0.92, buildProg: 1 };
+        tiles[4 * GRID + 3] = { r: 4, c: 3, unlocked: true, variant: 1, terrain: 'plain', vein: false, buildingId: 'field', star: 1, prog: 0.65, buildProg: 1 };
       }
       return tiles;
     }
@@ -2524,7 +2621,7 @@
         activeMap: 0,
         map2Unlocked: false,
         map3Unlocked: false,
-        maps: [makeMap(true), makeMap(false), makeMap(false)],
+        maps: [makeMap(true, 0), makeMap(false, 1), makeMap(false, 2)],
         towerBestAct: 0,
         towerTotalClears: 0,
         towerRun: null,
@@ -2550,6 +2647,13 @@
         arenaTier: 0,
         alchemyPowerBonus: 0,
         alchemyCount: 0,
+        civPolicies: { econ: 'pol_agri', build: null, mil: null, wild: null },
+        policySwapCdUntil: 0,
+        eurekas: {},
+        eraScore: 0,
+        eraFeats: {},
+        dedication: null,
+        wonders: {},
         dayTime: 0.2,
         soundOn: true,
         lastTickAt: Date.now()
@@ -2588,7 +2692,20 @@
           const p = JSON.parse(raw);
           if (p && Array.isArray(p.maps) && Array.isArray(p.disciples)) {
             p.techs = Object.assign({ rate: 0, step: 0, pill_val: 0, ripe: 0, sword: 0, offline: 0 }, p.techs || {});
-            if (p.maps.length < 3) p.maps.push(makeMap(false));
+            if (p.maps.length < 3) p.maps.push(makeMap(false, 2));
+            p.maps.forEach((mt, mIdx) => {
+              mt.forEach(t => {
+                if (!t.terrain) t.terrain = getDefaultTerrain(mIdx, t.r, t.c);
+                if (t.buildProg === undefined) t.buildProg = 1;
+              });
+            });
+            p.civPolicies = Object.assign({ econ: 'pol_agri', build: null, mil: null, wild: null }, p.civPolicies || {});
+            p.policySwapCdUntil = p.policySwapCdUntil || 0;
+            p.eurekas = p.eurekas || {};
+            p.eraScore = p.eraScore || 0;
+            p.eraFeats = p.eraFeats || {};
+            if (p.dedication === undefined) p.dedication = null;
+            p.wonders = p.wonders || {};
             p.map3Unlocked = !!p.map3Unlocked;
             p.towerBestAct = p.towerBestAct || 0;
             p.towerTotalClears = p.towerTotalClears || 0;
@@ -2803,7 +2920,9 @@
     }
     function getTechCost(u) {
       const lv = state.techs[u.id] || 0;
-      return Math.floor(u.baseCost * Math.pow(u.scale, lv) * getTechDiscount());
+      const eurekaDisc = state.eurekas?.[u.id] ? 0.65 : 1.0; // 💡 文明6尤里卡顿悟永久 -35%！
+      const daoDisc = hasPolicy('pol_all_dao') ? 0.85 : 1.0;
+      return Math.floor(u.baseCost * Math.pow(u.scale, lv) * getTechDiscount() * eurekaDisc * daoDisc);
     }
     function getTrait(id) { return TRAITS_MAP[id] || TRAITS[0]; }
     function getSectInfo() { return SECT_LEVELS[Math.min(SECT_LEVELS.length - 1, (state.sectLv || 1) - 1)]; }
@@ -2880,7 +2999,8 @@
       const baseSum = discBasePow + artPow + defensePow;
       const manualComboPow = Math.floor(baseSum * (manLvSum * 0.04 + comboCnt * 0.06) + baseSum * (palaceAura - 1));
       const towerSealPow = Math.floor((baseSum + manualComboPow) * (getTowerSeal().dgPow * 0.6));
-      const total = Math.floor(baseSum + manualComboPow + towerSealPow);
+      const civPowMult = (hasPolicy('pol_blade') ? 1.22 : 1) * (hasPolicy('pol_golden') ? 1.15 : 1) * (hasDedication('ded_sword') ? (1 + 0.25 * getDedicationMult()) : 1) * (isWonderDone('w_pagoda') ? 1.30 : 1);
+      const total = Math.floor((baseSum + manualComboPow + towerSealPow) * civPowMult);
 
       const ranks = [
         [0, '丙阶·荒山新宗', '#a8b5a2'],
@@ -2978,20 +3098,132 @@
       }
     }
 
+    function hasPolicy(id) {
+      if (!state || !state.civPolicies) return false;
+      const lv = state.sectLv || 1;
+      for (const sl of CIV_SLOTS) {
+        if (lv >= sl.unlockLv && state.civPolicies[sl.id] === id) return true;
+      }
+      return false;
+    }
+    function isWonderDone(id) { return state?.wonders?.[id]?.status === 'done'; }
+    function getCurrentEra() {
+      const sc = state?.eraScore || 0;
+      let cur = CIV_ERAS[0];
+      for (const e of CIV_ERAS) if (sc >= e.reqScore) cur = e;
+      return cur;
+    }
+    function getDedicationMult() { return hasPolicy('pol_golden') ? 1.3 : 1.0; }
+    function hasDedication(id) { return state?.dedication === id && getCurrentEra().id >= 1; }
+    function isTileBuilt(t) { return !!t && !!t.buildingId && (t.buildProg === undefined || t.buildProg >= 1); }
+
+    function getSectBuildSpeed(isWonder = false) {
+      const discCnt = (state?.disciples || []).length;
+      const realmSum = (state?.disciples || []).reduce((s, d) => s + (d.realm || 0), 0);
+      const woodCnt = countAllBuilding('woodshed');
+      let spd = 1.0 + discCnt * 0.14 + realmSum * 0.03 + woodCnt * 0.10;
+      if (hasPolicy('pol_luban')) spd += 0.65;
+      if (isWonderDone('w_mirror')) spd += 0.80;
+      if (hasDedication('ded_builder')) spd += 0.80 * getDedicationMult();
+      if (isWonder && hasPolicy('pol_wonder')) spd *= 2.0;
+      return spd;
+    }
+
+    // 《文明6》式核心空间算法：地貌契合 + 水脉灌溉 + 太古遗阵市政广场 + 区域集群 + 特色相邻 + 仙阵光环！
+    function getTileAdjacencyInfo(tiles, t, overrideBpId = null) {
+      const bid = overrideBpId || t?.buildingId;
+      if (!t || !bid) return { totalBonus: 0, lines: [], terrainBonus: 0 };
+      const def = getDef(bid);
+      let bonus = 0, terrainBonus = 0;
+      const lines = [];
+      const ter = CIV_TERRAINS[t.terrain || 'plain'] || CIV_TERRAINS.plain;
+      const leyMult = hasPolicy('pol_ley') ? 1.5 : 1.0;
+
+      // 1) 地貌契合加成（最高 +85%，受《聚灵地脉典》放大 +50%）
+      if (ter.fav && ter.fav.includes(bid) && ter.bonus > 0) {
+        const tb = ter.bonus * leyMult;
+        bonus += tb; terrainBonus = tb;
+        lines.push(`${ter.ico}${ter.name}契合 +${Math.round(tb * 100)}%`);
+      }
+
+      // 2) 相邻地形 & 建筑区域联动
+      const ortho = getNeighbors(tiles, t.r, t.c, false);
+      const diag8 = getNeighbors(tiles, t.r, t.c, true);
+      let adjRiver = 0, adjRuin = 0, adjBuilt = 0, adjWood = 0, adjLib = 0, adjPeak = 0;
+      for (const n of ortho) {
+        if (n.terrain === 'river') adjRiver++;
+        if (n.terrain === 'ruin') adjRuin++;
+        if (n.terrain === 'peak') adjPeak++;
+        if (isTileBuilt(n)) {
+          adjBuilt++;
+          if (n.buildingId === 'woodshed') adjWood++;
+          if (n.buildingId === 'library' || n.buildingId === 'stele') adjLib++;
+          if (getDef(n.buildingId)?.auraCross) {
+            const ac = getDef(n.buildingId).auraCross;
+            bonus += ac;
+            lines.push(`✨${getDef(n.buildingId).name}十字 +${Math.round(ac * 100)}%`);
+          }
+        }
+      }
+      for (const n of diag8) {
+        if (isTileBuilt(n) && getDef(n.buildingId)?.auraAll) {
+          const aa = getDef(n.buildingId).auraAll;
+          bonus += aa;
+          lines.push(`🌟${getDef(n.buildingId).name}八方 +${Math.round(aa * 100)}%`);
+        }
+      }
+      if (adjRiver > 0 && (bid === 'field' || bid === 'furnace' || bid === 'market')) {
+        const rb = 0.20 * Math.min(2, adjRiver);
+        bonus += rb; lines.push(`💧临灵溪灌溉 +${Math.round(rb * 100)}%`);
+      }
+      if (adjRuin > 0 && t.terrain !== 'ruin') {
+        const ruB = 0.18 * Math.min(2, adjRuin);
+        bonus += ruB; lines.push(`🏛️邻太古遗阵 +${Math.round(ruB * 100)}%`);
+      }
+      if (adjBuilt >= 2) {
+        const clB = Math.floor(adjBuilt / 2) * 0.15;
+        bonus += clB; lines.push(`🏘️宗门集群(${adjBuilt}邻) +${Math.round(clB * 100)}%`);
+      }
+      if (adjWood > 0 && (bid === 'furnace' || bid === 'elixir_lab')) {
+        const wb = 0.30 * Math.min(2, adjWood);
+        bonus += wb; lines.push(`🪵柴房供火 +${Math.round(wb * 100)}%`);
+      }
+      if (adjLib > 0 && (bid === 'market' || bid === 'tower')) {
+        const lb = 0.25 * Math.min(2, adjLib);
+        bonus += lb; lines.push(`📚书院联动 +${Math.round(lb * 100)}%`);
+      }
+      if (adjPeak > 0 && (bid === 'tower' || bid === 'mirror_eye' || bid === 'tai_array')) {
+        const pb = 0.20 * Math.min(2, adjPeak);
+        bonus += pb; lines.push(`⛰️依峰借势 +${Math.round(pb * 100)}%`);
+      }
+
+      // 3) 灵脉 + 开罗仙阵 COMBO + 政令/奇观/盛世相邻加成
+      if (t.vein) { bonus += 0.50; lines.push('💠天然灵脉 +50%'); }
+      const cbMult = hasPolicy('pol_wuxing') ? 2.0 : 1.0;
+      for (const cb of COMBOS) {
+        if (state.unlockedCombos[cb.id] && cb.targetIds.includes(bid)) {
+          const val = cb.mult * cbMult;
+          bonus += val; lines.push(`☯️${cb.name} +${Math.round(val * 100)}%`);
+        }
+      }
+      if (hasPolicy('pol_agri') && (def?.role === 'herb' || def?.role === 'pill')) {
+        bonus += 0.45; lines.push('📜重农兴丹 +45%');
+      }
+      if (hasPolicy('pol_commerce') && (bid === 'market' || bid === 'stele' || bid === 'abyss_stele')) {
+        const extraC = Math.min(2.0, bonus * 0.65);
+        if (extraC > 0) { bonus += extraC; lines.push(`📜四海通宝 +${Math.round(extraC * 100)}%`); }
+      }
+      if (isWonderDone('w_altar')) { bonus += 0.30; lines.push('⛩️青云问道坛 +30%'); }
+      if (hasDedication('ded_merchant')) {
+        const dm = 0.35 * getDedicationMult();
+        bonus += dm; lines.push(`✨万商盛世 +${Math.round(dm * 100)}%`);
+      }
+      return { totalBonus: bonus, lines, terrainBonus };
+    }
+
     function getTileComboMult(tiles, t) {
       if (!t.buildingId) return 1;
-      let m = 1;
-      if (t.vein) m += 0.50;
-      for (const n of getNeighbors(tiles, t.r, t.c, false)) {
-        if (n.buildingId && getDef(n.buildingId)?.auraCross) m += getDef(n.buildingId).auraCross;
-      }
-      for (const n of getNeighbors(tiles, t.r, t.c, true)) {
-        if (n.buildingId && getDef(n.buildingId)?.auraAll) m += getDef(n.buildingId).auraAll;
-      }
-      for (const cb of COMBOS) {
-        if (state.unlockedCombos[cb.id] && cb.targetIds.includes(t.buildingId)) m += cb.mult;
-      }
-      return m;
+      return 1 + getTileAdjacencyInfo(tiles, t).totalBonus;
     }
 
     function getTowerSeal() {
@@ -3015,12 +3247,13 @@
       const infraBucket = 1 + tech + sect + repBonus + manBonus + affixRateB + disc + stage;
       const towerMult = 1 + getTowerSeal().rate; // 稀缺独立乘区 1：通天塔印记
       const tideMult = Date.now() < state.tideUntil ? 2.2 : 1; // 稀缺独立乘区 2：灵潮爆发
+      const civMult = (hasPolicy('pol_all_dao') ? 1.20 : 1) * (hasPolicy('pol_golden') ? 1.15 : 1) * (isWonderDone('w_pagoda') ? 1.45 : 1);
       const paceBase = state.map3Unlocked ? 0.62 : (state.map2Unlocked ? 0.48 : 0.42);
-      return paceBase * infraBucket * towerMult * tideMult;
+      return paceBase * infraBucket * towerMult * tideMult * civMult;
     }
 
     function getTileEssenceRate(tiles, t, gmOverride = null) {
-      if (!t.buildingId) return 0;
+      if (!isTileBuilt(t)) return 0;
       const def = getDef(t.buildingId);
       const starM = STAR_MULT[Math.min(5, Math.max(1, t.star || 1))];
       return def.rate * starM * getTileComboMult(tiles, t) * (gmOverride !== null ? gmOverride : getGlobalMult());
@@ -3060,20 +3293,25 @@
     function getLandCost(mapIdx = state.activeMap) {
       const extra = Math.max(0, state.maps[mapIdx].filter(t => t.unlocked).length - 9);
       const base = mapIdx === 0 ? 160 : (mapIdx === 1 ? 35000000 : 32000000000);
+      const disc = hasPolicy('pol_expand') ? 0.80 : 1.0;
       // 分段 S 型扩地曲线：彻底解决旧版 1.52^72 飙到天文数字导致半张图买不起的问题！
-      if (extra <= 15) return Math.floor(base * Math.pow(1.30, extra));
-      if (extra <= 35) return Math.floor(base * Math.pow(1.30, 15) * Math.pow(1.18, extra - 15));
-      return Math.floor(base * Math.pow(1.30, 15) * Math.pow(1.18, 20) * Math.pow(1.10, extra - 35));
+      if (extra <= 15) return Math.floor(base * Math.pow(1.30, extra) * disc);
+      if (extra <= 35) return Math.floor(base * Math.pow(1.30, 15) * Math.pow(1.18, extra - 15) * disc);
+      return Math.floor(base * Math.pow(1.30, 15) * Math.pow(1.18, 20) * Math.pow(1.10, extra - 35) * disc);
     }
 
     function getRecruitCostInfo() {
       const idx = state.disciples.length;
       if (idx === 0) return { ess: 0, herb: 0, pill: 0 }; // 全员陨落保底免费补招1名，防卡死
-      if (idx < RECRUIT_TABLE.length) return RECRUIT_TABLE[idx];
+      const disc = hasPolicy('pol_expand') ? 0.80 : 1.0;
+      if (idx < RECRUIT_TABLE.length) {
+        const r = RECRUIT_TABLE[idx];
+        return { ess: Math.floor(r.ess * disc), herb: r.herb, pill: r.pill };
+      }
       const last = RECRUIT_TABLE[RECRUIT_TABLE.length - 1];
       const extra = idx - (RECRUIT_TABLE.length - 1);
       return {
-        ess: Math.floor(last.ess * Math.pow(1.6, extra)),
+        ess: Math.floor(last.ess * Math.pow(1.6, extra) * disc),
         herb: Math.floor(last.herb * Math.pow(1.25, extra)),
         pill: Math.floor(last.pill * Math.pow(1.25, extra))
       };
@@ -3085,10 +3323,11 @@
 
     function getDiscipleUpkeep(d) {
       const rm = REALMS[d.realm] || REALMS[0];
+      const mult = (hasPolicy('pol_frugal') ? 0.70 : 1.0) * (isWonderDone('w_mirror') ? 0.80 : 1.0);
       return {
-        ess: rm.upkeepEss || 0,
-        herb: rm.upkeepHerb || 0,
-        pill: rm.upkeepPill || 0
+        ess: (rm.upkeepEss || 0) * mult,
+        herb: (rm.upkeepHerb || 0) * mult,
+        pill: (rm.upkeepPill || 0) * mult
       };
     }
 
@@ -3124,7 +3363,7 @@
         const tiles = state.maps[m];
         for (let i = 0; i < tiles.length; i++) {
           const t = tiles[i];
-          if (!t.buildingId) continue;
+          if (!isTileBuilt(t)) continue;
           const def = getDef(t.buildingId);
           const sm = STAR_MULT[Math.min(5, Math.max(1, t.star || 1))];
           const cm = getTileComboMult(tiles, t);
@@ -3684,7 +3923,7 @@
 
     function countMergePairs(tiles) {
       const g = {};
-      tiles.forEach(t => { if (t.buildingId && t.star < 5) { const k = t.buildingId + '_' + t.star; g[k] = (g[k] || 0) + 1; } });
+      tiles.forEach(t => { if (isTileBuilt(t) && t.star < 5) { const k = t.buildingId + '_' + t.star; g[k] = (g[k] || 0) + 1; } });
       return Object.values(g).reduce((s, v) => s + Math.floor(v / 2), 0);
     }
 
@@ -3696,7 +3935,7 @@
         const seen = {};
         for (let i = 0; i < tiles.length; i++) {
           const t = tiles[i];
-          if (!t.buildingId || t.star >= 5) continue;
+          if (!isTileBuilt(t) || t.star >= 5) continue;
           const k = t.buildingId + '_' + t.star;
           if (seen[k] !== undefined) {
             const dst = tiles[seen[k]];
@@ -3726,7 +3965,8 @@
       const starB = 1 + ((t.star || 1) - 1) * 0.65;
       const towerFortB = 1 + countAllBuilding('tower') * 0.08;
       const manB = 1 + (state.manuals?.m_xuanwu_fort || 0) * 0.35;
-      return Math.floor(base * starB * towerFortB * manB);
+      const civHpB = (hasPolicy('pol_fortress') ? 1.35 : 1) * (hasDedication('ded_builder') ? 1.15 : 1);
+      return Math.floor(base * starB * towerFortB * manB * civHpB);
     }
 
     function repairTile(idx) {
@@ -6544,9 +6784,12 @@
           </div>` + TECHS.map(u => {
             const lv = state.techs[u.id] || 0, max = lv >= u.maxLv;
             const cost = getTechCost(u);
+            const eu = CIV_EUREKAS.find(e => e.techId === u.id);
+            const euDone = !!(state.eurekas && state.eurekas[u.id]);
+            const euHtml = eu ? `<div style="font-size:10px;margin-top:3px;color:${euDone ? 'var(--jade)' : '#f4b942'};">${euDone ? '💡 已顿悟（尤里卡 -35% 费用永久生效！）' : `💡 顿悟条件：${eu.desc}（达成 -35% 费用）`}</div>` : '';
             return `<div class="card clickable ${!max && state.essence >= cost ? '' : 'dim'}" onclick="${max ? '' : `buyTech('${u.id}')`}">
               <div class="card-top"><div class="card-name">${u.name} <span class="mono" style="color:var(--gold);font-size:11px;">${lv}/${u.maxLv}</span></div><div class="cost-tag mono">${max ? '圆满' : fmt(cost)}</div></div>
-              <div class="card-desc">${u.desc}</div>
+              <div class="card-desc">${u.desc}${euHtml}</div>
             </div>`;
           }).join('') + manualsHtml;
       }
@@ -6568,7 +6811,8 @@
       const def = getDef(t.buildingId);
       const cnt = getCurTiles().filter(x => x.buildingId === t.buildingId).length;
       // 严防原地秒点5星导致经济雪崩：原地升星费用按 2.85^(星-1) 阶梯递增（拖拽合成更省钱，满限额时仍可直冲5★！）
-      return Math.floor(def.cost * Math.pow(3.20, (t.star || 1) - 1) * Math.pow(1.32, Math.min(8, cnt)) * 1.45);
+      const wonderDisc = hasPolicy('pol_wonder') ? 0.80 : 1.0;
+      return Math.floor(def.cost * Math.pow(3.20, (t.star || 1) - 1) * Math.pow(1.32, Math.min(8, cnt)) * 1.45 * wonderDisc);
     }
 
     function upgradeTileStar(idx) {
@@ -6590,6 +6834,35 @@
       updateInspectorUI(true); renderSide(true); updateHUD(); saveState();
     }
 
+    function rushBuildTile(idx) {
+      const tiles = getCurTiles();
+      const t = tiles[idx];
+      if (!t || !t.buildingId || isTileBuilt(t)) return;
+      const def = getDef(t.buildingId);
+      const essC = Math.max(45, Math.floor(def.cost * 0.25));
+      const herbC = Math.max(3, Math.min(200, Math.ceil((def.buildSec || 30) / 30)));
+      if (state.essence < essC || state.herb < herbC) {
+        showToast(`灵材赶工需要 💎${fmt(essC)} + 🌿${herbC}灵草！`);
+        return;
+      }
+      state.essence -= essC;
+      state.herb = Math.max(0, state.herb - herbC);
+      t.buildProg = Math.min(1, (t.buildProg || 0) + 0.38);
+      if (t.buildProg >= 1) {
+        t.prog = 0;
+        invalidatePerfCache();
+        sfxMerge();
+        addFloat(t.c + 0.5, t.r + 0.3, `🎉${def.name}落成!`, '#ffe066', true);
+        showToast(`🎉 灵材赶工完成！【${def.name}】正式竣工投产！`);
+        checkCombosOnMap(tiles);
+        checkCivProgress();
+      } else {
+        sfxCoin(true);
+        addFloat(t.c + 0.5, t.r + 0.3, `⚡赶工 ${Math.floor(t.buildProg * 100)}%`, '#f4b942', false);
+      }
+      updateInspectorUI(true); renderSide(true); updateHUD(); saveState();
+    }
+
     let lastInspSig = '';
     function updateInspectorUI(force = false) {
       const box = document.getElementById('ui-inspector');
@@ -6600,22 +6873,43 @@
         const sig = `empty:${state.activeMap}:${selectedBp}:${bCost}`;
         if (!force && sig === lastInspSig) return;
         lastInspSig = sig;
-        box.innerHTML = `<div class="insp-text"><b>${bp ? `🏗️ 选中建造：${bp.name} (${fmt(bCost)})` : '⛰️ 宗门洞天'}</b> · <b>拖拽建筑</b>可移动/免费合成，<b>点击建筑</b>可直接【⬆️原地升星】至 5★！</div>`;
+        const bTimeTxt = bp && bp.buildSec ? ` · 工期 ${Math.ceil(bp.buildSec / getSectBuildSpeed(false))}s` : '';
+        box.innerHTML = `<div class="insp-text"><b>${bp ? `🏗️ 选中建造：${bp.name} (${fmt(bCost)}${bTimeTxt})` : '⛰️ 宗门洞天'}</b> · 地图空地已实时亮起<b>文明6式相邻选址加成</b>，拖拽可移位/合成！</div>`;
         return;
       }
       const t = tiles[selectedTile], def = getDef(t.buildingId);
+      const ter = CIV_TERRAINS[t.terrain || 'plain'] || CIV_TERRAINS.plain;
+      const built = isTileBuilt(t);
+      const adj = getTileAdjacencyInfo(tiles, t);
       const maxHp = getTileMaxHp(t), curHp = t.hp !== undefined ? Math.min(maxHp, t.hp) : maxHp;
       const damaged = curHp < maxHp;
       const upCost = (t.star || 1) < 5 ? getDirectStarUpgradeCost(t) : 0;
-      const canUp = upCost > 0 && state.essence >= upCost;
-      const sig = `tile:${state.activeMap}:${selectedTile}:${t.buildingId}:${t.star}:${Math.ceil(curHp)}:${canUp ? 1 : 0}:${upCost}`;
+      const canUp = built && upCost > 0 && state.essence >= upCost;
+      const bPct = Math.floor((t.buildProg ?? 1) * 100);
+      const sig = `tile:${state.activeMap}:${selectedTile}:${t.buildingId}:${t.star}:${bPct}:${Math.ceil(curHp)}:${canUp ? 1 : 0}:${upCost}:${Math.round(adj.totalBonus * 100)}`;
       if (!force && sig === lastInspSig) return;
       lastInspSig = sig;
+      if (!built) {
+        const remSec = Math.max(1, Math.ceil(((1 - (t.buildProg || 0)) * (def.buildSec || 30)) / getSectBuildSpeed(false)));
+        const rushEss = Math.max(45, Math.floor(def.cost * 0.25));
+        const rushHerb = Math.max(3, Math.min(200, Math.ceil((def.buildSec || 30) / 30)));
+        const canRush = state.essence >= rushEss && state.herb >= rushHerb;
+        box.innerHTML = `
+          <div class="insp-text">
+            <b>🔨 施工中：${def.name}</b> <span style="color:#f4b942">[${ter.ico}${ter.name}]</span> · 进度 <b class="mono" style="color:#ffbe76;">${bPct}%</b>（约 <b>${remSec}s</b>，弟子协建加速中） · 落成加成 <b style="color:var(--jade);">+${Math.round(adj.totalBonus * 100)}%</b>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button class="btn ${canRush ? 'btn-gold' : ''}" style="padding:4px 9px;" ${canRush ? '' : 'disabled'} onclick="rushBuildTile(${selectedTile})" title="消耗灵髓与灵草立即推进 38% 施工进度！">⚡ 赶工+38% (${fmt(rushEss)}+${rushHerb}草)</button>
+            <button class="btn btn-crimson" style="padding:4px 9px;" onclick="demolishTile(${selectedTile})">🗑️ 撤建</button>
+          </div>`;
+        return;
+      }
       const r = getTileEssenceRate(tiles, t);
       const repCost = Math.max(20, Math.floor(def.cost * 0.45 * Math.pow(1.6, (t.star || 1) - 1) * ((maxHp - curHp) / Math.max(1, maxHp)) * getRepairDiscount()));
+      const adjTip = adj.lines.length ? adj.lines.join(' ｜ ') : '暂无相邻加成，可拖往契合地貌或紧邻井台/藏经阁/太古遗阵！';
       box.innerHTML = `
-        <div class="insp-text">
-          <b>${def.name} ${'★'.repeat(t.star)}</b> ${t.vein ? '<span style="color:#5cc8ff">[灵脉+50%]</span>' : ''} · <span class="mono" style="color:var(--jade)">+${fmt(r)}/s</span> · <span class="mono" style="color:${damaged ? '#ff6b6b' : '#a8e4ff'};">耐久 ${Math.ceil(curHp)}/${maxHp}</span>
+        <div class="insp-text" title="${adjTip}">
+          <b>${def.name} ${'★'.repeat(t.star)}</b> <span style="color:${ter.border || '#a8b5a2'};">[${ter.ico}${ter.name}]</span> <span style="color:#ffe066;font-weight:900;">🧭+${Math.round(adj.totalBonus * 100)}%</span> · <span class="mono" style="color:var(--jade)">+${fmt(r)}/s</span> · <span class="mono" style="color:${damaged ? '#ff6b6b' : '#a8e4ff'};">耐久 ${Math.ceil(curHp)}/${maxHp}</span>
         </div>
         <div style="display:flex;gap:5px;">
           ${(t.star || 1) < 5 ? `<button class="btn ${canUp ? 'btn-purple' : ''}" style="padding:4px 9px;" ${canUp ? '' : 'disabled'} onclick="upgradeTileStar(${selectedTile})" title="无视建筑数量上限，直接花费灵髓原地升星至 5★！">⬆️ 升至${t.star + 1}★ (${fmt(upCost)})</button>` : '<span style="font-size:11px;color:var(--gold);font-weight:900;align-self:center;">👑满5★</span>'}
@@ -6741,27 +7035,31 @@
       if (!dst.unlocked) { showToast('不能拖到未破禁的迷雾地块上！'); return; }
 
       if (!dst.buildingId) {
-        // 移动到空地
-        dst.buildingId = src.buildingId; dst.star = src.star; dst.prog = src.prog;
-        src.buildingId = null; src.star = 0; src.prog = 0;
+        // 移动到空地（保留施工进度）
+        dst.buildingId = src.buildingId; dst.star = src.star; dst.prog = src.prog; dst.buildProg = src.buildProg ?? 1; dst.hp = src.hp;
+        src.buildingId = null; src.star = 0; src.prog = 0; src.buildProg = 1;
         selectedTile = dstIdx;
+        invalidatePerfCache();
         beep(440, 0.06, 'triangle', 0.07);
-        addFloat(dst.c + 0.5, dst.r + 0.35, '📦 迁移成功', '#5cc8ff', false);
+        const adjM = getTileAdjacencyInfo(tiles, dst);
+        addFloat(dst.c + 0.5, dst.r + 0.35, `📦 迁移 (+${Math.round(adjM.totalBonus * 100)}%)`, '#5cc8ff', false);
         checkCombosOnMap(tiles);
-      } else if (dst.buildingId === src.buildingId && dst.star === src.star && dst.star < 5) {
-        // 拖拽直接合成升星！
-        dst.star += 1; dst.prog = 1;
-        src.buildingId = null; src.star = 0; src.prog = 0;
+      } else if (isTileBuilt(src) && isTileBuilt(dst) && dst.buildingId === src.buildingId && dst.star === src.star && dst.star < 5) {
+        // 拖拽直接合成升星！（双方均须已竣工）
+        dst.star += 1; dst.prog = 1; dst.buildProg = 1;
+        src.buildingId = null; src.star = 0; src.prog = 0; src.buildProg = 1;
         selectedTile = dstIdx;
+        invalidatePerfCache();
         sfxMerge();
         addFloat(dst.c + 0.5, dst.r + 0.3, `✨拖拽合成 ${dst.star}★!`, '#b78bfa', true);
         checkCombosOnMap(tiles);
       } else {
-        // 互换两座建筑位置（超方便摆开罗相性阵！）
-        const tmp = { id: dst.buildingId, star: dst.star, prog: dst.prog };
-        dst.buildingId = src.buildingId; dst.star = src.star; dst.prog = src.prog;
-        src.buildingId = tmp.id; src.star = tmp.star; src.prog = tmp.prog;
+        // 互换两座建筑位置（保留各自施工进度）
+        const tmp = { id: dst.buildingId, star: dst.star, prog: dst.prog, bp: dst.buildProg ?? 1, hp: dst.hp };
+        dst.buildingId = src.buildingId; dst.star = src.star; dst.prog = src.prog; dst.buildProg = src.buildProg ?? 1; dst.hp = src.hp;
+        src.buildingId = tmp.id; src.star = tmp.star; src.prog = tmp.prog; src.buildProg = tmp.bp; src.hp = tmp.hp;
         selectedTile = dstIdx;
+        invalidatePerfCache();
         beep(480, 0.06, 'triangle', 0.07);
         addFloat(dst.c + 0.5, dst.r + 0.35, '🔄 交换布局', '#5cc8ff', false);
         checkCombosOnMap(tiles);
@@ -6793,12 +7091,16 @@
         const cost = getBuildCost(selectedBp);
         if (state.essence < cost) { showToast(`营造【${bpDef.name}】需要 ${fmt(cost)} 灵髓！`); return; }
         state.essence -= cost;
-        t.buildingId = selectedBp; t.star = 1; t.prog = 0; t.hp = getTileMaxHp(t);
+        const needBuild = (bpDef.buildSec || 0) > 0;
+        t.buildingId = selectedBp; t.star = 1; t.prog = 0; t.buildProg = needBuild ? 0 : 1; t.hp = getTileMaxHp(t);
         selectedTile = idx;
+        invalidatePerfCache();
         beep(340, 0.08, 'triangle', 0.08);
-        addFloat(t.c + 0.5, t.r + 0.35, `🏗️${getDef(selectedBp).name}`, '#3dd598', false);
-        checkCombosOnMap(tiles);
-        updateInspectorUI(); renderSide(true); saveState();
+        const adjNow = getTileAdjacencyInfo(tiles, t);
+        addFloat(t.c + 0.5, t.r + 0.35, needBuild ? `🔨动工:${bpDef.name}` : `🏗️${bpDef.name} (+${Math.round(adjNow.totalBonus * 100)}%)`, needBuild ? '#f4b942' : '#3dd598', adjNow.totalBonus >= 0.8);
+        if (!needBuild) checkCombosOnMap(tiles);
+        checkCivProgress();
+        updateInspectorUI(true); renderSide(true); saveState();
       }
     }
 
@@ -6806,7 +7108,7 @@
        11. 60fps 像素仿真循环（弟子智能分流收菜 + Boss攻城 + 昼夜光影）
        ===================================================================== */
     let lastT = performance.now();
-    let uiAcc = 0, saveAcc = 0, animTick = 0;
+    let uiAcc = 0, saveAcc = 0, animTick = 0, civCheckAcc = 0;
 
     function updateSimulation(dt) {
       animTick += dt;
@@ -6877,6 +7179,21 @@
           const t = tiles[i];
           if (!t.buildingId) continue;
           const def = getDef(t.buildingId);
+          // 《文明6》建造工期推进：未完工建筑由宗门营造力+附近弟子协建加速施工，完工后才正式投产！
+          if (!isTileBuilt(t)) {
+            const bSec = Math.max(5, def.buildSec || 15);
+            const helperNearby = (m === state.activeMap && state.disciples.some(d => Math.hypot(d.x - (t.c + 0.5), d.y - (t.r + 0.5)) < 1.2));
+            const spd = getSectBuildSpeed(false) * (helperNearby ? 1.35 : 1.0);
+            t.buildProg = Math.min(1, (t.buildProg || 0) + (dt * spd) / bSec);
+            if (t.buildProg >= 1) {
+              t.prog = 0;
+              invalidatePerfCache();
+              checkCombosOnMap(tiles);
+              if (m === state.activeMap) addFloat(t.c + 0.5, t.r + 0.3, `🎉${def.name}竣工!`, '#ffe066', true);
+              showToast(`🎉 【${def.name}】施工落成，正式投入灵脉产出！`);
+            }
+            continue;
+          }
           const sm = STAR_MULT[Math.min(5, Math.max(1, t.star || 1))];
           const cm = getTileComboMult(tiles, t);
           // 部落冲突采集器机制：灵田/丹炉满熟(prog>=1)时暂停被动生产，等待像素弟子跑来收菜清仓！
@@ -6937,21 +7254,45 @@
         }
       }
 
-      // 1.5) 宗门真实日常维护与弟子月俸扣除（产销守恒：Sources - Sinks = Net Flow；绝不扣负，赤字触发-35%效率警示！）
+      // 1.5) 宗门史诗奇观施工推进 + 定期尤里卡/纪元检测 + 真实日常维护与弟子月俸扣除
+      if (state.wonders) {
+        const wSpd = getSectBuildSpeed(true);
+        for (const w of CIV_WONDERS) {
+          const ws = state.wonders[w.id];
+          if (ws && ws.status === 'building') {
+            ws.prog = Math.min(1, (ws.prog || 0) + (dt * wSpd) / w.buildSec);
+            if (ws.prog >= 1) {
+              ws.status = 'done';
+              state.eraScore = (state.eraScore || 0) + w.eraScore;
+              invalidatePerfCache();
+              sfxMerge();
+              screenShake = 0.35;
+              showToast(`🏛️ 举宗同庆！史诗奇观【${w.name}】正式落成！时代分 +${w.eraScore}！`);
+            }
+          }
+        }
+      }
+      civCheckAcc = (civCheckAcc || 0) + dt;
+      if (civCheckAcc >= 2.0) { civCheckAcc = 0; checkCivProgress(); }
+
       const ledger = getEconomyLedger();
       if (ledger.totalUpkeepEss > 0) state.essence = Math.max(0, state.essence - ledger.totalUpkeepEss * dt);
       if (ledger.discUpkeepHerb > 0) state.herb = Math.max(0, state.herb - ledger.discUpkeepHerb * dt);
       if (ledger.discUpkeepPill > 0) state.pill = Math.max(0, state.pill - ledger.discUpkeepPill * dt);
-      const deficitExpMult = ledger.inDeficit ? 0.65 : 1.0;
+      const deficitExpMult = ledger.inDeficit ? (hasPolicy('pol_harmony') ? 0.82 : 0.65) : 1.0;
 
       // 2) 像素弟子智能收菜 + 围攻 Boss AI！
       const curTiles = getCurTiles();
       const builtIndices = [];
       const ripeIndices = [];
+      const siteIndices = [];
       curTiles.forEach((t, idx) => {
         if (t.buildingId) {
-          builtIndices.push(idx);
-          if (t.prog >= 1) ripeIndices.push(idx);
+          if (!isTileBuilt(t)) { siteIndices.push(idx); }
+          else {
+            builtIndices.push(idx);
+            if (t.prog >= 1) ripeIndices.push(idx);
+          }
         }
       });
       const unlockedTiles = curTiles.filter(t => t.unlocked);
@@ -7020,6 +7361,20 @@
               discipleHarvestTile(d, state.activeMap, ti);
               d.targetTileIdx = null;
             }
+          }
+        }
+        // 优先级 2.5：有在建工地 -> 空闲弟子主动赶去敲锤协建（+35%工期速度！）
+        else if (siteIndices.length > 0) {
+          const si = siteIndices[0];
+          const stTile = curTiles[si];
+          const sx = stTile.c + 0.5, sy = stTile.r + 0.5;
+          const dist = Math.hypot(sx - d.x, sy - d.y);
+          const stepDist = ds.moveSpd * 1.05 * dt;
+          if (dist > Math.max(0.35, stepDist)) {
+            d.x += ((sx - d.x) / dist) * stepDist;
+            d.y += ((sy - d.y) / dist) * stepDist;
+          } else if (d.bubbleT <= 0 && Math.random() < 0.15) {
+            d.bubble = '🔨筑基赶工!'; d.bubbleT = 1.6;
           }
         }
         // 优先级 3：巡逻照看宗门建筑、打坐冒泡
@@ -7313,9 +7668,48 @@
           }
 
           ctx.drawImage(SPRITES[`ground${state.activeMap}_${t.variant}`], sx, sy, cell, cell);
+          // 《文明6》6大仙侠地貌底纹 + 灵脉高亮
+          const ter = CIV_TERRAINS[t.terrain || 'plain'] || CIV_TERRAINS.plain;
+          if (ter.id !== 'plain') {
+            ctx.fillStyle = ter.tint;
+            ctx.fillRect(sx + 1, sy + 1, cell - 2, cell - 2);
+            if (ter.id === 'river') {
+              ctx.strokeStyle = 'rgba(125,211,252,0.55)'; ctx.lineWidth = 1.5;
+              const wOff = Math.sin(animTick * 3 + r + c) * 3;
+              ctx.beginPath(); ctx.moveTo(sx + 6, sy + cell * 0.45 + wOff); ctx.lineTo(sx + cell - 6, sy + cell * 0.55 - wOff); ctx.stroke();
+            } else if (ter.id === 'volcano') {
+              ctx.fillStyle = `rgba(255,120,40,${0.35 + 0.25 * Math.sin(animTick * 5 + idx)})`;
+              ctx.fillRect(sx + cell * 0.35, sy + cell * 0.42, cell * 0.3, 4);
+            } else if (ter.id === 'ruin') {
+              ctx.strokeStyle = 'rgba(244,185,66,0.48)'; ctx.lineWidth = 1.4;
+              ctx.strokeRect(sx + 5, sy + 5, cell - 10, cell - 10);
+            }
+            if (!t.buildingId) {
+              ctx.font = `${Math.max(10, Math.floor(cell * 0.22))}px sans-serif`;
+              ctx.textAlign = 'left';
+              ctx.fillText(ter.ico, sx + 3, sy + Math.max(12, Math.floor(cell * 0.26)));
+            }
+          }
           if (t.vein) {
             const vAlpha = 0.45 + 0.35 * Math.sin(animTick * 4 + idx);
             ctx.strokeStyle = `rgba(92,200,255,${vAlpha})`; ctx.lineWidth = 2; ctx.strokeRect(sx + 2, sy + 2, cell - 4, cell - 4);
+          }
+
+          // 《文明6》实时相邻选址推荐徽章：选中蓝图或拖拽建筑时，在每块空地显示预期 +XX% 加成！
+          const previewBp = (dragState.active && dragState.moved) ? tiles[dragState.srcIdx]?.buildingId : (sideTab === 'build' ? selectedBp : null);
+          if (!t.buildingId && previewBp) {
+            const pv = getTileAdjacencyInfo(tiles, t, previewBp);
+            if (pv.totalBonus > 0) {
+              const pct = Math.round(pv.totalBonus * 100);
+              const isHigh = pct >= 80;
+              ctx.fillStyle = isHigh ? 'rgba(244,185,66,0.92)' : 'rgba(61,213,152,0.86)';
+              const bw = Math.min(cell - 6, 36);
+              ctx.fillRect(sx + (cell - bw) / 2, sy + cell - 17, bw, 13);
+              ctx.fillStyle = '#0c1a14';
+              ctx.font = 'bold 9.5px monospace';
+              ctx.textAlign = 'center';
+              ctx.fillText('+' + pct + '%', sx + cell / 2, sy + cell - 7.5);
+            }
           }
 
           // 拖拽目标高亮（绿色=空地移动，紫色=直接合成，蓝色=交换！）
@@ -7334,10 +7728,26 @@
 
           if (t.buildingId) {
             const isDraggedSrc = dragState.active && dragState.moved && dragState.srcIdx === idx;
-            ctx.globalAlpha = isDraggedSrc ? 0.35 : 1;
+            const builtNow = isTileBuilt(t);
+            ctx.globalAlpha = isDraggedSrc ? 0.35 : (builtNow ? 1 : 0.62);
             const spr = SPRITES[t.buildingId];
-            const bob = t.prog >= 1 ? Math.sin(animTick * 6 + idx) * 2 : 0;
+            const bob = (builtNow && t.prog >= 1) ? Math.sin(animTick * 6 + idx) * 2 : 0;
             if (spr) ctx.drawImage(spr, sx + 2, sy + 2 + bob, cell - 4, cell - 4);
+            if (!builtNow) {
+              // 施工脚手架（文明6在建工地视觉！）
+              ctx.globalAlpha = 0.95;
+              ctx.strokeStyle = '#d99a42'; ctx.lineWidth = 2;
+              ctx.strokeRect(sx + 4, sy + 4, cell - 8, cell - 8);
+              ctx.beginPath(); ctx.moveTo(sx + 5, sy + cell - 10); ctx.lineTo(sx + cell - 5, sy + 10); ctx.stroke();
+              const bpct = Math.floor((t.buildProg || 0) * 100);
+              ctx.fillStyle = 'rgba(20,14,8,0.88)'; ctx.fillRect(sx + 4, sy + 3, cell - 8, 12);
+              ctx.fillStyle = '#ffe066'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center';
+              ctx.fillText(`🔨${bpct}%`, sx + cell / 2, sy + 12);
+              ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(sx + 5, sy + cell - 7, cell - 10, 4);
+              ctx.fillStyle = '#fb923c'; ctx.fillRect(sx + 5, sy + cell - 7, Math.floor((cell - 10) * Math.min(1, t.buildProg || 0)), 4);
+              ctx.globalAlpha = 1;
+              continue;
+            }
             if (t.star >= 4) {
               ctx.strokeStyle = t.star === 5 ? '#ffe066' : '#b78bfa'; ctx.lineWidth = 2; ctx.strokeRect(sx + 2, sy + 2, cell - 4, cell - 4);
               if (t.star === 5) {
@@ -7585,6 +7995,14 @@
       document.getElementById('ui-season-txt').textContent = `第${state.year || 1}年·${seas.name.slice(0, 1)} ${sMM}:${sSS}`;
       document.getElementById('ui-season-chip').title = `当前节气：${seas.name}（${seas.desc}）｜每季 5 分钟，完整 1 年 = 20 分钟`;
       document.getElementById('ui-power').textContent = fmt(getTotalPower());
+      const civBadge = document.getElementById('ui-civ-badge');
+      if (civBadge) {
+        const lv = state.sectLv || 1;
+        const emptySlot = CIV_SLOTS.some(sl => lv >= sl.unlockLv && !(state.civPolicies && state.civPolicies[sl.id]));
+        const needDed = getCurrentEra().id >= 1 && !state.dedication;
+        civBadge.style.display = (emptySlot || needDed) ? 'inline-block' : 'none';
+        civBadge.textContent = needDed ? '盛' : '槽';
+      }
 
       const readyOrders = (state.orders || []).filter(o => (o.item === 'pill' ? state.pill : state.herb) >= o.qty).length;
       const ob = document.getElementById('ui-order-badge');
@@ -9002,8 +9420,8 @@
       const now = Date.now();
       const rawSec = Math.floor((now - (state.lastTickAt || now)) / 1000);
       if (rawSec < 60) return;
-      const capSec = Math.min(43200, rawSec); // 最多累计 12 小时闭关收益
-      const eff = 0.65 + (state.techs.offline || 0) * 0.05 + (state.manuals?.m_devour_sky || 0) * 0.18;
+      const capSec = Math.min(isWonderDone('w_pagoda') ? 64800 : 43200, rawSec); // 默认12h，建成【鸿蒙造化玄塔】扩至18h！
+      const eff = 0.65 + (state.techs.offline || 0) * 0.05 + (state.manuals?.m_devour_sky || 0) * 0.18 + (hasPolicy('pol_meditate') ? 0.35 : 0);
       // 离线收益严格按宗门净产速结算（扣除弟子月俸与大阵维护，保证在线/离线产销一致！）
       const ledger = getEconomyLedger(true);
       const essGain = Math.floor(Math.max(0, ledger.netEss) * capSec * eff);
@@ -9669,6 +10087,275 @@
           <button class="btn" style="justify-content:center;padding:9px;" onclick="autoFillChessBoard(true)">⚡ 一键最强布阵</button>
           <button class="btn btn-crimson" style="justify-content:center;padding:10px;font-size:14px;" onclick="startChessBattle()">⚔️ 登台开战！（${syn.units.length}/5人）</button>
         </div>`;
+    }
+
+    /* =====================================================================
+       14. 《文明6》宗门政令槽 / 时代盛世 / 尤里卡顿悟 / 史诗奇观策略中心
+       ===================================================================== */
+    let civTab = 'policy';
+
+    function checkCivProgress() {
+      if (!state.eurekas) state.eurekas = {};
+      if (!state.eraFeats) state.eraFeats = {};
+      let changed = false;
+      const prevEraId = getCurrentEra().id;
+
+      for (const eu of CIV_EUREKAS) {
+        if (!state.eurekas[eu.techId]) {
+          try {
+            if (eu.check(state)) {
+              state.eurekas[eu.techId] = true;
+              state.eraScore = (state.eraScore || 0) + 8;
+              changed = true;
+              const tName = TECHS.find(x => x.id === eu.techId)?.name || eu.techId;
+              sfxMerge();
+              showToast(`💡 道法顿悟【${eu.name}】！功法《${tName}》升级费永久 -35%，时代分 +8！`);
+            }
+          } catch (e) {}
+        }
+      }
+
+      const feats = [
+        { id: 'f_adj100', pts: 8,  ok: () => state.maps.some(mt => mt.some(t => isTileBuilt(t) && getTileAdjacencyInfo(mt, t).totalBonus >= 1.0)) },
+        { id: 'f_cb2',    pts: 10, ok: () => Object.keys(state.unlockedCombos || {}).length >= 2 },
+        { id: 'f_lv2',    pts: 6,  ok: () => (state.sectLv || 1) >= 2 },
+        { id: 'f_lv3',    pts: 10, ok: () => (state.sectLv || 1) >= 3 },
+        { id: 'f_lv4',    pts: 14, ok: () => (state.sectLv || 1) >= 4 },
+        { id: 'f_map2',   pts: 16, ok: () => !!state.map2Unlocked },
+        { id: 'f_map3',   pts: 24, ok: () => !!state.map3Unlocked },
+        { id: 'f_tw1',    pts: 12, ok: () => (state.towerBestAct || 0) >= 1 },
+        { id: 'f_tw2',    pts: 18, ok: () => (state.towerBestAct || 0) >= 2 },
+        { id: 'f_tw3',    pts: 28, ok: () => (state.towerBestAct || 0) >= 3 },
+        { id: 'f_huashen',pts: 14, ok: () => state.disciples.some(d => d.realm >= 5) },
+        { id: 'f_zhenxian',pts: 30,ok: () => state.disciples.some(d => d.realm >= 10) }
+      ];
+      for (const f of feats) {
+        if (!state.eraFeats[f.id] && f.ok()) {
+          state.eraFeats[f.id] = true;
+          state.eraScore = (state.eraScore || 0) + f.pts;
+          changed = true;
+        }
+      }
+
+      if (changed) {
+        invalidatePerfCache();
+        const newEra = getCurrentEra();
+        if (newEra.id > prevEraId) {
+          sfxMerge();
+          showToast(`🌟 历史时刻！宗门跨入【${newEra.name}】！快去「📜 政令/纪元」选择黄金盛世着力点！`);
+        }
+      }
+    }
+
+    function equipPolicy(slotId, polId) {
+      const slot = CIV_SLOTS.find(s => s.id === slotId);
+      const pol = CIV_POLICIES.find(p => p.id === polId);
+      if (!slot || !pol) return;
+      if ((state.sectLv || 1) < slot.unlockLv) { showToast(`该道槽需宗门 Lv.${slot.unlockLv} 解锁！`); return; }
+      if ((state.sectLv || 1) < pol.unlockLv) { showToast(`政令${pol.name}需宗门 Lv.${pol.unlockLv} 解锁！`); return; }
+      if (!slot.allow.includes(pol.cat)) { showToast('该政令类别与槽位不匹配！'); return; }
+      const now = Date.now();
+      const curId = state.civPolicies?.[slotId];
+      if (curId && curId !== polId && now < (state.policySwapCdUntil || 0)) {
+        const rem = Math.ceil((state.policySwapCdUntil - now) / 1000);
+        showToast(`更换已有政令冷却中（剩余 ${rem} 秒），防频繁切卡！`);
+        return;
+      }
+      if (!state.civPolicies) state.civPolicies = { econ: null, build: null, mil: null, wild: null };
+      for (const k of Object.keys(state.civPolicies)) {
+        if (state.civPolicies[k] === polId) state.civPolicies[k] = null;
+      }
+      state.civPolicies[slotId] = polId;
+      if (curId && curId !== polId) state.policySwapCdUntil = now + 60000;
+      invalidatePerfCache();
+      sfxMerge();
+      showToast(`📜 已在${slot.name}施行政令${pol.name}！`);
+      renderCivModal(); updateHUD(); renderSide(true); saveState();
+    }
+
+    function selectDedication(dedId) {
+      if (getCurrentEra().id < 1) { showToast('时代底蕴达到 18 分进入【灵气复苏纪】后即可选择黄金盛世着力点！'); return; }
+      const d = CIV_DEDICATIONS.find(x => x.id === dedId);
+      if (!d) return;
+      state.dedication = dedId;
+      invalidatePerfCache();
+      sfxMerge();
+      showToast(`✨ 黄金盛世已确立着力点：【${d.name}】！`);
+      renderCivModal(); updateHUD(); saveState();
+    }
+
+    function startWonder(wId) {
+      const w = CIV_WONDERS.find(x => x.id === wId);
+      if (!w) return;
+      if (!state.wonders) state.wonders = {};
+      if (state.wonders[wId]) { showToast('该奇观已开工或已落成！'); return; }
+      if ((state.sectLv || 1) < w.unlockLv) { showToast(`建造【${w.name}】需宗门 Lv.${w.unlockLv}！`); return; }
+      if (w.mapIdx === 1 && !state.map2Unlocked) { showToast('需先开启二图【悬镜丹阁】！'); return; }
+      if (w.mapIdx === 2 && !state.map3Unlocked) { showToast('需先开启三图【无目仙渊】！'); return; }
+      const disc = hasPolicy('pol_wonder') ? 0.80 : 1.0;
+      const essC = Math.floor(w.costEss * disc);
+      if (state.essence < essC || state.herb < w.costHerb || state.pill < w.costPill) {
+        showToast(`开工需要 💎${fmt(essC)} + 🌿${w.costHerb} + ⚗️${w.costPill}！`);
+        return;
+      }
+      state.essence -= essC;
+      state.herb = Math.max(0, state.herb - w.costHerb);
+      state.pill = Math.max(0, state.pill - w.costPill);
+      state.wonders[wId] = { status: 'building', prog: 0 };
+      sfxBossHorn();
+      showToast(`🏛️ 史诗工程【${w.name}】正式破土动工！挂上《鲁班天工术》或《奇观大兴令》可极速赶工！`);
+      renderCivModal(); updateHUD(); saveState();
+    }
+
+    function rushWonder(wId) {
+      const w = CIV_WONDERS.find(x => x.id === wId);
+      const ws = state.wonders?.[wId];
+      if (!w || !ws || ws.status !== 'building') return;
+      const essC = Math.floor(w.costEss * 0.22);
+      const herbC = Math.max(20, Math.floor(w.costHerb * 0.25));
+      if (state.essence < essC || state.herb < herbC) {
+        showToast(`奇观赶工需要 💎${fmt(essC)} + 🌿${herbC}！`);
+        return;
+      }
+      state.essence -= essC;
+      state.herb = Math.max(0, state.herb - herbC);
+      ws.prog = Math.min(1, (ws.prog || 0) + 0.30);
+      if (ws.prog >= 1) {
+        ws.status = 'done';
+        state.eraScore = (state.eraScore || 0) + w.eraScore;
+        invalidatePerfCache();
+        sfxMerge();
+        showToast(`🏛️ 奇观【${w.name}】提前竣工！永久奇观特效已生效，时代分 +${w.eraScore}！`);
+      } else {
+        sfxCoin(true);
+        showToast(`⚡ 【${w.name}】赶工推进至 ${Math.floor(ws.prog * 100)}%！`);
+      }
+      renderCivModal(); updateHUD(); saveState();
+    }
+
+    function openCivModal(tab = 'policy') {
+      civTab = tab;
+      checkCivProgress();
+      renderCivModal();
+      document.getElementById('civ-modal').classList.add('open');
+    }
+
+    function renderCivModal() {
+      const box = document.getElementById('civ-modal-body');
+      if (!box) return;
+      const era = getCurrentEra();
+      const nextEra = CIV_ERAS[era.id + 1] || null;
+      const bSpd = getSectBuildSpeed(false);
+      const tabsHtml = `
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+          <button class="btn ${civTab === 'policy' ? 'btn-gold' : ''}" style="flex:1;justify-content:center;font-size:11.5px;" onclick="civTab='policy';renderCivModal()">📜 政令卡槽</button>
+          <button class="btn ${civTab === 'era' ? 'btn-gold' : ''}" style="flex:1;justify-content:center;font-size:11.5px;" onclick="civTab='era';renderCivModal()">🌟 纪元与盛世</button>
+          <button class="btn ${civTab === 'wonder' ? 'btn-gold' : ''}" style="flex:1;justify-content:center;font-size:11.5px;" onclick="civTab='wonder';renderCivModal()">🏛️ 史诗奇观</button>
+          <button class="btn ${civTab === 'terrain' ? 'btn-gold' : ''}" style="flex:1;justify-content:center;font-size:11.5px;" onclick="civTab='terrain';renderCivModal()">🗺️ 地貌图鉴</button>
+        </div>`;
+
+      let body = '';
+      if (civTab === 'policy') {
+        const lv = state.sectLv || 1;
+        const cdRem = Math.max(0, Math.ceil(((state.policySwapCdUntil || 0) - Date.now()) / 1000));
+        body += `<div class="card" style="background:rgba(244,185,66,0.10);border-color:var(--gold);font-size:11.5px;line-height:1.55;">
+          📜 <b>《文明6》宗门政令系统</b>：根据当前阶段自由切换政令（基建期插《鲁班天工术》，攒钱期插《重农兴丹策》/《节衣缩食令》，迎战妖王前切《坚壁清野阵》）！<br>
+          当前全宗营造施工速度：<b class="mono" style="color:var(--jade);">×${bSpd.toFixed(2)}</b>${cdRem > 0 ? ` ｜ 切卡冷却：<b style="color:#ff9c94;">${cdRem}s</b>` : ' ｜ 可随时免费切换政令'}
+        </div>`;
+        for (const sl of CIV_SLOTS) {
+          const unlocked = lv >= sl.unlockLv;
+          const curId = state.civPolicies?.[sl.id];
+          const curPol = CIV_POLICIES.find(p => p.id === curId);
+          const choices = CIV_POLICIES.filter(p => sl.allow.includes(p.cat));
+          body += `<div class="card" style="border-color:${unlocked ? sl.col : '#3a3d46'};${unlocked ? '' : 'opacity:0.55;'}">
+            <div class="card-top">
+              <div class="card-name" style="color:${sl.col};">${sl.name} ${unlocked ? '' : `(🔒宗门Lv.${sl.unlockLv}解锁)`}</div>
+              <span style="font-size:11px;font-weight:900;color:var(--gold);">${curPol ? '已装备：' + curPol.name : '空槽位'}</span>
+            </div>
+            ${unlocked ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px;">
+              ${choices.map(p => {
+                const pLock = lv < p.unlockLv;
+                const active = curId === p.id;
+                return `<button class="btn ${active ? 'btn-gold' : ''}" style="flex-direction:column;align-items:flex-start;text-align:left;padding:6px 7px;font-size:10.5px;white-space:normal;line-height:1.35;" ${pLock ? 'disabled' : ''} onclick="equipPolicy('${sl.id}','${p.id}')">
+                  <b>${active ? '✅ ' : ''}${p.name} ${pLock ? '(Lv.' + p.unlockLv + ')' : ''}</b>
+                  <span style="font-size:10px;opacity:0.85;font-weight:500;">${p.desc}</span>
+                </button>`;
+              }).join('')}
+            </div>` : ''}
+          </div>`;
+        }
+      } else if (civTab === 'era') {
+        const sc = state.eraScore || 0;
+        const pct = nextEra ? Math.min(100, Math.floor(((sc - era.reqScore) / Math.max(1, nextEra.reqScore - era.reqScore)) * 100)) : 100;
+        body += `<div class="card" style="background:linear-gradient(135deg,rgba(244,185,66,0.16),rgba(124,77,255,0.12));border-color:var(--gold);">
+          <div class="card-top">
+            <div class="card-name" style="font-size:14px;color:var(--gold);">🌟 当前纪元：${era.name}</div>
+            <span class="mono" style="font-size:12px;font-weight:900;color:#ffe066;">时代底蕴 ${sc}${nextEra ? ' / ' + nextEra.reqScore : ' (万古极境)'}</span>
+          </div>
+          <div class="card-desc">${era.desc}</div>
+          <div style="height:7px;background:#14161d;border-radius:99px;overflow:hidden;margin-top:6px;"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#f4b942,#ffe066);"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-name" style="margin-bottom:5px;color:var(--jade);">✨ 黄金盛世着力点（跨入【灵气复苏纪】18分起激活，3 选 1 随时切换）</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            ${CIV_DEDICATIONS.map(d => {
+              const on = state.dedication === d.id && era.id >= 1;
+              return `<button class="btn ${on ? 'btn-gold' : ''}" style="justify-content:space-between;text-align:left;padding:8px 10px;white-space:normal;" ${era.id < 1 ? 'disabled' : ''} onclick="selectDedication('${d.id}')">
+                <div><b>${on ? '👑 ' : ''}${d.name}</b><div style="font-size:10.5px;opacity:0.88;font-weight:500;">${d.desc}</div></div>
+                <span style="font-size:11px;font-weight:900;">${on ? '生效中' : (era.id < 1 ? '需18分' : '选用')}</span>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-name" style="margin-bottom:5px;color:#5cc8ff;">💡 道法顿悟（尤里卡：达成永久 -35% 对应功法升级费 + 时代分 +8！）</div>
+          ${CIV_EUREKAS.map(eu => {
+            const done = !!(state.eurekas && state.eurekas[eu.techId]);
+            const tn = TECHS.find(x => x.id === eu.techId)?.name || eu.techId;
+            return `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px dashed rgba(255,255,255,0.08);font-size:11px;">
+              <div><b style="color:${done ? 'var(--jade)' : '#e6e8ef'};">${done ? '✅' : '⬜'} ${eu.name}</b>（加速《${tn}》）<div style="font-size:10px;color:var(--text-sub);">${eu.desc}</div></div>
+              <span style="font-size:10.5px;font-weight:900;color:${done ? 'var(--jade)' : '#f4b942'};white-space:nowrap;">${done ? '已省35%' : '+8时代分'}</span>
+            </div>`;
+          }).join('')}
+        </div>`;
+      } else if (civTab === 'wonder') {
+        const wSpd = getSectBuildSpeed(true);
+        body += `<div class="card" style="background:rgba(183,139,250,0.12);border-color:var(--purple);font-size:11.5px;">
+          🏛️ <b>史诗宗门奇观（全宗唯一 · 长工期大工程）</b>：每座洞天可营建 1 座镇宗奇观！当前奇观施工速度：<b class="mono" style="color:var(--gold);">×${wSpd.toFixed(2)}</b>（装备《鲁班天工术》+《奇观大兴令》可极速建完！）
+        </div>`;
+        for (const w of CIV_WONDERS) {
+          const ws = state.wonders?.[w.id];
+          const disc = hasPolicy('pol_wonder') ? 0.80 : 1.0;
+          const essC = Math.floor(w.costEss * disc);
+          const canStart = !ws && (state.sectLv || 1) >= w.unlockLv && (w.mapIdx === 0 || (w.mapIdx === 1 && state.map2Unlocked) || (w.mapIdx === 2 && state.map3Unlocked)) && state.essence >= essC && state.herb >= w.costHerb && state.pill >= w.costPill;
+          const pct = ws ? Math.floor((ws.prog || 0) * 100) : 0;
+          const remSec = ws && ws.status === 'building' ? Math.max(1, Math.ceil(((1 - ws.prog) * w.buildSec) / wSpd)) : Math.ceil(w.buildSec / wSpd);
+          body += `<div class="card" style="border-color:${ws?.status === 'done' ? 'var(--gold)' : '#4a4e5c'};">
+            <div class="card-top">
+              <div class="card-name" style="color:var(--gold);">${w.name} <span style="font-size:10.5px;color:var(--text-sub);">(Lv.${w.unlockLv} · 工期约${remSec}s)</span></div>
+              ${ws?.status === 'done'
+                ? '<span style="font-size:11px;font-weight:900;color:var(--jade);">👑 已落成</span>'
+                : (ws?.status === 'building'
+                  ? `<button class="btn btn-gold" style="padding:4px 8px;font-size:11px;" onclick="rushWonder('${w.id}')">⚡ 赶工+30% (${fmt(Math.floor(w.costEss * 0.22))})</button>`
+                  : `<button class="btn ${canStart ? 'btn-purple' : ''}" style="padding:4px 9px;font-size:11px;" ${canStart ? '' : 'disabled'} onclick="startWonder('${w.id}')">🏗️ 动工 (${fmt(essC)}+${w.costHerb}草+${w.costPill}丹)</button>`)}
+            </div>
+            <div class="card-desc">${w.desc}</div>
+            ${ws?.status === 'building' ? `<div style="margin-top:6px;"><div style="font-size:10.5px;color:#ffbe76;font-weight:800;">🔨 施工进度：${pct}%（剩余约 ${remSec} 秒）</div><div style="height:6px;background:#151820;border-radius:99px;overflow:hidden;margin-top:3px;"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#fb923c,#ffe066);"></div></div></div>` : ''}
+          </div>`;
+        }
+      } else {
+        body += `<div class="card" style="background:rgba(61,213,152,0.10);border-color:var(--jade);font-size:11.5px;">
+          🗺️ <b>《文明6》洞天地貌与相邻选址规则</b>：选中建造蓝图或拖拽建筑时，地图空地会自动显示<b>实时预期加成（+60% / +145%）</b>！每相邻 2 座已建成建筑还自带 <b>+15% 宗门集群加成</b>！
+        </div>` + Object.values(CIV_TERRAINS).map(tr => `
+          <div class="card" style="border-color:${tr.border || '#3a3e48'};">
+            <div class="card-top">
+              <div class="card-name">${tr.ico} ${tr.name}</div>
+              <span class="mono" style="font-size:11px;color:${tr.border || 'var(--text-sub)'};font-weight:900;">${tr.bonus > 0 ? '契合 +' + Math.round(tr.bonus * 100) + '%' : '通用良地'}</span>
+            </div>
+            <div class="card-desc">${tr.desc}</div>
+          </div>`).join('');
+      }
+      box.innerHTML = tabsHtml + body;
     }
 
     // 按 ESC 快捷键开关游戏主菜单（非秘境战斗时）；空格支持丹道炉控火！
